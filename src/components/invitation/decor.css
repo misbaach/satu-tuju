@@ -1,0 +1,372 @@
+/*
+ * Invitation ornaments, chosen per theme with `decor` (see domain/invitation/theme.ts).
+ * Drawn with CSS and inline SVG (original artwork), so they cost no requests and look the
+ * same in the editor preview and on the guest page. Blocks expose hooks as
+ * `data-block="<type>"` and `data-part="<name>"`; text colours stay palette-driven.
+ * Unlayered on purpose: these rules override the components' utility classes.
+ */
+
+[data-decor="javanese"],
+[data-decor="floral"] {
+  & [data-block] > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  & [data-block="couple"] img {
+    width: 15rem;
+    height: 20rem;
+    max-width: 100%;
+    margin-inline: auto;
+    border-width: 4px;
+    border-radius: 7.5rem 7.5rem 1rem 1rem;
+    object-fit: cover;
+  }
+
+  & [data-part="separator"] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  & [data-part="separator"]::before,
+  & [data-part="separator"]::after {
+    content: "";
+    width: 6rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.4;
+  }
+}
+
+/* ------------------------------------------------------------------------------------
+ * Javanese: gunungan, batik parang bands, jasmine; dark and light sections alternate.
+ * ---------------------------------------------------------------------------------- */
+[data-decor="javanese"] {
+  --inv-dark: var(--inv-text);
+  --jv-gunungan: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 150'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fbd189'/%3E%3Cstop offset='1' stop-color='%23d9902c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M60 4C70 22 104 46 108 78C111 100 98 112 88 116L90 124H30L32 116C22 112 9 100 12 78C16 46 50 22 60 4Z' fill='url(%23g)' stroke='%23a5621a' stroke-width='2'/%3E%3Cpath d='M60 124V146' stroke='%23a5621a' stroke-width='3'/%3E%3Cg fill='none' stroke='%23a5621a' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M60 18V118'/%3E%3Cpath d='M60 40C48 44 44 56 52 60C58 63 62 55 56 52'/%3E%3Cpath d='M60 40C72 44 76 56 68 60C62 63 58 55 64 52'/%3E%3Cpath d='M60 66C42 70 34 86 44 92C52 96 58 86 50 82'/%3E%3Cpath d='M60 66C78 70 86 86 76 92C68 96 62 86 70 82'/%3E%3Cpath d='M60 96C46 98 38 108 46 112'/%3E%3Cpath d='M60 96C74 98 82 108 74 112'/%3E%3Cpath d='M30 86C24 76 30 62 38 60'/%3E%3Cpath d='M90 86C96 76 90 62 82 60'/%3E%3Cpath d='M44 34C40 40 40 46 44 50'/%3E%3Cpath d='M76 34C80 40 80 46 76 50'/%3E%3C/g%3E%3Ccircle cx='60' cy='28' r='3' fill='%23a5621a'/%3E%3C/svg%3E");
+  --jv-parang: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='40' viewBox='0 0 30 40'%3E%3Cg fill='none' stroke='%23f8bb63' stroke-opacity='.45' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 38C4 28 16 30 16 20C16 12 6 12 8 6C9 3 13 2 15 4'/%3E%3Cpath d='M16 38C16 31 26 30 26 22'/%3E%3C/g%3E%3Cg fill='%23f8bb63' fill-opacity='.45'%3E%3Ccircle cx='24' cy='8' r='2'/%3E%3Ccircle cx='21' cy='14' r='1.4'/%3E%3C/g%3E%3C/svg%3E");
+  --jv-jasmine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3Cg id='f'%3E%3Cg fill='%23fffaf0' stroke='%23cdb391' stroke-width='1'%3E%3Cellipse cx='0' cy='-13' rx='6.5' ry='13'/%3E%3Cellipse cx='0' cy='-13' rx='6.5' ry='13' transform='rotate(72)'/%3E%3Cellipse cx='0' cy='-13' rx='6.5' ry='13' transform='rotate(144)'/%3E%3Cellipse cx='0' cy='-13' rx='6.5' ry='13' transform='rotate(216)'/%3E%3Cellipse cx='0' cy='-13' rx='6.5' ry='13' transform='rotate(288)'/%3E%3C/g%3E%3Ccircle r='3.5' fill='%23e3b15e'/%3E%3C/g%3E%3C/defs%3E%3Cg fill='%23c9935d'%3E%3Cpath d='M14 104C28 82 50 78 66 84C50 88 34 94 14 104Z'/%3E%3Cpath d='M100 20C90 40 92 60 104 72C106 54 104 36 100 20Z'/%3E%3Cpath d='M30 30C44 34 52 44 52 56C42 50 34 42 30 30Z'/%3E%3C/g%3E%3Cuse href='%23f' transform='translate(64 60)'/%3E%3Cuse href='%23f' transform='translate(32 84) scale(.7) rotate(20)'/%3E%3Cuse href='%23f' transform='translate(90 92) scale(.6) rotate(40)'/%3E%3Cuse href='%23f' transform='translate(86 34) scale(.55) rotate(10)'/%3E%3C/svg%3E");
+
+  & h2 {
+    font-family: var(--inv-font-accent);
+    font-size: 3rem;
+    line-height: 1.15;
+  }
+
+  /* Greetings and closing words keep the calm serif; script is for section names. */
+  & [data-block="text"] h2 {
+    font-family: var(--inv-font-heading);
+    font-size: 1.75rem;
+  }
+
+  /* Dark sections with batik bands on both sides. */
+  &
+    :is(
+      [data-block="cover"],
+      [data-block="couple"],
+      [data-block="countdown"],
+      [data-block="gift"]
+    ) {
+    --inv-primary: var(--inv-secondary);
+    color: var(--inv-background);
+    background-color: var(--inv-dark);
+    background-image: var(--jv-parang), var(--jv-parang);
+    background-repeat: repeat-y;
+    background-position:
+      left 5% top,
+      right 5% top;
+    background-size: 30px 40px;
+  }
+
+  & [data-block="cover"] header::before {
+    content: "";
+    width: 14rem;
+    height: 11rem;
+    margin-bottom: 1.5rem;
+    background:
+      var(--jv-gunungan) center top / 7rem auto no-repeat,
+      var(--jv-gunungan) left 1.5rem top 1.75rem / 5rem auto no-repeat,
+      var(--jv-gunungan) right 1.5rem top 1.75rem / 5rem auto no-repeat;
+  }
+
+  & [data-block="couple"] img {
+    border-color: var(--inv-secondary);
+  }
+
+  & [data-part="full-name"] {
+    color: var(--inv-secondary);
+  }
+
+  & [data-part="instagram"] {
+    border: 1px solid var(--inv-secondary);
+    color: var(--inv-background);
+  }
+
+  & [data-block="countdown"] [role="timer"] > * {
+    background: var(--inv-secondary);
+    color: var(--inv-dark);
+  }
+
+  & [data-block="gift"] [data-part="gift-card"] {
+    border-color: var(--inv-secondary);
+    background: color-mix(in srgb, var(--inv-dark) 80%, black);
+  }
+
+  /* Light sections: jasmine in a corner, events separated by a dashed line. */
+  & :is([data-block="event"], [data-block="story"], [data-block="wishes"]) {
+    overflow: hidden;
+  }
+
+  & :is([data-block="event"], [data-block="wishes"])::after {
+    content: "";
+    position: absolute;
+    top: 1.5rem;
+    right: -1.5rem;
+    width: 7.5rem;
+    height: 7.5rem;
+    background: var(--jv-jasmine) center / contain no-repeat;
+    pointer-events: none;
+  }
+
+  & [data-block="story"]::after {
+    content: "";
+    position: absolute;
+    bottom: 1rem;
+    left: -1.5rem;
+    width: 7rem;
+    height: 7rem;
+    background: var(--jv-jasmine) center / contain no-repeat;
+    transform: scaleX(-1);
+    pointer-events: none;
+  }
+
+  & [data-part="event-card"] {
+    border: 0;
+  }
+
+  & div:has(> [data-block="event"]) + div:has(> [data-block="event"]) {
+    border-top: 2px dashed
+      color-mix(in srgb, var(--inv-primary) 55%, transparent);
+    margin-inline: 1.5rem;
+  }
+
+  /* RSVP: a card crowned with a gunungan. */
+  & [data-block="rsvp"] > section {
+    width: calc(100% - 2rem);
+    margin-top: 7rem;
+    margin-bottom: 3rem;
+    padding-top: 6rem;
+    border-radius: 2rem;
+    background: color-mix(
+      in srgb,
+      var(--inv-secondary) 45%,
+      var(--inv-background)
+    );
+  }
+
+  & [data-block="rsvp"] > section::before {
+    content: "";
+    position: absolute;
+    top: -5.5rem;
+    left: 50%;
+    width: 14rem;
+    height: 11rem;
+    transform: translateX(-50%);
+    background:
+      var(--jv-gunungan) center top / 7rem auto no-repeat,
+      var(--jv-gunungan) left 1.5rem top 1.75rem / 5rem auto no-repeat,
+      var(--jv-gunungan) right 1.5rem top 1.75rem / 5rem auto no-repeat;
+  }
+
+  & [data-block="rsvp"] h2 {
+    font-family: var(--inv-font-heading);
+    color: var(--inv-dark);
+  }
+
+  /* Opening screen: gold-to-brown gradient, batik bands, gunungan, dark greeting card. */
+  & [data-part="opening"] {
+    color: var(--inv-background);
+    background:
+      var(--jv-parang) left 6% top / 30px 40px repeat-y,
+      var(--jv-parang) right 6% top / 30px 40px repeat-y,
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--inv-secondary) 70%, #b06a14) 0%,
+        color-mix(in srgb, var(--inv-secondary) 30%, var(--inv-dark)) 55%,
+        var(--inv-dark) 100%
+      );
+  }
+
+  & [data-part="opening"]::before {
+    content: "";
+    flex: none;
+    width: 14rem;
+    height: 11rem;
+    background:
+      var(--jv-gunungan) center top / 7rem auto no-repeat,
+      var(--jv-gunungan) left 1.5rem top 1.75rem / 5rem auto no-repeat,
+      var(--jv-gunungan) right 1.5rem top 1.75rem / 5rem auto no-repeat;
+  }
+
+  & [data-part="opening-eyebrow"] {
+    color: var(--inv-background);
+    font-family: var(--inv-font-heading);
+    letter-spacing: 0.2em;
+  }
+
+  & [data-part="opening-title"] {
+    color: var(--inv-secondary);
+    font-size: 3.75rem;
+  }
+
+  & [data-part="opening-card"] {
+    border: 1.5px solid var(--inv-secondary);
+    border-radius: 1.75rem;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--inv-dark) 80%, #7a4a35) 0%,
+      color-mix(in srgb, var(--inv-dark) 85%, black) 100%
+    );
+    font-family: var(--inv-font-heading);
+  }
+
+  & [data-part="opening-button"] {
+    border-radius: 0.5rem;
+    font-family: var(--inv-font-heading);
+  }
+
+  & [data-part="music"] {
+    top: 1rem;
+    bottom: auto;
+  }
+}
+
+/* ------------------------------------------------------------------------------------
+ * Floral: hydrangea clusters, watercolour wash, arch photo frames, pill buttons.
+ * ---------------------------------------------------------------------------------- */
+[data-decor="floral"] {
+  --fl-cluster: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3Cg id='p'%3E%3Ccircle cx='0' cy='-6' r='6'/%3E%3Ccircle cx='6' cy='0' r='6'/%3E%3Ccircle cx='0' cy='6' r='6'/%3E%3Ccircle cx='-6' cy='0' r='6'/%3E%3C/g%3E%3C/defs%3E%3Cg fill='%239fb59a' opacity='.85'%3E%3Cellipse cx='150' cy='150' rx='14' ry='34' transform='rotate(-40 150 150)'/%3E%3Cellipse cx='60' cy='165' rx='12' ry='30' transform='rotate(35 60 165)'/%3E%3Cellipse cx='175' cy='95' rx='10' ry='26' transform='rotate(-70 175 95)'/%3E%3C/g%3E%3Cg opacity='.92'%3E%3Cuse href='%23p' x='100' y='100' fill='%23c9d5ec'/%3E%3Cuse href='%23p' x='80' y='84' fill='%23a9bddb'/%3E%3Cuse href='%23p' x='120' y='82' fill='%23e3e9f5'/%3E%3Cuse href='%23p' x='98' y='66' fill='%238fa6c9'/%3E%3Cuse href='%23p' x='64' y='104' fill='%23e3e9f5'/%3E%3Cuse href='%23p' x='136' y='104' fill='%23a9bddb'/%3E%3Cuse href='%23p' x='84' y='122' fill='%238fa6c9'/%3E%3Cuse href='%23p' x='116' y='122' fill='%23c9d5ec'/%3E%3Cuse href='%23p' x='100' y='140' fill='%23e3e9f5'/%3E%3Cuse href='%23p' x='60' y='70' fill='%23c9d5ec'/%3E%3Cuse href='%23p' x='140' y='66' fill='%23c9d5ec'/%3E%3Cuse href='%23p' x='48' y='126' fill='%23a9bddb'/%3E%3Cuse href='%23p' x='152' y='126' fill='%23e3e9f5'/%3E%3Cuse href='%23p' x='78' y='50' fill='%23e3e9f5'/%3E%3Cuse href='%23p' x='122' y='48' fill='%23a9bddb'/%3E%3C/g%3E%3Cg fill='%23f6d36b'%3E%3Ccircle cx='100' cy='100' r='1.6'/%3E%3Ccircle cx='80' cy='84' r='1.6'/%3E%3Ccircle cx='120' cy='82' r='1.6'/%3E%3Ccircle cx='84' cy='122' r='1.6'/%3E%3Ccircle cx='116' cy='122' r='1.6'/%3E%3Ccircle cx='136' cy='104' r='1.6'/%3E%3C/g%3E%3C/svg%3E");
+  --fl-wash:
+    radial-gradient(
+      circle at 15% 0%,
+      color-mix(in srgb, var(--inv-secondary) 35%, transparent),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 100% 100%,
+      color-mix(in srgb, var(--inv-secondary) 25%, transparent),
+      transparent 40%
+    );
+
+  & h2 {
+    font-size: 3rem;
+    line-height: 1.15;
+    text-shadow: 0 6px 8px color-mix(in srgb, var(--inv-text) 18%, transparent);
+  }
+
+  & [data-block="cover"] header {
+    background-image: var(--fl-wash);
+  }
+
+  & [data-block="cover"] header::before,
+  & [data-block="cover"] header::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 16rem;
+    height: 16rem;
+    background: var(--fl-cluster) center / contain no-repeat;
+    pointer-events: none;
+  }
+
+  & [data-block="cover"] header::before {
+    top: -4rem;
+    left: -5rem;
+  }
+
+  & [data-block="cover"] header::after {
+    right: -5rem;
+    bottom: -3rem;
+    transform: rotate(180deg);
+  }
+
+  & [data-block="couple"] img {
+    border-color: var(--inv-primary);
+  }
+
+  & [data-block="couple"] h3 {
+    font-size: 4rem;
+    text-shadow: 0 6px 8px color-mix(in srgb, var(--inv-text) 18%, transparent);
+  }
+
+  & [data-part="instagram"] {
+    background: var(--inv-primary);
+    color: var(--inv-button-text);
+    box-shadow: 0 6px 12px color-mix(in srgb, var(--inv-text) 25%, transparent);
+  }
+
+  & [data-part="separator"] {
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 1.5rem;
+    color: var(--inv-text);
+  }
+
+  & [data-part="event-card"] {
+    border: 1px solid color-mix(in srgb, var(--inv-primary) 40%, transparent);
+    border-radius: 0.25rem;
+    background: color-mix(in srgb, white 70%, transparent);
+    box-shadow: 0 12px 28px
+      color-mix(in srgb, var(--inv-primary) 18%, transparent);
+  }
+
+  & :is([data-block="event"], [data-block="gift"])::after {
+    content: "";
+    position: absolute;
+    bottom: 0.5rem;
+    left: -3rem;
+    width: 9rem;
+    height: 9rem;
+    background: var(--fl-cluster) center / contain no-repeat;
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  & :is([data-block="event"], [data-block="gift"]) {
+    overflow: hidden;
+  }
+
+  /* Opening screen: hydrangea corners, a bouquet above the names. */
+  & [data-part="opening"] {
+    background:
+      var(--fl-cluster) left -6rem top -5rem / 22rem auto no-repeat,
+      var(--fl-cluster) right -7rem bottom -6rem / 20rem auto no-repeat,
+      var(--fl-wash),
+      var(--inv-background);
+  }
+
+  & [data-part="opening"]::before {
+    content: "";
+    flex: none;
+    width: 13rem;
+    height: 13rem;
+    background: var(--fl-cluster) center / contain no-repeat;
+  }
+
+  & [data-part="opening-title"] {
+    font-family: var(--inv-font-heading);
+    font-size: 3rem;
+  }
+
+  & [data-part="greeting"] p:first-child {
+    font-family: var(--font-inv-cormorant), Georgia, serif;
+    font-style: italic;
+    font-size: 1.25rem;
+  }
+
+  & [data-part="greeting"] p:last-child {
+    font-family: var(--font-inv-cormorant), Georgia, serif;
+    font-size: 1.75rem;
+  }
+}

@@ -1,0 +1,29 @@
+/*
+ * Font roles of an invitation theme (see theme-style.ts for the variables).
+ * In the components layer: utilities such as `italic` still win, and so do the unlayered
+ * ornament rules in decor.css.
+ */
+@layer components {
+  /* Size: titles and names are scaled as a whole (zoom keeps their own spacing in
+     proportion); body text scales its font size, so the page layout stays put. */
+  .inv-heading {
+    font-family: var(--inv-font-heading);
+    font-weight: var(--inv-heading-weight);
+    text-transform: var(--inv-heading-case);
+    zoom: var(--inv-heading-scale, 1);
+  }
+
+  .inv-accent {
+    font-family: var(--inv-font-accent);
+    font-weight: var(--inv-accent-weight);
+    text-transform: var(--inv-accent-case);
+    zoom: var(--inv-accent-scale, 1);
+  }
+
+  .inv-body {
+    font-family: var(--inv-font-body);
+    font-weight: var(--inv-body-weight);
+    text-transform: var(--inv-body-case);
+    font-size: calc(1rem * var(--inv-body-scale, 1));
+  }
+}

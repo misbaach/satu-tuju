@@ -1,0 +1,13 @@
+# Netlify: Next.js runs through Netlify's OpenNext adapter (detected automatically).
+# Secrets and per-site values (Supabase URL/key, site URL, WhatsApp, rekening) are set in
+# Netlify → Site configuration → Environment variables, not here. See docs/DEPLOY.md.
+
+[build]
+  command = "pnpm build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"
+  # Netlify's Next.js adapter needs hoisted dependencies when the project uses pnpm.
+  PNPM_FLAGS = "--shamefully-hoist"
+  NEXT_TELEMETRY_DISABLED = "1"

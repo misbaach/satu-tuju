@@ -1,0 +1,56 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+
+const VARIANT_CLASSES = {
+  /** Horizontal bars: a soft pill marks the current section. */
+  tab: "relative inline-flex min-h-10 shrink-0 items-center rounded-full border border-transparent px-3 text-sm font-medium text-ink-soft transition-colors duration-150 hover:bg-muted hover:text-ink aria-[current=page]:border-ink aria-[current=page]:bg-gold-soft aria-[current=page]:text-ink aria-[current=page]:shadow-hard-sm sm:px-3.5",
+  /** Admin sidebar: the current section is a gold, outlined row. */
+  sidebar:
+    "flex min-h-11 shrink-0 items-center gap-3 rounded-lg border-2 border-transparent px-3 text-sm font-medium text-ink-soft transition-colors duration-150 hover:bg-muted hover:text-ink aria-[current=page]:border-ink aria-[current=page]:bg-gold aria-[current=page]:text-ink aria-[current=page]:shadow-hard-sm",
+} as const;
+
+/**
+ * Link that marks the current section (aria-current), also on its sub-pages unless
+ * `exact`. `exclude` lists sub-paths that belong to another link.
+ */
+export function NavLink({
+  href,
+  exact = false,
+  exclude = [],
+  alsoActiveFor = [],
+  variant = "tab",
+  prefetch,
+  children,
+}: {
+  readonly href: string;
+  readonly exact?: boolean;
+  readonly exclude?: readonly string[];
+  /** Sub-pages that belong to this section although they live under another path. */
+  readonly alsoActiveFor?: readonly string[];
+  readonly variant?: keyof typeof VARIANT_CLASSES;
+  readonly prefetch?: boolean;
+  readonly children: ReactNode;
+}) {
+  const pathname = usePathname();
+  const alsoActive = alsoActiveFor.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );
+  const isActive =
+    !exclude.some((path) => pathname.startsWith(path)) &&
+    (pathname === href ||
+      (!exact && pathname.startsWith(`${href}/`)) ||
+      alsoActive);
+  return (
+    <Link
+      href={href}
+      prefetch={prefetch}
+      aria-current={isActive ? "page" : undefined}
+      className={VARIANT_CLASSES[variant]}
+    >
+      {children}
+    </Link>
+  );
+}

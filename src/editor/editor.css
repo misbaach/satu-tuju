@@ -1,0 +1,26 @@
+/*
+ * Puck in the vendor palette (ink on stone, see globals.css) instead of its default blue.
+ * Puck declares its tokens in `@layer puck-tokens`, so these unlayered values win.
+ */
+.Puck,
+.editor-shell {
+  --puck-font-family: ui-sans-serif, system-ui, sans-serif;
+  --puck-color-interactive: var(--color-ink);
+  --puck-color-interactive-soft: var(--color-muted);
+  --puck-color-interactive-soft-hover: var(--color-line);
+  --puck-color-interactive-subtle: var(--color-muted);
+  --puck-color-focus-ring: var(--color-ink);
+  --puck-color-selection-border: var(--color-accent);
+  --puck-color-selection-bg: color-mix(
+    in srgb,
+    var(--color-accent) 12%,
+    transparent
+  );
+  --puck-pluginbar-color-text-selected: var(--color-ink);
+  --puck-pluginbar-font-size: 0.75rem;
+}
+
+/* Section fields opened inside a "Susunan" row: tighter than Puck's sidebar. */
+.editor-shell .editor-inline-fields {
+  --puck-space-px: 12px;
+}

@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+/*
+ * Vendor UI tokens — light neobrutalism, see design-system/undangan-digital-kita/MASTER.md.
+ * Cream paper, ink outlines, small hard shadows, gold for the one main action.
+ * Invitations use their own theme variables (--inv-*), never these.
+ */
+@theme {
+  --color-paper: #faf6ee;
+  --color-surface: #ffffff;
+  --color-muted: #f2e9db;
+  --color-ink: #181411;
+  --color-ink-soft: #5b534a;
+  /* Dividers inside a card; outlines of cards and controls are ink. */
+  --color-line: #e6dbc9;
+  --color-line-strong: #181411;
+  /* Gold fill for the main action and highlights; ink text on it is 10:1. */
+  --color-gold: #f0c24c;
+  --color-gold-soft: #fbeec6;
+  /* Terracotta for prices and small accents: 7:1 on white. */
+  --color-accent: #7a3f24;
+  --color-accent-soft: #f8e7dd;
+  --color-success: #0f766e;
+  --color-danger: #b42318;
+  /* Deep teal marks trust, privacy, and "safe" information. */
+  --color-teal: #1e5b4f;
+  --color-teal-soft: #e4f0eb;
+  --color-info: #0b6fa4;
+  --color-info-soft: #e3f2fa;
+
+  /* Status palette: soft fills for badges, strong fills for dots. */
+  --color-status-ok-pale: #ecfdf5;
+  --color-status-ok-soft: #d1fae5;
+  --color-status-ok: #10b981;
+  --color-status-info-soft: #e0f2fe;
+  --color-status-info: #0ea5e9;
+  --color-status-warn-soft: #fef3c7;
+  --color-status-warn-soft-strong: #fde68a;
+  --color-status-warn: #f59e0b;
+  --color-status-move-soft: #ede9fe;
+  --color-status-move: #8b5cf6;
+
+  /* Soft neobrutalism: short, offset shadows with a warm tint. */
+  --shadow-hard-sm: 2px 2px 0 0 rgba(43, 38, 34, 0.9);
+  --shadow-hard: 3px 3px 0 0 rgba(43, 38, 34, 0.85);
+  --shadow-hard-lg: 5px 5px 0 0 rgba(43, 38, 34, 0.8);
+
+  /* Playfair, already loaded for invitations, so marketing headings cost no extra font. */
+  --font-display: var(--font-inv-serif), Georgia, serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+/* An outlined panel lifted by a hard shadow. */
+@utility nb-card {
+  border: 1.5px solid var(--color-ink);
+  border-radius: 1rem;
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-hard);
+}
+
+/* Full-size page frame: fluid padding, wide on desktop, no horizontal scroll on phones. */
+@utility page-shell {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 2.5vw, 2rem);
+}
+
+/* Horizontal bars that scroll on phones without showing a scrollbar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Pressable: lifts on hover, sinks into its shadow when pressed. */
+@utility nb-press {
+  box-shadow: var(--shadow-hard-sm);
+  transition-property: transform, box-shadow, background-color;
+  transition-duration: 150ms;
+
+  &:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--shadow-hard);
+  }
+
+  &:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+}
+
+/* Top bar while navigating (navigation-progress.tsx): fades in, creeps towards the end. */
+@keyframes nav-progress {
+  from {
+    opacity: 1;
+    transform: scaleX(0.05);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(0.9);
+  }
+}
+
+/* Unlayered, so it outranks Tailwind utilities without !important. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms;
+    animation-duration: 0.01ms;
+  }
+
+  .nb-press:hover,
+  .nb-press:active {
+    transform: none;
+  }
+}
+
+/* Palette: warm ivory, espresso ink, amber primary, terracotta accent, teal trust. */

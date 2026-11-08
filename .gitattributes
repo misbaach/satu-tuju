@@ -1,0 +1,17 @@
+# Keep LF everywhere (Biome checks line endings), regardless of core.autocrlf on Windows.
+* text=auto eol=lf
+
+# Binary files: never touch line endings, no text diffs.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.gif binary
+*.ico binary
+*.mp3 binary
+*.mp4 binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+*.xlsx binary

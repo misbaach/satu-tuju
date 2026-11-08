@@ -1,0 +1,107 @@
+/*
+ * Opening screen effects (opening-effects.tsx), CSS only. Particles fall from above the
+ * screen with a little sway; the loading screen fades away after a moment.
+ */
+.inv-fall > span {
+  position: absolute;
+  top: -8%;
+  left: var(--fall-left);
+  width: var(--fall-size);
+  height: var(--fall-size);
+  background: var(--fall-color);
+  opacity: 0.9;
+  animation: inv-fall var(--fall-duration) linear var(--fall-delay) infinite;
+  will-change: transform;
+}
+
+.inv-fall > span[data-shape="petal"] {
+  height: calc(var(--fall-size) * 1.3);
+  border-radius: 80% 0 80% 0;
+  box-shadow: inset -2px -2px 3px rgb(0 0 0 / 0.12);
+}
+
+.inv-fall > span[data-shape="dot"] {
+  border-radius: 50%;
+  width: calc(var(--fall-size) * 0.6);
+  height: calc(var(--fall-size) * 0.6);
+  box-shadow: 0 0 4px rgb(255 255 255 / 0.8);
+}
+
+.inv-fall > span[data-shape="sparkle"] {
+  width: calc(var(--fall-size) * 0.7);
+  height: calc(var(--fall-size) * 0.7);
+  clip-path: polygon(
+    50% 0,
+    62% 38%,
+    100% 50%,
+    62% 62%,
+    50% 100%,
+    38% 62%,
+    0 50%,
+    38% 38%
+  );
+  filter: drop-shadow(0 0 3px rgb(255 236 170 / 0.9));
+  animation:
+    inv-fall var(--fall-duration) linear var(--fall-delay) infinite,
+    inv-twinkle 1.6s ease-in-out var(--fall-delay) infinite alternate;
+}
+
+@keyframes inv-fall {
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(var(--fall-sway), 55vh, 0) rotate(160deg);
+  }
+  to {
+    transform: translate3d(0, 112vh, 0) rotate(320deg);
+  }
+}
+
+@keyframes inv-twinkle {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.inv-loading {
+  animation: inv-loading-out 0.35s ease 0.6s forwards;
+}
+
+.inv-loading-text {
+  animation: inv-loading-pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes inv-loading-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes inv-loading-pulse {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inv-fall {
+    display: none;
+  }
+
+  .inv-loading {
+    animation-duration: 0.01s;
+    animation-delay: 0.15s;
+  }
+
+  .inv-loading-text {
+    animation: none;
+  }
+}
