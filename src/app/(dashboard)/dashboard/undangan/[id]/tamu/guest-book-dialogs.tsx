@@ -5,6 +5,7 @@ import type { EventOption, GroupOption } from "./form-state";
 import { BulkEditDialog } from "./group-dialogs";
 import type { Dialog } from "./guest-book-types";
 import { GuestDialog } from "./guest-dialog";
+import { commonGroupOf } from "./guest-selection";
 import { ImportDialog } from "./import-dialog";
 
 /** The open dialog of the guest book, if any. */
@@ -29,11 +30,6 @@ export function GuestBookDialogs({
   readonly onDone: () => void;
   readonly onClose: () => void;
 }) {
-  const commonGroup =
-    chosen.length > 0 &&
-    chosen.every((guest) => guest.groupName === chosen[0]?.groupName)
-      ? (chosen[0]?.groupName ?? groupName)
-      : groupName;
   if (dialog?.kind === "add" || detail) {
     return (
       <GuestDialog
@@ -54,7 +50,7 @@ export function GuestBookDialogs({
           invitationId={invitationId}
           guestIds={chosen.map((guest) => guest.id)}
           groups={groups}
-          defaultGroup={commonGroup}
+          defaultGroup={commonGroupOf(chosen, groupName)}
           onDone={onDone}
           onClose={onClose}
         />

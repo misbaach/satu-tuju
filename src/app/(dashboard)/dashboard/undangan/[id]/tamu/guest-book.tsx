@@ -10,7 +10,6 @@ import {
 } from "react";
 import type { GuestView } from "@/application/guest/guest-repository";
 import { ActionNotice } from "@/components/ui/action-notice";
-import { sharePath } from "@/config/routes";
 import type { PackageScope } from "@/domain/catalog/package-scope";
 import { deleteGuestsAction } from "./actions";
 import type { EventOption, GroupOption, SendingData } from "./form-state";
@@ -18,9 +17,10 @@ import { GuestBookDialogs } from "./guest-book-dialogs";
 import { GuestRows } from "./guest-book-rows";
 import { GuestToolbar, SelectionBar } from "./guest-book-toolbar";
 import type { Dialog, RowProps } from "./guest-book-types";
+import { emailHrefFor, shareHrefFor } from "./guest-selection";
 
 /**
- * The guest list: "Tambah", "Import", "Ekspor"; tick guests to edit or delete them;
+ * The guest list: "Tambah tamu", "Impor", "Ekspor"; tick guests to edit or delete them;
  * click a name for Detail Tamu. Cards on phones, a table on larger screens.
  */
 export function GuestBook({
@@ -98,15 +98,8 @@ export function GuestBook({
     startTransition(() => deleteAction(formData));
   };
   const emailChosen = () => {
-    const recipients = chosen
-      .map((guest) => guest.email)
-      .filter((email): email is string => Boolean(email));
-    if (recipients.length === 0) return;
-    const subject =
-      `Undangan Pernikahan ${sending.base.nama_kedua_mempelai}`.trim();
-    const body =
-      "Halo,\n\nBerikut kami kirimkan undangan pernikahan kami. Terima kasih.";
-    window.location.href = `mailto:?bcc=${encodeURIComponent(recipients.join(","))}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const href = emailHrefFor(chosen, sending.base.nama_kedua_mempelai);
+    if (href) window.location.href = href;
   };
   const selectAll = (on: boolean) =>
     setSelected(new Set(on ? guests.map((guest) => guest.id) : []));
@@ -155,11 +148,7 @@ export function GuestBook({
         <SelectionBar
           count={chosen.length}
           sendHref={
-            scope.teamGuestEntry
-              ? `${sharePath(invitationId)}?tamu=${encodeURIComponent(
-                  chosen.map((guest) => guest.id).join(","),
-                )}`
-              : null
+            scope.teamGuestEntry ? shareHrefFor(invitationId, chosen) : null
           }
           onEdit={() => setDialog({ kind: "bulk" })}
           onDelete={bulkDelete}
