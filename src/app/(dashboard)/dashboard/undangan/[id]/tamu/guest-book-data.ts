@@ -2,6 +2,10 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { notFound } from "next/navigation";
 import type {
+  GuestView,
+  ManagedInvitation,
+} from "@/application/guest/guest-repository";
+import type {
   GuestList,
   GuestListFilter,
 } from "@/application/guest/guest-service";
@@ -9,6 +13,7 @@ import type {
   EventRsvp,
   GuestStats,
 } from "@/application/invitation/invitation-production-service";
+import type { MessageTemplate } from "@/application/messaging/messaging-repository";
 import { getProfileInPrivateCache, requireAdmin } from "@/composition/auth";
 import { getInvitationHelpChatUrl } from "@/composition/catalog";
 import { getGuestService } from "@/composition/guests";
@@ -22,6 +27,7 @@ import {
   packageScope,
 } from "@/domain/catalog/package-scope";
 import { formatBriefDate } from "@/domain/invitation/apply-brief";
+import type { InvitationBriefInput } from "@/domain/invitation/brief-limits";
 import {
   buildGuestInvitationPath,
   INVITATION_PATH_PREFIX,
@@ -76,6 +82,62 @@ export async function loadGuestBook(
   return data;
 }
 
+/** The customer's public events, for "Sesi Acara" and the RSVP choices. */
+function eventOptionsFrom(
+  events: InvitationBriefInput["events"],
+): EventOption[] {
+  return events
+    .filter((event) => event.title.trim() && !event.private)
+    .map((event) => ({
+      title: event.title.trim(),
+      when: [
+        event.date ? formatBriefDate(event.date) : "",
+        [event.startTime, event.endTime].filter(Boolean).join("–"),
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    }));
+}
+
+/** Templates, the message values, and each guest's link, for copying a message. */
+function sendingDataFor({
+  templates,
+  brief,
+  guests,
+  invitation,
+}: {
+  readonly templates: readonly MessageTemplate[];
+  readonly brief: InvitationBriefInput;
+  readonly guests: readonly GuestView[];
+  readonly invitation: Pick<ManagedInvitation, "slug" | "linkMode">;
+}): SendingData {
+  return {
+    templates: [
+      ...templates.map(({ id: key, title, body, kind }) => ({
+        key,
+        title,
+        body,
+        kind,
+      })),
+      ...BUILTIN_TEMPLATES.map(({ key, title, body, kind }) => ({
+        key,
+        title,
+        body,
+        kind,
+      })),
+    ],
+    base: messageBaseFrom(brief).base,
+    links: Object.fromEntries(
+      guests.map((guest) => [
+        guest.id,
+        toSiteUrl(
+          buildGuestInvitationPath(invitation.slug, invitation.linkMode, guest),
+        ),
+      ]),
+    ),
+  };
+}
+
 /**
  * Cached per session ("use cache: private") so a tab or step link can prepare the page
  * before the click; at most 30 seconds old, and cleared by any save.
@@ -105,52 +167,21 @@ async function loadGuestBookCached(
   ]);
   if (!list || !found) return "missing";
   const { invitation } = found;
-  const summary = { stats: found.stats, events: found.events };
-  const events = invitation.briefInput.events
-    .filter((event) => event.title.trim() && !event.private)
-    .map((event) => ({
-      title: event.title.trim(),
-      when: [
-        event.date ? formatBriefDate(event.date) : "",
-        [event.startTime, event.endTime].filter(Boolean).join("–"),
-      ]
-        .filter(Boolean)
-        .join(" · "),
-    }));
   const managed = list.invitation;
-  const sending: SendingData = {
-    templates: [
-      ...(templates ?? []).map(({ id: key, title, body, kind }) => ({
-        key,
-        title,
-        body,
-        kind,
-      })),
-      ...BUILTIN_TEMPLATES.map(({ key, title, body, kind }) => ({
-        key,
-        title,
-        body,
-        kind,
-      })),
-    ],
-    base: messageBaseFrom(invitation.briefInput).base,
-    links: Object.fromEntries(
-      list.page.guests.map((guest) => [
-        guest.id,
-        toSiteUrl(
-          buildGuestInvitationPath(managed.slug, managed.linkMode, guest),
-        ),
-      ]),
-    ),
-  };
+  const sending = sendingDataFor({
+    templates: templates ?? [],
+    brief: invitation.briefInput,
+    guests: list.page.guests,
+    invitation: managed,
+  });
   return {
     actor,
     list,
     filter,
-    events,
+    events: eventOptionsFrom(invitation.briefInput.events),
     sending,
-    stats: summary.stats,
-    eventStats: summary.events,
+    stats: found.stats,
+    eventStats: found.events,
     order: {
       packageName: invitation.order.packageName,
       blastQuota: invitation.order.blastQuota,

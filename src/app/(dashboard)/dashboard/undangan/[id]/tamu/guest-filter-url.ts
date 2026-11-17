@@ -41,17 +41,25 @@ export function hasActiveFilter(
   );
 }
 
-/** The current filters as a query string, for saved filters and "kirim ke hasil". */
-export function filterQueryString(
+/** The filters in a fixed order; on a group's page the group is already in the path. */
+function filterParams(
   filter: GuestListFilter,
   inGroup: boolean,
-): string {
+): URLSearchParams {
   const params = new URLSearchParams();
   if (filter.search) params.set("cari", filter.search);
   if (filter.status) params.set("status", filter.status);
   if (filter.category) params.set("kategori", filter.category);
   if (filter.groupName && !inGroup) params.set("grup", filter.groupName);
-  return params.toString();
+  return params;
+}
+
+/** The current filters as a query string, for saved filters and "kirim ke hasil". */
+export function filterQueryString(
+  filter: GuestListFilter,
+  inGroup: boolean,
+): string {
+  return filterParams(filter, inGroup).toString();
 }
 
 /** "Hadir · VIP · Keluarga", or "Semua tamu" when nothing is filtered. */
@@ -71,18 +79,14 @@ export function filterSummary(
   );
 }
 
-/** The page's URL with these filters; on a group's page the group is in the path. */
+/** The page's URL with these filters and, after page 1, the page. */
 export function hrefFor(
   path: string,
   filter: GuestListFilter,
   inGroup: boolean,
   page = 1,
 ): string {
-  const params = new URLSearchParams();
-  if (filter.search) params.set("cari", filter.search);
-  if (filter.status) params.set("status", filter.status);
-  if (filter.category) params.set("kategori", filter.category);
-  if (filter.groupName && !inGroup) params.set("grup", filter.groupName);
+  const params = filterParams(filter, inGroup);
   if (page > 1) params.set("halaman", String(page));
   const query = params.toString();
   return query ? `${path}?${query}` : path;
