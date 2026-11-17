@@ -9,8 +9,6 @@ export type Dialog =
 
 export interface RowProps {
   readonly guest: GuestView;
-  /** The invitation text for this guest. */
-  readonly message: string;
   /** The link this guest receives ("Salin link"). */
   readonly link: string;
   readonly checked: boolean;

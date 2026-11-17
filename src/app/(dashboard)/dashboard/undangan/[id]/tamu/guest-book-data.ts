@@ -32,10 +32,7 @@ import {
   buildGuestInvitationPath,
   INVITATION_PATH_PREFIX,
 } from "@/domain/invitation/invitation-link";
-import {
-  BUILTIN_TEMPLATES,
-  DEFAULT_SHARE_MESSAGE,
-} from "@/domain/messaging/message-template";
+import { BUILTIN_TEMPLATES } from "@/domain/messaging/message-template";
 import { messageBaseFrom } from "@/domain/messaging/message-values";
 import type { EventOption, GroupOption, SendingData } from "./form-state";
 
@@ -147,7 +144,6 @@ async function loadGuestBookCached(
     }));
   const managed = list.invitation;
   const sending: SendingData = {
-    message: managed.shareMessage ?? DEFAULT_SHARE_MESSAGE,
     templates: [
       ...(templates ?? []).map(({ id: key, title, body, kind }) => ({
         key,

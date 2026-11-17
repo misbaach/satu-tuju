@@ -18,7 +18,6 @@ import { GuestBookDialogs } from "./guest-book-dialogs";
 import { GuestRows } from "./guest-book-rows";
 import { GuestToolbar, SelectionBar } from "./guest-book-toolbar";
 import type { Dialog, RowProps } from "./guest-book-types";
-import { invitationMessage } from "./invitation-message";
 
 /**
  * The guest list: "Tambah", "Import", "Ekspor"; tick guests to edit or delete them;
@@ -85,7 +84,6 @@ export function GuestBook({
     });
   const rowProps = (guest: GuestView): RowProps => ({
     guest,
-    message: invitationMessage(sending.message, guest, sending),
     link: sending.links[guest.id] ?? "",
     checked: selected.has(guest.id),
     onCheck: check(guest.id),

@@ -42,8 +42,6 @@ export interface SendTemplate {
 
 /** What copying the invitation needs. */
 export interface SendingData {
-  /** "Template Teks": the saved message. */
-  readonly message: string;
   readonly templates: readonly SendTemplate[];
   readonly base: MessageBase;
   /** Guest id -> the link that guest receives. */
