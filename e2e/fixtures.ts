@@ -29,6 +29,8 @@ export interface World {
   readonly admin: Account;
   readonly customer: Account;
   readonly invitations: Readonly<Record<PackageCode, Invitation>>;
+  /** The song files stored for an invitation (bucket `invitation-audio`). */
+  readonly musicFiles: (invitationId: string) => Promise<readonly string[]>;
   /** Deletes everything this world made. */
   readonly cleanup: () => Promise<void>;
 }
@@ -206,7 +208,7 @@ async function removeAccounts(
       `menghapus ${table}`,
     );
   }
-  // Songs uploaded in the tests ("Hapus lagu" clears the link, not the file).
+  // Songs a failed test may have left behind.
   for (const id of ids) {
     // Storage types its list loosely: no folder yet reads as no songs.
     const songs =
@@ -246,6 +248,13 @@ export async function createWorld(): Promise<World> {
   });
   const made: Account[] = [];
   const cleanup = () => removeAccounts(service, made);
+  const musicFiles = async (invitationId: string) =>
+    (
+      check(
+        await service.storage.from(MUSIC_BUCKET).list(invitationId),
+        "mencari lagu",
+      ) ?? []
+    ).map((file) => file.name);
   try {
     const admin = await createAccount(service, "admin", "Admin E2E");
     made.push(admin);
@@ -293,7 +302,7 @@ export async function createWorld(): Promise<World> {
         theme.layout_template,
       ),
     };
-    return { admin, customer, invitations, cleanup };
+    return { admin, customer, invitations, musicFiles, cleanup };
   } catch (error) {
     await cleanup();
     throw error;
