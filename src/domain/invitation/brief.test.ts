@@ -1,13 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
-  briefCoupleSchema,
-  briefCoverSchema,
   briefInputFrom,
-  briefOpeningSchema,
   briefPhotosBelongTo,
   invitationBriefSchema,
 } from "./brief";
 import { EMPTY_BRIEF } from "./brief-limits";
+
+// One part of the brief on its own, checked by the same rules as the whole.
+const briefCoupleSchema = invitationBriefSchema.pick({
+  groom: true,
+  bride: true,
+  couple: true,
+});
+const briefCoverSchema = invitationBriefSchema.pick({ cover: true });
+const briefOpeningSchema = invitationBriefSchema.pick({ opening: true });
 
 const valid = {
   ...EMPTY_BRIEF,

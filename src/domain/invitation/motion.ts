@@ -12,11 +12,3 @@ export const MOTION_LABELS: Readonly<Record<MotionLevel, string>> = {
   standard: "Standard Motion",
   full: "Full Motion",
 };
-
-export function isMotionLevel(
-  value: string | null | undefined,
-): value is MotionLevel {
-  return (MOTION_LEVELS as readonly (string | null | undefined)[]).includes(
-    value,
-  );
-}

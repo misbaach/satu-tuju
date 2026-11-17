@@ -131,15 +131,6 @@ export function LayersIcon() {
   );
 }
 
-export function GlobeIcon() {
-  return (
-    <Icon size={18}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z" />
-    </Icon>
-  );
-}
-
 export function SearchIcon() {
   return (
     <Icon>
@@ -177,36 +168,11 @@ export function EyeIcon({ size }: { readonly size?: number }) {
   );
 }
 
-export function HeartIcon({ size }: { readonly size?: number }) {
-  return (
-    <Icon size={size}>
-      <path d="M12 20s-7.5-4.6-9.2-9.3C1.6 7.3 3.8 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.4 0 5.6 3.3 4.4 6.7C19.5 15.4 12 20 12 20Z" />
-    </Icon>
-  );
-}
-
 export function CalendarIcon({ size }: { readonly size?: number }) {
   return (
     <Icon size={size}>
       <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
       <path d="M3.5 10h17M8 3v4M16 3v4" />
-    </Icon>
-  );
-}
-
-export function SettingsIcon({ size }: { readonly size?: number }) {
-  return (
-    <Icon size={size}>
-      <circle cx="12" cy="12" r="3" />
-      <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" />
-    </Icon>
-  );
-}
-
-export function HomeIcon() {
-  return (
-    <Icon size={18}>
-      <path d="M4 11.5 12 5l8 6.5V20h-5v-5h-6v5H4z" />
     </Icon>
   );
 }
@@ -228,39 +194,12 @@ export function TrashIcon() {
   );
 }
 
-export function BanIcon({ size }: { readonly size?: number }) {
-  return (
-    <Icon size={size}>
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="m6 6 12 12" />
-    </Icon>
-  );
-}
-
-export function EnvelopeCheckIcon({ size }: { readonly size?: number }) {
-  return (
-    <Icon size={size}>
-      <path d="M3 7.5 12 13l9-5.5M4 5h16a1 1 0 0 1 1 1v8M3 6v12a1 1 0 0 0 1 1h9" />
-      <path d="m15.5 18 2 2 4-4.5" />
-    </Icon>
-  );
-}
-
 export function PhotoIcon({ size }: { readonly size?: number }) {
   return (
     <Icon size={size}>
       <rect x="3" y="5" width="18" height="14" rx="2" />
       <circle cx="9" cy="10" r="1.8" />
       <path d="m3 17 5-5 4 4 3-3 6 6" />
-    </Icon>
-  );
-}
-
-export function CoverIcon({ size }: { readonly size?: number }) {
-  return (
-    <Icon size={size}>
-      <rect x="4" y="3" width="16" height="18" rx="2" />
-      <path d="M8 8h8M9.5 12h5M8 16h8" />
     </Icon>
   );
 }
@@ -320,14 +259,6 @@ export function SendIcon({ size }: { readonly size?: number }) {
   );
 }
 
-export function RefreshIcon({ size }: { readonly size?: number }) {
-  return (
-    <Icon size={size}>
-      <path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" />
-    </Icon>
-  );
-}
-
 export function LockIcon({ size }: { readonly size?: number }) {
   return (
     <Icon size={size}>
@@ -382,15 +313,6 @@ export function MapPinIcon({ size }: { readonly size?: number }) {
     <Icon size={size}>
       <path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z" />
       <circle cx="12" cy="10" r="2.5" />
-    </Icon>
-  );
-}
-
-export function UserIcon({ size }: { readonly size?: number }) {
-  return (
-    <Icon size={size}>
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 21a8 8 0 0 1 16 0" />
     </Icon>
   );
 }

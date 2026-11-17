@@ -3,23 +3,6 @@
 import type { ReactNode } from "react";
 import { ChevronIcon } from "../editor-icons";
 
-export function PanelHeader({
-  title,
-  description,
-}: {
-  readonly title: string;
-  readonly description?: string;
-}) {
-  return (
-    <div className="space-y-1 border-b border-line px-4 py-4">
-      <h2 className="text-base font-semibold text-ink">{title}</h2>
-      {description ? (
-        <p className="text-sm text-ink-soft">{description}</p>
-      ) : null}
-    </div>
-  );
-}
-
 /** A collapsible group, open by default (the "^" sections of the design panel). */
 export function PanelSection({
   title,

@@ -54,12 +54,6 @@ export async function getProfileInPrivateCache(): Promise<Profile | null> {
   return auth.getCurrentProfile();
 }
 
-/** An admin's profile inside a private-cache loader; null otherwise (then requireAdmin()). */
-export async function getAdminInPrivateCache(): Promise<Profile | null> {
-  const profile = await getProfileInPrivateCache();
-  return profile && isAdmin(profile) ? profile : null;
-}
-
 /** A customer's profile inside a private-cache loader; null otherwise (then requireCustomer()). */
 export async function getCustomerInPrivateCache(): Promise<Profile | null> {
   const profile = await getProfileInPrivateCache();
