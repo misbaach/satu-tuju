@@ -353,7 +353,7 @@ interface ChosenFile {
  * "Import Daftar tamu": choose an .xlsx or .csv, check it under "Tinjau Tamu", then
  * "Proses tamu". Guests without a group in the file join `groupName` (on a group's page).
  */
-export type ImportAction = (
+type ImportAction = (
   previous: ImportState,
   formData: FormData,
 ) => Promise<ImportState>;

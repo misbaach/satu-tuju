@@ -32,7 +32,7 @@ import {
 } from "./message-actions";
 import { WhatsAppPreview } from "./whatsapp-preview";
 
-export type ScheduleStatus = "sent" | "due" | "scheduled" | "none";
+type ScheduleStatus = "sent" | "due" | "scheduled" | "none";
 
 export interface ScheduleRow {
   readonly guestId: string;

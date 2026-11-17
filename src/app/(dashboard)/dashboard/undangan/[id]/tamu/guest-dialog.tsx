@@ -24,7 +24,7 @@ import {
 } from "./actions";
 import type { EventOption, GroupOption, GuestActionState } from "./form-state";
 
-export const GROUP_LIST_ID = "guest-group-options";
+const GROUP_LIST_ID = "guest-group-options";
 
 function Result({ state }: { readonly state: GuestActionState }) {
   return state.message ? (
