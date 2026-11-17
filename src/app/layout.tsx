@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ErrorReporter } from "@/components/app/error-reporter";
 import { DISPLAY_FONT_VARIABLE } from "@/components/invitation/fonts";
 import { PUBLIC_ASSET_BASE_URL } from "@/composition/assets";
 import "./globals.css";
@@ -25,7 +26,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           crossOrigin="anonymous"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <ErrorReporter />
+      </body>
     </html>
   );
 }

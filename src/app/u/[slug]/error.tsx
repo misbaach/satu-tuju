@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { reportClientError } from "@/components/app/error-reporter";
 
 export default function InvitationError({
   error,
@@ -11,6 +12,7 @@ export default function InvitationError({
 }) {
   useEffect(() => {
     console.error(error);
+    reportClientError(error);
   }, [error]);
 
   return (

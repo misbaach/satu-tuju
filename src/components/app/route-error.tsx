@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { BUTTON_CLASSES } from "@/components/ui/button-styles";
+import { reportClientError } from "./error-reporter";
 
 /** Branded fallback shared by the route-level error boundaries. */
 export function RouteError({
@@ -26,6 +27,7 @@ export function RouteError({
 }) {
   useEffect(() => {
     console.error(error);
+    reportClientError(error);
   }, [error]);
 
   return (
