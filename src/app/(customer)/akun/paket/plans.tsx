@@ -233,7 +233,12 @@ const ROWS: readonly Row[] = [
 /** "Bandingkan detail": every feature side by side, for the chosen motion. */
 export function CompareTable({ plans }: { readonly plans: readonly Plan[] }) {
   return (
-    <details className={`group ${SOFT_CARD} overflow-hidden`} open>
+    // Chrome on phones sizes the page from a <details>'s content even when it is clipped:
+    // without paint containment the wide table made the whole page 45px wider than the screen.
+    <details
+      className={`group ${SOFT_CARD} overflow-hidden [contain:paint]`}
+      open
+    >
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-base font-bold text-ink sm:px-5 [&::-webkit-details-marker]:hidden">
         Bandingkan detail
         <span className="text-sm font-semibold text-ink-soft group-open:hidden">
