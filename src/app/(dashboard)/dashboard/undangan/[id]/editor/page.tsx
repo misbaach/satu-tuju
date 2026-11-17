@@ -93,6 +93,26 @@ function BriefNotice({ invitationId }: { readonly invitationId: string }) {
   );
 }
 
+/**
+ * Parts of the theme the package does not include ("Cerita Cinta" on Basic). The editor
+ * leaves them out; this says so, instead of the section silently missing.
+ */
+function LeftOutNotice({ names }: { readonly names: readonly string[] }) {
+  const list = names.join(", ");
+  return (
+    <p
+      title={`${list} tidak termasuk paket undangan ini, jadi tidak ditampilkan.`}
+      className="inline-flex min-h-9 max-w-80 items-center gap-1.5 rounded-full bg-muted px-3 text-sm text-ink-soft"
+    >
+      <span
+        aria-hidden="true"
+        className="size-1.5 shrink-0 rounded-full bg-current"
+      />
+      <span className="truncate">Tidak termasuk paket: {list}</span>
+    </p>
+  );
+}
+
 export default function EditorPage(props: Props) {
   return <Editor {...props} />;
 }
@@ -165,9 +185,14 @@ async function Editor({ params, searchParams }: Props) {
               />
             }
             notice={
-              invitation.status === "awaiting_brief" ? (
-                <BriefNotice invitationId={invitation.id} />
-              ) : null
+              <>
+                {invitation.status === "awaiting_brief" ? (
+                  <BriefNotice invitationId={invitation.id} />
+                ) : null}
+                {session.leftOut.length > 0 ? (
+                  <LeftOutNotice names={session.leftOut} />
+                ) : null}
+              </>
             }
             address={
               <SlugForm

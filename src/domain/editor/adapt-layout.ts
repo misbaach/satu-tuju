@@ -1,4 +1,4 @@
-import { isBlockType } from "@/domain/invitation/block-schemas";
+import { type BlockType, isBlockType } from "@/domain/invitation/block-schemas";
 import { type EditorEntitlements, isComponentAllowed } from "./entitlements";
 
 type RawProps = Record<string, unknown>;
@@ -79,6 +79,29 @@ export function adaptLayoutToEntitlements(
         : { ...item, props: stripPhotos(item.type, item.props) },
     );
   return { ...layout, ...(root === undefined ? {} : { root }), content };
+}
+
+/**
+ * Component types the layout has but the package does not include, in layout order: what
+ * adaptLayoutToEntitlements leaves out. The editor names them, so nothing disappears silently.
+ */
+export function excludedComponentTypes(
+  layout: unknown,
+  entitlements: EditorEntitlements,
+): BlockType[] {
+  if (!isRecord(layout) || !Array.isArray(layout.content)) return [];
+  const excluded = new Set<BlockType>();
+  for (const item of layout.content) {
+    if (
+      isRecord(item) &&
+      typeof item.type === "string" &&
+      isBlockType(item.type) &&
+      !isComponentAllowed(item.type, entitlements)
+    ) {
+      excluded.add(item.type);
+    }
+  }
+  return [...excluded];
 }
 
 /**

@@ -104,6 +104,7 @@ function setup({
     draftLayout,
     publishedLayout: null,
     publishedAt: null,
+    themeId: null,
     package: {
       includesFullEditor: true,
       includesPhotos,

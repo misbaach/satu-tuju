@@ -23,6 +23,7 @@ const IMAGE_EXTENSIONS: Readonly<Record<string, string>> = {
 // The package and add-ons decide what the editor allows; one round trip.
 const EDITOR_SELECT = `
   id, slug, link_mode, owner_id, production_status, draft_layout, published_layout, published_at,
+  theme_id,
   order:orders!invitations_order_owner_fkey (
     package:packages!orders_package_id_fkey (
       includes_full_editor, includes_photos, includes_countdown, includes_advanced_media,
@@ -69,6 +70,7 @@ export class SupabaseInvitationEditorRepository
       draftLayout: data.draft_layout,
       publishedLayout: data.published_layout,
       publishedAt: data.published_at,
+      themeId: data.theme_id,
       package: {
         includesFullEditor: pkg.includes_full_editor,
         includesPhotos: pkg.includes_photos,

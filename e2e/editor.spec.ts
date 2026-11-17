@@ -93,6 +93,8 @@ test("Pro: edit the cover, publish, and guests see it immediately", async ({
 }) => {
   const title = `Andi & Ani ${uniqueSuffix()}`;
   await page.goto(editorOf(world.invitations.pro));
+  // Pro includes every part of the theme.
+  await expect(page.getByText(/Tidak termasuk paket/)).toHaveCount(0);
   await selectCover(page);
   await page.getByRole("textbox", { name: "Nama mempelai" }).fill(title);
   await expect(preview(page).getByRole("heading", { level: 1 })).toHaveText(
@@ -138,7 +140,10 @@ test("Basic: the team works within what the package includes", async ({
   const { slug } = world.invitations.basic;
   await page.goto(editorOf(world.invitations.basic));
 
-  // Full Motion and Love Story belong to other packages.
+  // Full Motion and Love Story belong to other packages; the editor says what it left out.
+  await expect(
+    page.getByText("Tidak termasuk paket: Cerita Cinta"),
+  ).toBeVisible();
   await expect(
     page.getByRole("radio", { name: /^Full Motion/ }),
   ).toBeDisabled();
