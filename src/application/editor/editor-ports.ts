@@ -12,6 +12,8 @@ export interface EditorInvitationRecord {
   readonly draftLayout: unknown;
   readonly publishedLayout: unknown;
   readonly publishedAt: string | null;
+  /** The theme the draft started from; null for a custom layout. */
+  readonly themeId: string | null;
   readonly package: PackageEntitlementSource;
 }
 

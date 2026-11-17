@@ -44,9 +44,13 @@ const countdown = {
   props: { id: "cd1", target: "2027-01-01T09:00:00+07:00" },
 };
 
+const story = { type: "story", props: { id: "s1", chapters: [] } };
+const gallery = { type: "gallery", props: { id: "g1", photos: [] } };
+
 function setup(
   pkg: PackageEntitlementSource,
   draftLayout: unknown = { content: [cover] },
+  themeId: string | null = null,
 ) {
   const record: EditorInvitationRecord = {
     id: "inv-1",
@@ -57,6 +61,7 @@ function setup(
     draftLayout,
     publishedLayout: null,
     publishedAt: null,
+    themeId,
     package: pkg,
   };
   const invitations: InvitationEditorRepository = {
@@ -96,6 +101,12 @@ function setup(
         name: "Klasik",
         layoutTemplate: { content: [cover] },
       },
+      {
+        id: "t2",
+        code: "safir",
+        name: "Safir",
+        layoutTemplate: { content: [cover, story, gallery] },
+      },
     ],
   };
   const storage: AssetStorage = {
@@ -122,7 +133,23 @@ describe("getSession", () => {
     const session = await service.getSession(admin, "inv-1");
     expect(session?.entitlements.canArrange).toBe(true);
     expect(session?.entitlements.photos).toBe(false);
-    expect(session?.themes.map((t) => t.coverTitle)).toEqual(["Andi & Ani"]);
+    expect(session?.themes.map((t) => t.coverTitle)).toEqual([
+      "Andi & Ani",
+      "Andi & Ani",
+    ]);
+  });
+
+  it("names what the package leaves out of the theme and the draft", async () => {
+    const { service } = setup(BASIC, { content: [cover, gallery] }, "t2");
+    const session = await service.getSession(admin, "inv-1");
+    // Love Story has no library row here, so its type stands in for the name.
+    expect(session?.leftOut).toEqual(["story", "Galeri"]);
+    expect(session?.draftLayout).toEqual({ content: [cover] });
+  });
+
+  it("leaves nothing out when the package includes it all", async () => {
+    const { service } = setup(PREMIUM, { content: [cover, story] }, "t2");
+    expect((await service.getSession(admin, "inv-1"))?.leftOut).toEqual([]);
   });
 });
 

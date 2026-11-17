@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { adaptLayoutToEntitlements, startWithFullMotion } from "./adapt-layout";
+import {
+  adaptLayoutToEntitlements,
+  excludedComponentTypes,
+  startWithFullMotion,
+} from "./adapt-layout";
 import { ADMIN_ENTITLEMENTS, customerEntitlements } from "./entitlements";
 
 const photo = { path: "invitation-media/i/p.webp", width: 10, height: 10 };
@@ -88,5 +92,26 @@ describe("motion", () => {
       root: { props: { motion: "full" } },
       content: [],
     });
+  });
+});
+
+describe("excludedComponentTypes", () => {
+  it("lists each component the package leaves out, once, in layout order", () => {
+    const layout = {
+      content: [
+        { type: "story", props: { id: "s" } },
+        { type: "cover", props: { id: "c" } },
+        { type: "gallery", props: { id: "g" } },
+        { type: "story", props: { id: "s2" } },
+        { type: "unknown", props: {} },
+      ],
+    };
+    expect(excludedComponentTypes(layout, basic)).toEqual(["story", "gallery"]);
+    expect(excludedComponentTypes(layout, ADMIN_ENTITLEMENTS)).toEqual([]);
+  });
+
+  it("reads nothing from a missing or malformed layout", () => {
+    expect(excludedComponentTypes(null, basic)).toEqual([]);
+    expect(excludedComponentTypes({ content: "x" }, basic)).toEqual([]);
   });
 });

@@ -1,6 +1,7 @@
 import { isAdmin, type Profile } from "@/domain/account/profile";
 import {
   adaptLayoutToEntitlements,
+  excludedComponentTypes,
   startWithFullMotion,
 } from "@/domain/editor/adapt-layout";
 import {
@@ -60,6 +61,11 @@ export interface EditorSession {
   readonly isDraftEmpty: boolean;
   readonly hasUnpublishedChanges: boolean;
   readonly entitlements: EditorEntitlements;
+  /**
+   * Components of the theme (or of the stored draft) the package does not include, by
+   * name ("Cerita Cinta" on Basic): the editor leaves them out and says so.
+   */
+  readonly leftOut: readonly string[];
   /** Admins may turn a layout into a new theme ("Simpan sebagai template baru"). */
   readonly canSaveAsTheme: boolean;
   readonly components: readonly LibraryComponent[];
@@ -182,6 +188,11 @@ export class InvitationEditorService {
       record.draftLayout,
       entitlements,
     );
+    const theme = themeRecords.find((item) => item.id === record.themeId);
+    const leftOut = new Set([
+      ...excludedComponentTypes(theme?.layoutTemplate, entitlements),
+      ...excludedComponentTypes(record.draftLayout, entitlements),
+    ]);
     return {
       invitation: {
         id: record.id,
@@ -197,6 +208,11 @@ export class InvitationEditorService {
         record.publishedLayout,
       ),
       entitlements,
+      leftOut: [...leftOut].map(
+        (type) =>
+          componentRecords.find((component) => component.code === type)?.name ??
+          type,
+      ),
       canSaveAsTheme: isAdmin(actor),
       components,
       libraryIssues: issues,
