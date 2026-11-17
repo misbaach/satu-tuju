@@ -43,7 +43,9 @@ export function InvitationStepNav({
 }) {
   return (
     <nav aria-label="Langkah pengerjaan" className="min-w-0">
-      <ol className="no-scrollbar flex items-center gap-1 overflow-x-auto">
+      {/* `relative`: the screen-reader step numbers (absolutely positioned) stay inside the
+          scrolling list; otherwise they widen the page on phones. */}
+      <ol className="no-scrollbar relative flex items-center gap-1 overflow-x-auto">
         {TEAM_STEPS.map((step, index) => (
           <li key={step} className="shrink-0">
             <Link
