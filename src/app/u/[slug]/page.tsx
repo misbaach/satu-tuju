@@ -20,7 +20,9 @@ export async function generateMetadata({
     return { title: "Undangan tidak ditemukan" };
   }
   const invitation = await getPublishedInvitation(slug);
-  return invitation
+  // Same rule as the page: personal-link invitations do not open here, so their title
+  // (the couple's names) is not shown either.
+  return invitation && opensWithoutGuestToken(invitation.linkMode)
     ? invitationMetadata(invitation)
     : { title: "Undangan tidak ditemukan" };
 }

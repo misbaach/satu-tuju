@@ -67,6 +67,8 @@ test("a personal link greets the guest and can be opened repeatedly", async ({
 }) => {
   for (let visit = 0; visit < 2; visit += 1) {
     await page.goto(guestLink);
+    // The right token: the title (and link preview) names the couple.
+    await expect(page).toHaveTitle(/Dani & Rinita/);
     await expect(page.getByText(guestName).first()).toBeVisible();
     await openInvitation(page);
     await expect(page.getByRole("timer")).toContainText("Hari");
@@ -139,11 +141,12 @@ test("links that do not belong to an invitation do not open it", async ({
     "/u/tidak-ada",
   ]) {
     await page.goto(path);
-    await expect(page.getByText("Undangan tidak ditemukan")).toBeVisible();
-    // Only the page title may name the couple; the invitation itself is not shown.
     await expect(
-      page.getByRole("heading", { name: "Dani & Rinita" }),
-    ).toHaveCount(0);
+      page.getByRole("heading", { name: "Undangan tidak ditemukan" }),
+    ).toBeVisible();
+    // Nothing names the couple, not even the page title (or a WhatsApp preview).
+    await expect(page).toHaveTitle(/Undangan tidak ditemukan/);
+    await expect(page.getByText("Dani & Rinita")).toHaveCount(0);
     await expect(page.getByText(guestName)).toHaveCount(0);
   }
 });
