@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import {
   type GuestView,
   guestStatusOf,
@@ -8,7 +9,8 @@ import {
   STATUS_CLASSES,
   STATUS_LABELS,
 } from "@/components/sending/guest-status";
-import { CopyIconButton } from "@/components/ui/copy-text-button";
+import { buttonClass } from "@/components/ui/button-styles";
+import { CopyButton } from "@/components/ui/copy-button";
 import { formatDateTime, formatPhoneNumber } from "@/components/ui/format";
 import { GUEST_CATEGORY_LABELS } from "@/domain/guest/guest-rules";
 import type { RowProps } from "./guest-book-types";
@@ -18,7 +20,7 @@ function CategoryMark({ guest }: { readonly guest: GuestView }) {
   return (
     <span
       title={GUEST_CATEGORY_LABELS[guest.category]}
-      className="ml-1.5 rounded-full border border-ink bg-gold-soft px-1.5 py-0.5 text-[11px] font-bold text-ink"
+      className="ml-1.5 rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-[#7a5200]"
     >
       {GUEST_CATEGORY_LABELS[guest.category]}
     </span>
@@ -29,8 +31,9 @@ function StatusBadge({ guest }: { readonly guest: GuestView }) {
   const status = guestStatusOf(guest);
   return (
     <span
-      className={`inline-block rounded-full border border-ink px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${STATUS_CLASSES[status]}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-medium whitespace-nowrap ${STATUS_CLASSES[status]}`}
     >
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
       {STATUS_LABELS[status]}
     </span>
   );
@@ -40,7 +43,7 @@ function Tick({
   guest,
   checked,
   onCheck,
-}: Omit<RowProps, "message" | "onOpen">) {
+}: Omit<RowProps, "message" | "link" | "onOpen">) {
   return (
     <label className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center">
       <input
@@ -59,10 +62,23 @@ function NameButton({ guest, onOpen }: Pick<RowProps, "guest" | "onOpen">) {
     <button
       type="button"
       onClick={onOpen}
-      className="inline-flex min-h-11 items-center text-left font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
+      className="inline-flex min-h-11 items-center text-left font-semibold text-ink hover:underline hover:underline-offset-4"
     >
       {guest.name}
     </button>
+  );
+}
+
+/** "Salin link": the link this guest receives (personal, or the shared one with the name). */
+function CopyLink({ guest, link }: Pick<RowProps, "guest" | "link">) {
+  if (!link) return <span className="text-ink-soft">—</span>;
+  return (
+    <CopyButton
+      value={link}
+      label="Salin link"
+      copiedLabel={`Link untuk ${guest.name} disalin`}
+      className={`${buttonClass("secondary", "sm")} min-w-24`}
+    />
   );
 }
 
@@ -76,7 +92,7 @@ function attendance(guest: GuestView): string {
 
 /** Phones: one card per guest. */
 function GuestCard(props: RowProps) {
-  const { guest, message } = props;
+  const { guest } = props;
   const details = [
     guest.sortCode ? `No. ${guest.sortCode}` : null,
     guest.groupName,
@@ -84,10 +100,8 @@ function GuestCard(props: RowProps) {
     attendance(guest),
   ].filter(Boolean);
   return (
-    <li className="flex items-start gap-3 px-4 py-3">
-      <span className="pt-0.5">
-        <Tick {...props} />
-      </span>
+    <li className="flex items-start gap-2 px-3 py-3">
+      <Tick {...props} />
       <div className="min-w-0 flex-1 space-y-1">
         <p>
           <NameButton guest={guest} onOpen={props.onOpen} />
@@ -98,56 +112,56 @@ function GuestCard(props: RowProps) {
         ) : null}
         <StatusBadge guest={guest} />
       </div>
-      <CopyIconButton
-        text={message}
-        label={`Salin teks undangan untuk ${guest.name}`}
-      />
+      <CopyLink guest={guest} link={props.link} />
     </li>
   );
 }
 
+const CELL = "px-3 py-3";
+const MUTED = "text-ink-soft";
+
 /** Larger screens: one table row per guest. */
 function GuestRow(props: RowProps) {
-  const { guest, message } = props;
+  const { guest } = props;
   return (
-    <tr className="border-t border-ink/15 align-top hover:bg-paper/70">
-      <td className="px-3 py-2.5">
+    <tr className="border-t border-line align-middle hover:bg-paper/70">
+      <td className="py-1.5 pr-1 pl-3">
         <Tick {...props} />
       </td>
-      <td className="px-3 py-2">
-        <CopyIconButton
-          text={message}
-          label={`Salin teks undangan untuk ${guest.name}`}
-        />
-      </td>
-      <td className="px-3 py-2.5 text-ink-soft">{guest.sortCode ?? "-"}</td>
-      <td className="px-3 py-2.5">
+      <td className={CELL}>
         <NameButton guest={guest} onOpen={props.onOpen} />
       </td>
-      <td className="px-3 py-2.5">{guest.groupName ?? "-"}</td>
-      <td className="px-3 py-2.5 whitespace-nowrap">
-        {guest.phoneNumber ? formatPhoneNumber(guest.phoneNumber) : "-"}
+      <td className={`${CELL} ${MUTED}`}>{guest.sortCode ?? "—"}</td>
+      <td className={guest.groupName ? CELL : `${CELL} ${MUTED}`}>
+        {guest.groupName ?? "—"}
       </td>
-      <td className="px-3 py-2.5">
+      <td
+        className={`${CELL} whitespace-nowrap ${guest.phoneNumber ? "" : MUTED}`}
+      >
+        {guest.phoneNumber ? formatPhoneNumber(guest.phoneNumber) : "—"}
+      </td>
+      <td className={CELL}>
         <StatusBadge guest={guest} />
       </td>
-      <td className="px-3 py-2.5 whitespace-nowrap">
+      <td className={`${CELL} whitespace-nowrap`}>
         {GUEST_CATEGORY_LABELS[guest.category]}
       </td>
-      <td className="px-3 py-2.5">
-        {guest.rsvp?.events.length ? guest.rsvp.events.join(", ") : "-"}
+      <td className={guest.rsvp?.events.length ? CELL : `${CELL} ${MUTED}`}>
+        {guest.rsvp?.events.length ? guest.rsvp.events.join(", ") : "—"}
       </td>
-      <td className="px-3 py-2.5 whitespace-nowrap text-ink-soft">
+      <td className={`${CELL} whitespace-nowrap ${MUTED}`}>
         {formatDateTime(guest.createdAt)}
+      </td>
+      <td className="py-2 pr-4 pl-3 text-right">
+        <CopyLink guest={guest} link={props.link} />
       </td>
     </tr>
   );
 }
 
 const COLUMNS = [
-  "Akses",
-  "No. Undangan",
   "Nama",
+  "No. undangan",
   "Grup",
   "WhatsApp",
   "Status",
@@ -161,51 +175,81 @@ type RowsProps = {
   readonly allChosen: boolean;
   readonly onSelectAll: (checked: boolean) => void;
   readonly rowProps: (guest: GuestView) => RowProps;
+  readonly footer?: ReactNode;
 };
 
-function GuestTable({ guests, allChosen, onSelectAll, rowProps }: RowsProps) {
+function Footer({ children }: { readonly children?: ReactNode }) {
+  return children ? (
+    <div className="border-t border-line px-5 py-4 text-sm text-ink-soft">
+      {children}
+    </div>
+  ) : null;
+}
+
+function GuestTable({
+  guests,
+  allChosen,
+  onSelectAll,
+  rowProps,
+  footer,
+}: RowsProps) {
   return (
-    <div className="nb-card overflow-x-auto">
-      <table className="w-full min-w-[960px] text-left text-sm text-ink">
-        <caption className="sr-only">Daftar tamu</caption>
-        <thead className="bg-paper">
-          <tr>
-            <th scope="col" className="px-3 py-2.5">
-              <label className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center">
-                <input
-                  type="checkbox"
-                  checked={allChosen}
-                  onChange={(event) => onSelectAll(event.target.checked)}
-                  aria-label="Pilih semua tamu di halaman ini"
-                  className="size-5 accent-ink"
-                />
-              </label>
-            </th>
-            {COLUMNS.map((label) => (
-              <th
-                key={label}
-                scope="col"
-                className="px-3 py-2.5 font-semibold whitespace-nowrap"
-              >
-                {label}
+    <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[1000px] text-left text-[15px] text-ink">
+          <caption className="sr-only">Daftar tamu</caption>
+          <thead className="bg-paper/60 text-xs tracking-wider text-ink-soft uppercase">
+            <tr>
+              <th scope="col" className="py-1.5 pr-1 pl-3">
+                <label className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center">
+                  <input
+                    type="checkbox"
+                    checked={allChosen}
+                    onChange={(event) => onSelectAll(event.target.checked)}
+                    aria-label="Pilih semua tamu di halaman ini"
+                    className="size-5 accent-ink"
+                  />
+                </label>
               </th>
+              {COLUMNS.map((label) => (
+                <th
+                  key={label}
+                  scope="col"
+                  className="px-3 py-3 font-semibold whitespace-nowrap"
+                >
+                  {label}
+                </th>
+              ))}
+              <th
+                scope="col"
+                className="py-3 pr-4 pl-3 text-right font-semibold"
+              >
+                Aksi
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {guests.map((guest) => (
+              <GuestRow key={guest.id} {...rowProps(guest)} />
             ))}
-          </tr>
-        </thead>
-        <tbody>
-          {guests.map((guest) => (
-            <GuestRow key={guest.id} {...rowProps(guest)} />
-          ))}
-        </tbody>
-      </table>
+          </tbody>
+        </table>
+      </div>
+      <Footer>{footer}</Footer>
     </div>
   );
 }
 
-function GuestCards({ guests, allChosen, onSelectAll, rowProps }: RowsProps) {
+function GuestCards({
+  guests,
+  allChosen,
+  onSelectAll,
+  rowProps,
+  footer,
+}: RowsProps) {
   return (
-    <div className="space-y-2">
-      <label className="flex min-h-11 items-center justify-end gap-2 text-sm text-ink">
+    <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+      <label className="flex min-h-11 items-center gap-2 border-b border-line px-4 text-sm text-ink">
         <input
           type="checkbox"
           checked={allChosen}
@@ -214,31 +258,26 @@ function GuestCards({ guests, allChosen, onSelectAll, rowProps }: RowsProps) {
         />
         Pilih semua
       </label>
-      <ul className="nb-card divide-y divide-ink/15">
+      <ul className="divide-y divide-line">
         {guests.map((guest) => (
           <GuestCard key={guest.id} {...rowProps(guest)} />
         ))}
       </ul>
+      <Footer>{footer}</Footer>
     </div>
   );
 }
 
-/** Cards or the table, following the chosen view; null follows the screen. */
-export function GuestRows({
-  view,
-  ...rows
-}: RowsProps & { readonly view: "table" | "cards" | null }) {
-  if (view === null) {
-    return (
-      <>
-        <div className="md:hidden">
-          <GuestCards {...rows} />
-        </div>
-        <div className="hidden md:block">
-          <GuestTable {...rows} />
-        </div>
-      </>
-    );
-  }
-  return view === "table" ? <GuestTable {...rows} /> : <GuestCards {...rows} />;
+/** Cards on phones, the table from md up. */
+export function GuestRows(rows: RowsProps) {
+  return (
+    <>
+      <div className="md:hidden">
+        <GuestCards {...rows} />
+      </div>
+      <div className="hidden md:block">
+        <GuestTable {...rows} />
+      </div>
+    </>
+  );
 }

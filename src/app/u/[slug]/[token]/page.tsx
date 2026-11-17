@@ -27,7 +27,7 @@ export async function generateMetadata({
 /** Blocking render (see src/app/u/[slug]/page.tsx): the data is fast, a streamed fallback is not. */
 export const instant = false;
 
-/** Personal link (Assisted/Premium): only opens with this guest's token. */
+/** Personal link (Medium/Pro): only opens with this guest's token. */
 export default function GuestInvitationPage({
   params,
 }: PageProps<"/u/[slug]/[token]">) {

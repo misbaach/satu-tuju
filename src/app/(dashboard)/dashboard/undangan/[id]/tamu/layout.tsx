@@ -1,7 +1,6 @@
 import { Suspense } from "react";
-import { AdminShell } from "@/components/app/admin-shell";
+import { AdminFrame } from "@/app/_shared/admin-frame";
 import { WorkspaceToolbar } from "@/components/workspace/workspace-toolbar";
-import { signOutAction } from "../../../../actions";
 
 /**
  * Shared chrome for the guest-book pages. Keeping the shell (and its mobile menu state)
@@ -12,15 +11,13 @@ export default function GuestBookLayout({
   children,
 }: LayoutProps<"/dashboard/undangan/[id]/tamu">) {
   return (
-    <AdminShell
-      signOut={signOutAction}
-      toolbar={
-        <Suspense fallback={null}>
+    <AdminFrame>
+      <div className="space-y-5">
+        <Suspense fallback={<div className="h-[5.5rem]" />}>
           <WorkspaceToolbar />
         </Suspense>
-      }
-    >
-      <div className="space-y-6">{children}</div>
-    </AdminShell>
+        {children}
+      </div>
+    </AdminFrame>
   );
 }

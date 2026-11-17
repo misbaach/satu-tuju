@@ -2,8 +2,8 @@
 
 import { useActionState, useId, useState, useTransition } from "react";
 import type { GuestView } from "@/application/guest/guest-repository";
+import { ActionNotice } from "@/components/ui/action-notice";
 import { SUBMIT_BUTTON } from "@/components/ui/button-styles";
-import { FormAlert } from "@/components/ui/form-alert";
 import { Field, INPUT } from "@/components/ui/form-field";
 import { TrashIcon } from "@/components/ui/icons";
 import { MAX_RSVP_PAX } from "@/domain/guest/guest-rsvp";
@@ -28,7 +28,7 @@ export const GROUP_LIST_ID = "guest-group-options";
 
 function Result({ state }: { readonly state: GuestActionState }) {
   return state.message ? (
-    <FormAlert tone={state.ok ? "success" : "error"}>{state.message}</FormAlert>
+    <ActionNotice ok={state.ok} message={state.message} from={state} />
   ) : null;
 }
 
@@ -66,7 +66,7 @@ export function CategoryChoice({
     </fieldset>
   );
 }
-/** "Tambah Tamu" and Detail Tamu â†’ Informasi. */
+/** "Tambah Tamu" and Detail Tamu → Informasi. */
 function InfoForm({
   formId,
   invitationId,
@@ -167,7 +167,7 @@ function InfoForm({
           className="inline-flex min-h-11 items-center gap-2 rounded-lg border-2 border-ink bg-ink px-4 text-sm font-semibold text-white disabled:opacity-60"
         >
           <TrashIcon />
-          {deleting ? "Menghapusâ€¦" : "Hapus tamu"}
+          {deleting ? "Menghapus…" : "Hapus tamu"}
         </button>
       ) : null}
     </div>
@@ -180,7 +180,7 @@ const RSVP_CHOICES = [
   { value: "not_attending", label: "Tidak datang" },
 ] as const;
 
-/** Detail Tamu â†’ RSVP: what the guest answered by phone or in person. */
+/** Detail Tamu → RSVP: what the guest answered by phone or in person. */
 function RsvpForm({
   formId,
   invitationId,
@@ -273,7 +273,7 @@ function RsvpForm({
   );
 }
 
-/** Detail Tamu â†’ Sesi Acara: the events this guest sees on their invitation. */
+/** Detail Tamu → Sesi Acara: the events this guest sees on their invitation. */
 function SessionsForm({
   formId,
   invitationId,
@@ -351,9 +351,9 @@ function EventSwitch({
   );
 }
 
-/** "Sabtu, 12 Desember 2026 Â· 08:00â€“10:00" -> [date, time]. */
+/** "Sabtu, 12 Desember 2026 · 08:00–10:00" -> [date, time]. */
 function eventParts(when: string): readonly [string, string] {
-  const [date = "", time = ""] = when.split(" Â· ");
+  const [date = "", time = ""] = when.split(" · ");
   return [date, time];
 }
 

@@ -1,13 +1,25 @@
 import Form from "next/form";
-import { PREVIEW_GUEST_NAME_PARAM, themePreviewPath } from "@/config/routes";
+import {
+  PREVIEW_GUEST_NAME_PARAM,
+  PREVIEW_MOTION_PARAM,
+  themePreviewPath,
+} from "@/config/routes";
 
 /** "Coba Nama Tamu": a GET form, so it also works before JavaScript loads. */
 export function GuestNameForm({
   themeCode,
   currentName,
+  fullMotion = false,
+  inputId = "preview-guest-name",
+  autoFocus = false,
 }: {
   readonly themeCode: string;
   readonly currentName: string;
+  /** Keeps the Full Motion version while trying a name. */
+  readonly fullMotion?: boolean;
+  /** Unique per form: the page has one in the side panel and one in the phone sheet. */
+  readonly inputId?: string;
+  readonly autoFocus?: boolean;
 }) {
   return (
     <Form
@@ -15,11 +27,16 @@ export function GuestNameForm({
       scroll={false}
       className="flex gap-2"
     >
-      <label htmlFor="preview-guest-name" className="sr-only">
+      {fullMotion ? (
+        <input type="hidden" name={PREVIEW_MOTION_PARAM} value="full" />
+      ) : null}
+      <label htmlFor={inputId} className="sr-only">
         Nama tamu
       </label>
       <input
-        id="preview-guest-name"
+        id={inputId}
+        // biome-ignore lint/a11y/noAutofocus: the sheet opens to type a name right away
+        autoFocus={autoFocus}
         name={PREVIEW_GUEST_NAME_PARAM}
         defaultValue={currentName}
         placeholder="Ketik nama tamu"

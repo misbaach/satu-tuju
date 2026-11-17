@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { cacheLife, cacheTag } from "next/cache";
 import { notFound } from "next/navigation";
 import {
   sendingTabs,
   WorkspaceTabs,
 } from "@/components/workspace/workspace-tabs";
-import { requireProfile } from "@/composition/auth";
+import { getProfileInPrivateCache, requireAdmin } from "@/composition/auth";
 import { getMessagingService } from "@/composition/messaging";
+import { PRIVATE_PAGES_TAG } from "@/composition/private-pages";
 import { messageTemplatesPath } from "@/config/routes";
 import { isAdmin } from "@/domain/account/profile";
 import { loadMessageData } from "../message-data";
@@ -22,19 +24,27 @@ export default function MessageTemplatesPage(props: Props) {
   return <MessageTemplates {...props} />;
 }
 
+/** Cached per session ("use cache: private"), so the tab can load before the click. */
+async function loadTemplates(id: string) {
+  "use cache: private";
+  cacheLife({ stale: 30 });
+  cacheTag(PRIVATE_PAGES_TAG);
+  const actor = await getProfileInPrivateCache();
+  if (!actor || !isAdmin(actor)) return "not_admin" as const;
+  const service = await getMessagingService("prefetch");
+  return service.listTemplates(actor, id);
+}
+
 async function MessageTemplates({ params }: Props) {
-  const [{ id }, actor, service] = await Promise.all([
-    params,
-    requireProfile(),
-    getMessagingService("render"),
-  ]);
-  if (!isAdmin(actor)) {
-    notFound();
-  }
+  const { id } = await params;
   const [data, templates] = await Promise.all([
     loadMessageData(id),
-    service.listTemplates(actor, id),
+    loadTemplates(id),
   ]);
+  if (templates === "not_admin") {
+    await requireAdmin();
+    notFound();
+  }
   if (!templates) {
     notFound();
   }

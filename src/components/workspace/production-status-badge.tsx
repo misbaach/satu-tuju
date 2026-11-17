@@ -13,7 +13,7 @@ export const PRODUCTION_STATUS_LABELS: Readonly<
 
 /** The same states phrased for the customer who is waiting for the team. */
 const CUSTOMER_STATUS_LABELS: Readonly<Record<ProductionStatus, string>> = {
-  awaiting_brief: "Menunggu data",
+  awaiting_brief: "Menunggu datamu",
   in_production: "Sedang disusun tim",
   revision_requested: "Sedang diperbaiki tim",
   awaiting_approval: "Siap kamu cek",
@@ -21,12 +21,17 @@ const CUSTOMER_STATUS_LABELS: Readonly<Record<ProductionStatus, string>> = {
 };
 
 const STATUS_CLASSES: Readonly<Record<ProductionStatus, string>> = {
-  awaiting_brief: "bg-muted text-ink",
-  in_production: "bg-status-warn-soft text-ink",
-  revision_requested: "bg-status-move-soft text-ink",
-  awaiting_approval: "bg-status-info-soft text-ink",
-  approved: "bg-status-ok-soft text-ink",
+  awaiting_brief: "bg-muted text-ink-soft",
+  in_production: "bg-status-warn-soft text-[#8a5a00]",
+  revision_requested: "bg-status-move-soft text-[#5b3fb3]",
+  awaiting_approval: "bg-status-info-soft text-[#0b5d8a]",
+  approved: "bg-status-ok-pale text-success",
 };
+
+/** The status as the customer reads it ("Menunggu datamu", "Sedang disusun tim", ...). */
+export function customerStatusLabel(status: ProductionStatus): string {
+  return CUSTOMER_STATUS_LABELS[status];
+}
 
 /** Decorative dot in the status colour; the label always carries the meaning. */
 export const PRODUCTION_STATUS_DOT: Readonly<Record<ProductionStatus, string>> =
@@ -52,12 +57,9 @@ export function ProductionStatusBadge({
       : PRODUCTION_STATUS_LABELS[status];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-ink px-2.5 py-0.5 text-xs font-semibold ${STATUS_CLASSES[status]}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-sm font-medium ${STATUS_CLASSES[status]}`}
     >
-      <span
-        aria-hidden="true"
-        className={`size-1.5 rounded-full ${PRODUCTION_STATUS_DOT[status]}`}
-      />
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
       {label}
     </span>
   );

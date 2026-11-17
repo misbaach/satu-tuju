@@ -58,7 +58,7 @@ select is(
 select throws_ok(
   $$ select public.create_order('00000000-0000-0000-0000-0000000000c1',
        '10000000-0000-0000-0000-0000000000f1', 350, 0,
-       '[{"type":"blast_quota","blast_amount":150,"price_idr":0}]') $$,
+       '[{"type":"blast_quota","blast_amount":120,"price_idr":0}]') $$,
   '23514', null,
   'an invalid add-on rejects the whole order'
 );

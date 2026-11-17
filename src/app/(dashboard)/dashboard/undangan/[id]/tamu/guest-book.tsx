@@ -9,8 +9,9 @@ import {
   useState,
 } from "react";
 import type { GuestView } from "@/application/guest/guest-repository";
-import { FormAlert } from "@/components/ui/form-alert";
+import { ActionNotice } from "@/components/ui/action-notice";
 import { sharePath } from "@/config/routes";
+import type { PackageScope } from "@/domain/catalog/package-scope";
 import { deleteGuestsAction } from "./actions";
 import type { EventOption, GroupOption, SendingData } from "./form-state";
 import { GuestBookDialogs } from "./guest-book-dialogs";
@@ -31,6 +32,8 @@ export function GuestBook({
   groupName = "",
   exportHref,
   sending,
+  scope,
+  footer,
   children,
 }: {
   readonly invitationId: string;
@@ -41,12 +44,14 @@ export function GuestBook({
   readonly groupName?: string;
   readonly exportHref: string;
   readonly sending: SendingData;
-  /** Search, filters and the count, rendered by the server page. */
+  /** Sending and reminders follow the package (Basic: the customer sends). */
+  readonly scope: PackageScope;
+  /** Search, filters and status chips, rendered by the server page. */
   readonly children?: ReactNode;
+  /** Under the table, inside its card ("3 dari 3 tamu"). */
+  readonly footer?: ReactNode;
 }) {
   const [dialog, setDialog] = useState<Dialog>(null);
-  // Null follows the screen: cards on phones, the table from md up.
-  const [view, setView] = useState<"table" | "cards" | null>(null);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [deleteState, deleteAction, deleting] = useActionState(
     deleteGuestsAction,
@@ -81,6 +86,7 @@ export function GuestBook({
   const rowProps = (guest: GuestView): RowProps => ({
     guest,
     message: invitationMessage(sending.message, guest, sending),
+    link: sending.links[guest.id] ?? "",
     checked: selected.has(guest.id),
     onCheck: check(guest.id),
     onOpen: () => setDialog({ kind: "detail", guest }),
@@ -113,9 +119,9 @@ export function GuestBook({
         invitationId={invitationId}
         exportHref={exportHref}
         selectedCount={chosen.length}
+        canSend={scope.teamGuestEntry}
+        canSchedule={scope.smartReminder}
         emailCount={chosen.filter((guest) => Boolean(guest.email)).length}
-        view={view}
-        onView={setView}
         onAdd={() => setDialog({ kind: "add" })}
         onImport={() => setDialog({ kind: "import" })}
         onBulkEdit={() => setDialog({ kind: "bulk" })}
@@ -126,31 +132,37 @@ export function GuestBook({
       {children}
 
       {deleteState.message ? (
-        <FormAlert tone={deleteState.ok ? "success" : "error"}>
-          {deleting ? "Menghapus…" : deleteState.message}
-        </FormAlert>
+        <ActionNotice
+          ok={deleteState.ok}
+          message={deleting ? "Menghapus…" : deleteState.message}
+          from={deleteState}
+        />
       ) : null}
 
       {guests.length === 0 ? (
-        <p className="rounded-lg border-2 border-dashed border-ink p-6 text-center text-ink-soft">
-          Belum ada tamu di sini. Tambahkan satu per satu atau import dari file.
+        <p className="rounded-2xl border border-dashed border-line bg-surface p-8 text-center text-ink-soft">
+          Belum ada tamu di sini. Tambahkan satu per satu atau impor dari file.
         </p>
       ) : (
         <GuestRows
-          view={view}
           guests={guests}
           allChosen={allChosen}
           onSelectAll={selectAll}
           rowProps={rowProps}
+          footer={footer}
         />
       )}
 
       {chosen.length > 0 ? (
         <SelectionBar
           count={chosen.length}
-          sendHref={`${sharePath(invitationId)}?tamu=${encodeURIComponent(
-            chosen.map((guest) => guest.id).join(","),
-          )}`}
+          sendHref={
+            scope.teamGuestEntry
+              ? `${sharePath(invitationId)}?tamu=${encodeURIComponent(
+                  chosen.map((guest) => guest.id).join(","),
+                )}`
+              : null
+          }
           onEdit={() => setDialog({ kind: "bulk" })}
           onDelete={bulkDelete}
           onClear={() => setSelected(new Set())}

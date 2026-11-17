@@ -5,6 +5,7 @@ import type { FormActionState } from "@/app/_shared/action-state";
 import { readBriefFromForm } from "@/app/_shared/brief-form-data";
 import { readFormText } from "@/app/_shared/form-data";
 import { requireAdmin } from "@/composition/auth";
+import { expirePublicInvitation } from "@/composition/editor";
 import { getProductionService } from "@/composition/production";
 import { BRIEF_PARTS } from "@/domain/invitation/apply-brief";
 
@@ -14,7 +15,7 @@ const NOT_FOUND = {
   result: { ok: false, message: "Undangan tidak ditemukan." },
 } as const;
 
-/** "Data customer": the brief the team received, filled in from the admin console. */
+/** "Data undangan": filled in by the team from what the customer sent over WhatsApp. */
 export async function saveBriefAction(
   _previous: TeamActionState,
   formData: FormData,
@@ -33,8 +34,21 @@ export async function saveBriefAction(
   );
   switch (outcome.kind) {
     case "saved":
+      if (outcome.renamed) {
+        expirePublicInvitation(invitationId, [
+          outcome.renamed.from,
+          outcome.renamed.to,
+        ]);
+      }
       refresh();
-      return { result: { ok: true, message: "Data customer tersimpan." } };
+      return {
+        result: {
+          ok: true,
+          message: outcome.renamed
+            ? `Data undangan tersimpan. Link undangan sekarang /${outcome.renamed.to}.`
+            : "Data undangan tersimpan.",
+        },
+      };
     case "invalid":
       return {
         result: { ok: false, message: "Periksa isian yang ditandai." },

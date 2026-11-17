@@ -2,8 +2,10 @@ import Link from "next/link";
 import { MenuIcon } from "@/components/ui/icons";
 import { ROUTES } from "@/config/routes";
 
+// No display utility here: each link adds "hidden sm:inline-flex". A shared "inline-flex"
+// would win over "hidden" and push the desktop links onto phones (wider than the screen).
 const NAV_LINK =
-  "inline-flex min-h-11 items-center rounded-full px-3 text-sm text-ink-soft transition-colors duration-150 hover:bg-muted hover:text-ink";
+  "min-h-11 items-center rounded-full px-3 text-sm text-ink-soft transition-colors duration-150 hover:bg-muted hover:text-ink";
 
 /** Marketing header: static, so the pages that use it stay fully cacheable. */
 export function SiteHeader() {

@@ -1,4 +1,3 @@
-import "./typography.css";
 import type { CSSProperties } from "react";
 import {
   FONT_WEIGHT_VALUES,

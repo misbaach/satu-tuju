@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CoverPreview } from "@/components/catalog/cover-preview";
-import { packageFeatures } from "@/components/catalog/package-features";
+import { packagePriceText } from "@/components/catalog/package-features";
 import { ThemeCard } from "@/components/catalog/theme-card";
 import { FaqSection } from "@/components/site/faq-section";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -10,6 +10,7 @@ import { formatRupiah } from "@/components/ui/format";
 import { PUBLIC_ASSET_BASE_URL } from "@/composition/assets";
 import { getConsultationChatUrl, listHomeCatalog } from "@/composition/catalog";
 import { ROUTES } from "@/config/routes";
+import { groupPackagesByTier } from "@/domain/catalog/package-catalog";
 
 const FEATURED_THEME_COUNT = 3;
 const PACKAGE_HIGHLIGHT_COUNT = 3;
@@ -22,11 +23,11 @@ const STEPS = [
   },
   {
     title: "Bayar & kirim data",
-    body: "Transfer, unggah bukti, lalu isi data undangan dan daftar tamu dari akunmu. Bisa dikerjakan bertahap.",
+    body: "Transfer, unggah bukti, lalu kirim data mempelai dan acara ke admin lewat WhatsApp. Kamu tidak perlu mengisi formulir.",
   },
   {
     title: "Tim susun, undangan tayang",
-    body: "Tim menyusun tampilannya. Basic memakai satu link umum; Assisted & Premium memberi setiap tamu link personal berisi namanya.",
+    body: "Tim menyusun tampilannya. Basic: kamu menulis nama tamu dan mengirimnya sendiri. Medium & Pro: tim mengirim link personal berisi nama setiap tamu.",
   },
 ] as const;
 
@@ -54,7 +55,7 @@ export default async function HomePage() {
             </h1>
             <p className="text-lg text-ink-soft">
               Pilih tema, tim kami yang menyusun. Paket Basic memakai satu link
-              umum; Assisted dan Premium memberi setiap tamu link personal yang
+              umum; Medium dan Pro memberi setiap tamu link personal yang
               langsung terbuka dengan namanya.
             </p>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -140,18 +141,19 @@ export default async function HomePage() {
               </Link>
             </div>
             <ul className="grid gap-4 md:grid-cols-3">
-              {offers.map((offer) => (
-                <li key={offer.code} className="space-y-3 nb-card p-6">
-                  <h3 className="font-semibold text-ink">{offer.name}</h3>
+              {groupPackagesByTier(offers).map((group) => (
+                <li key={group.key} className="space-y-3 nb-card p-6">
+                  <h3 className="font-semibold text-ink">{group.title}</h3>
                   <p className="text-2xl font-semibold text-accent">
-                    {formatRupiah(offer.priceIdr)}
+                    {group.packages.length === 1 && group.packages[0]
+                      ? packagePriceText(group.packages[0])
+                      : `Mulai ${formatRupiah(group.lowestPriceIdr)}`}
                   </p>
                   <ul className="space-y-1 text-sm text-ink-soft">
-                    {packageFeatures(offer)
-                      .filter((feature) => feature.included)
+                    {group.features
                       .slice(0, PACKAGE_HIGHLIGHT_COUNT)
-                      .map((feature) => (
-                        <li key={feature.label}>{feature.label}</li>
+                      .map((label) => (
+                        <li key={label}>{label}</li>
                       ))}
                   </ul>
                   <Link

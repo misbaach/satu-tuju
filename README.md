@@ -20,8 +20,7 @@ pnpm dev
 | `pnpm check` | lint + typecheck + aturan lapisan + test (sama dengan CI, tanpa build) |
 | `pnpm format` | rapikan format & import otomatis |
 | `pnpm test:watch` | test domain dalam mode watch |
-| `pnpm db:reset` | buat ulang DB lokal dari `supabase/migrations` + `seed.sql` |
-| `pnpm db:seed:test` | isi data uji realistis (idempoten, terpisah dari `seed.sql`) |
+| `pnpm db:reset` | buat ulang DB lokal dari `supabase/migrations` (seed kosong: tanpa akun/data demo) |
 | `pnpm test:e2e` | test end-to-end Playwright (butuh `pnpm db:start`); build + start otomatis |
 | `pnpm db:test` | test RLS & constraint (pgTAP) di `supabase/tests` |
 | `pnpm db:types` | generate tipe TypeScript dari skema; jalankan setiap migrasi berubah |
@@ -59,9 +58,21 @@ Supabase lokal memakai port `5433x` (API `54331`, DB `54332`, Studio `54333`) ag
 - Total & kuota dihitung di [order-draft.ts](src/domain/order/order-draft.ts) — dipakai server dan pratinjau total di form admin. Penulisan multi-baris lewat fungsi SQL `create_order` dan `set_order_status` (atomik, tetap tunduk RLS). Verifikasi lunas otomatis membuat undangan draft milik customer.
 - Pesanan dicatat admin dari konsol (`/admin/pesanan/baru`); customer tidak memesan sendiri.
 
+### Price list (Basic, Medium, Pro)
+
+- Migrasi `20261109000100_price_list_catalog`: paket dikelompokkan per `tier` (basic/medium/pro), dengan `price_max_idr` (harga rentang), `price_from` ("Mulai Rp…"), `self_checkout`, `feature_keys` (urutan fitur di /paket; label di `src/domain/catalog/package-catalog.ts`) dan `note`.
+- Paket aktif: Basic Standard Motion Rp125.000 dan Basic Full Motion Rp250.000 (fitur sama, beda motion; bisa dipesan langsung); Medium Standard Rp450–550rb dan Medium Full Motion Rp575–675rb; Pro "Premium Guest Management" mulai Rp750.000. Medium & Pro belum final: `self_checkout = false`, tombolnya "Konsultasi via WhatsApp", `create_own_order` menolaknya, admin yang mencatat pesanan. Assisted/Premium lama dinonaktifkan (tetap ada untuk pesanan lama).
+- Add-on WhatsApp per 50 penerima (`BLAST_ADDON_STEP`).
+- **Motion** (`theme.motion`: `standard` | `full`, [motion.ts](src/domain/invitation/motion.ts)): Full Motion hanya CSS ([motion.css](src/components/invitation/motion.css)), tanpa video. Bagian muncul bergantian saat di-scroll ([motion-reveal.tsx](src/components/invitation/motion-reveal.tsx) menandai `data-inview`), foto sampul bergerak pelan, ornamen bergoyang, judul pembuka "tertulis", dan layar Buka Undangan terangkat seperti tirai. Mati otomatis untuk "kurangi gerakan". Paket dengan `includes_full_motion` (sekarang Basic Full Motion) boleh memakainya; tema yang dipilih untuk pesanan itu langsung Full Motion, paket lain dipaksa Standard dan publikasi ditolak. Pratinjau `/contoh/<tema>?motion=full` punya tombol Standard/Full Motion; `/paket` menautkan perbandingannya.
+
+### Tema Safir & gambar bawaan aplikasi
+
+- Tema **Safir** (migrasi `20261111000100_theme_safir`): amplop navy dengan segel lilin emas bermonogram ("D&R" dari `openingScreen.title`), sampul krem dengan hydrangea biru, bagian navy bertekstur dengan bunga timbul (ayat, Save the Date, akad & resepsi, amplop), foto berbingkai lengkung. Ornamen SVG dibuat oleh `scripts/build-safir-ornaments.py` dan ada di [decor-safir.css](src/components/invitation/decor-safir.css). Contoh isinya Dani & Rinita.
+- Gambar bisa berasal dari folder `public/` aplikasi dengan path `site/<path di public>`, mis. `site/images/Dani & Rinita/1.jpg` ([asset-url.ts](src/domain/invitation/asset-url.ts)); dipakai untuk contoh tema yang ikut ter-deploy bersama kode. Foto customer tetap diunggah ke Supabase Storage.
+
 ### Paket Basic
 
-- Rp125.000. Fitur: peta lokasi, countdown, simpan ke kalender (Google Calendar), musik otomatis, Instagram mempelai, RSVP, ucapan, amplop digital, galeri **9 foto**, sapa nama tamu (`?to=Nama`), masa aktif **3 bulan**.
+- Rp125.000 (Standard Motion) / Rp250.000 (Full Motion). Fitur: peta lokasi, countdown, simpan ke kalender (Google Calendar), musik otomatis, Instagram mempelai, RSVP, ucapan, amplop digital, galeri **10 foto**, sapa nama tamu (`?to=Nama`), masa aktif **3 bulan**.
 - Kolom paket: `packages.max_photos` (batas foto galeri; editor menolak publikasi bila lebih, lihat `galleryPhotoCount`) dan `packages.active_months`.
 - **Masa aktif**: `invitations.active_until` diisi trigger saat undangan dibuat dari pesanan lunas (`verified_at` + `active_months`). Setelah lewat, `/u/...` menampilkan "Masa aktif undangan sudah berakhir" dan RSVP/ucapan ditolak di database. Tanggalnya tampil di halaman undangan customer dan panel Pengerjaan admin.
 - **RSVP & ucapan di link bersama**: tamu mengetik nama (terisi dari `?to=`). `submit_shared_rsvp` / `submit_shared_wish` mencatatnya ke tamu bernama sama di daftar, atau membuat tamu baru `self_registered`. Pengaman: field jebakan bot, maksimal 1.000 tamu isi-sendiri per undangan, 5 ucapan per tamu, dan opsi tinjau ucapan.
@@ -126,16 +137,9 @@ lunas ─► tim isi data customer (/admin/undangan/<id>) ─► tim menyusun (+
 - Komponen dengan `code` tanpa renderer tetap tersimpan tetapi selalu nonaktif; masalah ditampilkan di daftar dan halaman ubah. `schema_version` naik otomatis bila `props_schema` berubah. Kode tema unik (dipakai di URL galeri).
 - Di editor, admin punya tombol **Simpan sebagai tema**: layout disimpan sebagai tema baru yang tersembunyi dari customer sampai diaktifkan.
 
-**Data demo lokal** (dari `seed.sql`): tema `klasik`, `minimalis`, `senja`; `/u/contoh-basic`, `/u/contoh-premium/DemoTamuToken000000001`; akun `admin@contoh.local` dan `customer@contoh.local`, password `password123`.
+**Tidak ada data demo atau data uji.** `seed.sql` kosong; database baru hanya berisi paket dan tema Safir dari migrasi. Daftar akun sendiri di aplikasi lalu jadikan admin (lihat bagian Database). Tema baru ditambahkan lewat migrasi saat dirancang.
 
-### Data uji realistis
-
-Jalankan `pnpm db:reset` lalu `pnpm db:seed:test`. Script ini memakai domain email `@data-uji.test`, dapat dijalankan berulang tanpa duplikasi, dan tidak menyentuh data demo/production. Untuk kembali ke kondisi bersih, jalankan `pnpm db:reset` lagi.
-
-- **Akun:** `admin.uji@data-uji.test` (admin) dan `raka.pratama@data-uji.test` (customer), password `password123`.
-- **Isi:** 36 customer + 1 admin; 57 pesanan (16 menunggu pembayaran, 17 menunggu verifikasi, 8 lunas, 8 diproses, 8 selesai); 24 undangan dengan 5 status produksi, draft/aktif/arsip, 7 sudah tayang, 1 tanpa tamu; 1.039 tamu; 120 grup; 40 ucapan; 72 template pesan; 81 jadwal; 719 log blast; paket/tema/komponen nonaktif untuk filter admin.
-- **Contoh link publik:** `/u/bayu-lestari` dan `/u/rama-sinta`.
-- Data uji ini **tidak** dimuat oleh `pnpm test:e2e`; reset DB ke seed sebelum menjalankan suite E2E agar hitungan pesanan tetap bersih.
+**Tes e2e** (`pnpm test:e2e`) masih memakai akun dan undangan demo lama (`admin@contoh.local`, `/u/contoh-basic`, …) yang sudah dihapus, jadi sebagian besar tidak bisa jalan sampai ditulis ulang agar membuat datanya sendiri. Yang tetap jalan: galeri, motion, dan tema Safir.
 
 ### Database
 
@@ -144,9 +148,45 @@ Jalankan `pnpm db:reset` lalu `pnpm db:seed:test`. Script ini memakai domain ema
 - Admin pertama dibuat manual: daftar lewat aplikasi, lalu jalankan `update public.profiles set role = 'admin' where email = '...';` di SQL editor, lalu **keluar dan masuk lagi** (role dibaca dari token login, lihat bagian Performa).
 - Foto undangan ada di bucket publik `invitation-media` dengan path `<invitation_id>/<uuid>.webp`; bucket tidak bisa di-list oleh publik.
 
+## Alur data undangan
+
+- **Data undangan diisi tim.** Customer mengirim data lewat WhatsApp; tombol "Kirim data lewat WhatsApp" di halaman status membuka chat yang sudah berisi daftar isian ([brief-checklist.ts](src/domain/invitation/brief-checklist.ts)). Admin mengisinya di `/admin/undangan/<id>` (bagian "Data undangan"); customer hanya melihat hasilnya di halaman status.
+- **Daftar tamu oleh customer hanya untuk Basic** (link umum, `link_mode = 'public'`): customer menulis nama tamu dan mengirim sendiri. Medium & Pro: tim yang mengisi daftar tamu; customer hanya memantau jawaban tamu. Aturan ini dijaga di `GuestService` (`findForSender`) dan di RLS tabel `guests` ([20261113000100_team_fills_brief.sql](supabase/migrations/20261113000100_team_fills_brief.sql)).
+
+## Area customer
+
+- **Tampilan lembut** (Plus Jakarta Sans, garis tipis, kartu membulat): `SidebarShell tone="soft"` dan `data-ui="soft"`, yang juga melunakkan semua `nb-card` di area customer. Admin tetap neobrutalism. Komponen bersama: [soft-ui.ts](src/components/customer/soft-ui.ts), [invitation-header.tsx](src/components/customer/invitation-header.tsx).
+- **Alamat undangan memakai nama link:** `/akun/undangan/<slug>` (Ringkasan) dan `/akun/undangan/<slug>/tamu` (Daftar tamu). Link baru bernama `undangan-1a2b3c4d5e`. Saat tim menyimpan Data undangan, link otomatis menjadi nama panggilan mempelai (`opie-rena`, atau `opie-rena-2` bila sudah dipakai). Ini hanya terjadi sebelum tayang, dan nama yang diatur manual tidak ditimpa. URL lama ber-UUID dialihkan ke nama link.
+- **Daftar tamu.** Basic: tulis nama (nomor WhatsApp opsional setelah koma), kata pengantar tersimpan otomatis, dan tabel kirim. Medium/Pro: hanya memantau jawaban tamu.
+- **Placeholder pesan:** `[nama]`, `[mempelai]`, `[tanggal]`, `[jam]`, `[lokasi]`, `[link-undangan]` (format lama `{{nama}}` tetap didukung). Template Basic ada di [share-templates.ts](src/domain/messaging/share-templates.ts).
+- **Tombol per tamu:**
+  - Link → menyalin `https://<domain>/u/<slug>?to=<nama>`.
+  - Text → menyalin teks lengkap untuk tamu itu.
+  - (logo WA) Kirim → `https://api.whatsapp.com/send?phone=<nomor>&text=<pesan>` (nomor kosong bila tamu tidak punya nomor).
+- **Pemberitahuan berupa bubble (toast):** pesan sukses (tersimpan, disalin, link undangan berganti) memakai `ActionNotice`/`useToast`. Pesan error tetap tampil di dekat formulirnya.
+  - Status "Terkirim" baru dicatat setelah customer menekan **Ya, terkirim**.
+- **Konstanta dari file `"use client"` tidak bisa dibaca server:** server hanya mendapat referensi, nilainya `undefined`. Simpan di modul biasa (contoh: `delivery-filter.ts`).
+
+## Batas fitur per paket (price list)
+
+Satu sumber: `packages.feature_keys` (daftar yang sama dengan price list), dibaca lewat [package-scope.ts](src/domain/catalog/package-scope.ts).
+
+| Fitur | Basic | Medium | Pro | Dijaga di |
+|---|---|---|---|---|
+| Love Story (`love_story`) | ✗ | ✓ | ✓ | editor (komponen disembunyikan dan dibuang dari layout), cek publikasi, form Data undangan |
+| Galeri video (`video_gallery`) | ✗ | ✓ | ✓ | editor (`includes_advanced_media`), cek publikasi, form Data undangan |
+| Pengisian dan pengiriman tamu oleh tim (`guest_entry`) | ✗ (customer kirim sendiri) | ✓ | ✓ | tombol Kirim WhatsApp, halaman Bagikan |
+| Kuota WA dan add-on +50 (`wa_blast`) | ✗ | ✓ | ✓ | kartu Paket Pengantin; add-on ditolak server untuk link umum |
+| Smart reminder (`smart_reminder`) | ✗ | ✗ | ✓ | tombol dan halaman Jadwal, `MessagingService.schedule` |
+| RSVP monitoring (`rsvp_monitoring` / `_full`) | ✗ | status | status + jumlah orang | Daftar tamu customer |
+| Foto galeri | 10 | 15 | 20 | editor dan publikasi (`max_photos`) |
+| Full Motion | Basic Full Motion | Medium Full Motion | ✗ | editor dan publikasi (`includes_full_motion`) |
+
+Customer hanya bisa checkout paket `self_checkout` (Basic); dijaga di RPC `create_own_order`.
+
 ## Deploy production
 
-Langkah lengkap (Supabase Free + Netlify Free + Brevo + backup GitHub Actions): [docs/DEPLOY.md](docs/DEPLOY.md). File terkait: `netlify.toml`, `supabase/production-catalog.sql`, `.github/workflows/supabase-backup.yml`, `.github/workflows/supabase-keepalive.yml`.
+Langkah lengkap (Supabase Free + Netlify Free + Brevo + backup GitHub Actions): [docs/DEPLOY.md](docs/DEPLOY.md). File terkait: `netlify.toml`, `.github/workflows/supabase-backup.yml`, `.github/workflows/supabase-keepalive.yml`.
 
 ## Arsitektur
 
@@ -198,5 +238,18 @@ Aturan desain (warna, tipografi, flow) ada di [design-system/undangan-digital-ki
 - **Middleware hanya untuk halaman terlindungi** (`/dashboard`, `/admin`, `/akun`). Halaman publik tidak membayar refresh sesi Supabase.
 - **Katalog beranda satu gelombang baca.** `listHomeCatalog()` mengambil tema + paket sekali dan langsung menyiapkan hero; daftar paket customer memakai cache `catalog`.
 - **Query dashboard dipangkas.** Workspace tamu memakai satu pembacaan undangan per request; halaman progres customer hanya membaca ringkasan RSVP, bukan seluruh buku tamu; halaman pesanan customer tidak lagi mengambil detail produksi terpisah.
+- **Undangan dibaca sekali per halaman.** Layanan tamu, ucapan, dan pesan memakai satu repository bersama per request ([managed-invitations.ts](src/composition/managed-invitations.ts)), jadi pemeriksaan undangan yang sama tidak diulang 3–4 kali. Server Action tetap memakai repository baru.
+- **Daftar tamu customer satu gelombang.** `getGuestList(..., { withGroups: false, withSentCount: true })` dan data undangan diambil bersamaan; grup tidak dibaca karena tidak ditampilkan. Diukur (Supabase lokal): tab Daftar tamu 1.053 → 369 ms, detail undangan admin 719 → 362 ms.
+- **Tombol langsung bereaksi.** Hapus tamu, Tandai terkirim, dan Buka WhatsApp di daftar kirim memakai `useOptimistic`: daftar berubah seketika, server menyusul, dan tampilan kembali bila gagal.
+- **Menu dimuat sebelum diklik.** Server di US dan pengguna di Indonesia berjarak ±180–360 ms per panggilan, jadi data halaman yang sering dibuka (4 menu admin, menu customer, tab Status/Data/Daftar tamu) diambil di fungsi `"use cache: private"` + `cacheLife({ stale: 30 })`, dan link menunya memakai `prefetch` (termasuk menu bawah di HP). Fungsi ini memakai client `"prefetch"` (`getProfileInPrivateCache`, tanpa `connection()`) dan mengembalikan `null` bila sesi tidak berhak; halaman lalu memanggil `requireAdmin`/`requireCustomer` untuk redirect. Diukur dengan latensi tambahan 250 ms (build production): pindah menu admin 390–436 → 52–149 ms, menu customer 44–104 ms.
+- **Setelah menyimpan, halaman yang sudah dimuat lebih dulu ikut dibuang.** `refresh()` saja tidak cukup: entri cache tetap dipakai. Semua loader private memakai `cacheTag(PRIVATE_PAGES_TAG)`. Setiap tulis lewat `createUserClient("mutation")` (dan login/logout) memanggil `updateTag`, lihat [private-pages.ts](src/composition/private-pages.ts).
+- **Detail admin dimuat saat ada niat klik.** Baris tabel pesanan/undangan memakai `IntentLink` ([intent-link.tsx](src/components/app/intent-link.tsx)): data halaman detail diambil saat kursor diarahkan, disentuh, atau difokus. Halaman detail memakai loader `"use cache: private"`. Tidak semua baris di-prefetch, supaya tidak ada satu request server per baris.
+- **Bagian berat menyusul satu frame.** `DeferredRender` ([deferred-render.tsx](src/components/app/deferred-render.tsx)) menunda form Data undangan (admin) serta kartu dan tabel Daftar tamu (customer) saat navigasi di dalam aplikasi. Header dan tab langsung berpindah, isi berat menyusul. Pada muat pertama semuanya langsung dirender (HTML server lengkap).
+- **Tanpa `loading.tsx` di halaman yang sudah di-prefetch** (`/admin`, `/akun/undangan` dan turunannya). Saat file JS halaman baru dimuat, skeleton ikut tampil dan React menahannya minimal ~300 ms. Umpan balik klik cukup dari bar progres emas.
+- **Login langsung ke area yang benar:** admin ke `/admin`, customer ke `/akun`, tanpa singgah di area customer.
+- **Cara ukur yang benar:** jangan memakai `expect().toBeVisible()` untuk mengukur waktu, karena interval polling-nya (0/100/250/500 ms) membuat angka terlihat 2–3× lebih lambat. Ukur di dalam browser dari event klik sampai frame pertama yang menampilkan tujuan. Hasil (build production, latensi tambahan 250 ms, median 3 kali): menu admin 45–63 ms, detail pesanan 52 ms, detail undangan 96 ms, menu customer 26–48 ms, daftar undangan → Ringkasan 102 ms, tab Daftar tamu 60–86 ms (header & tab; tabel ~150 ms), filter 40 ms, Buat daftar tamu 22 ms.
+- **Jam dibaca di dalam cache.** `new Date()`/`Date.now()` setelah fungsi private cache membuat prefetch gagal ("unstable value"); hitung di dalam fungsinya lalu kirim lewat props (`month`, `now`).
+- **"Pesan tersimpan" seketika.** Simpan pesan memakai `useOptimistic` (594 → 89 ms dengan latensi 250 ms); pesan tanpa `{{link_undangan}}` tidak diberi tanda tersimpan karena pasti ditolak server. Tambahkan tamu tetap menunggu server (link tiap tamu dibuat di sana).
+- **Ukur ulang:** log `SUPABASE_TIMING_LOG=1` kini menyertakan waktu (`at`) agar setiap panggilan bisa dicocokkan dengan klik di browser.
 - **Index performa** ada di [20261031001100_performance_indexes.sql](supabase/migrations/20261031001100_performance_indexes.sql): index urutan created/nama, status produksi, serta pencarian trigram untuk nama/email customer, tamu, dan slug.
 - **Saat deploy:** cache Next.js harus dibagi antar instance (di Cloudflare/OpenNext: incremental cache + tag cache, mis. R2 dan D1/Durable Objects), supaya `updateTag` dari satu instance berlaku untuk semua. Jika HTML juga di-cache di CDN berdasarkan `s-maxage`, tambahkan purge URL undangan saat publish; tanpa itu tamu bisa melihat versi lama hingga 1 jam.

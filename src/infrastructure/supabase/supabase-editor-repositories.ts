@@ -6,6 +6,7 @@ import type {
   ImageUpload,
   InvitationEditorRepository,
 } from "@/application/editor/editor-ports";
+import { packageScope } from "@/domain/catalog/package-scope";
 import type { LibraryComponentRecord } from "@/domain/editor/library";
 import type { Database, Json } from "./database.types";
 import { failure } from "./failure";
@@ -25,7 +26,7 @@ const EDITOR_SELECT = `
   order:orders!invitations_order_owner_fkey (
     package:packages!orders_package_id_fkey (
       includes_full_editor, includes_photos, includes_countdown, includes_advanced_media,
-      max_photos
+      max_photos, includes_full_motion, feature_keys
     ),
     order_addons (type)
   )
@@ -73,7 +74,9 @@ export class SupabaseInvitationEditorRepository
         includesPhotos: pkg.includes_photos,
         includesCountdown: pkg.includes_countdown,
         includesAdvancedMedia: pkg.includes_advanced_media,
+        includesLoveStory: packageScope(pkg.feature_keys).loveStory,
         maxPhotos: pkg.max_photos,
+        includesFullMotion: pkg.includes_full_motion,
         hasCustomizationAddon: addons.some(
           (addon) => addon.type === "customization",
         ),

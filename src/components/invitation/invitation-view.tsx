@@ -3,9 +3,12 @@ import type { Block } from "@/domain/invitation/layout";
 import type { Theme } from "@/domain/invitation/theme";
 import { renderBlock } from "./block-registry";
 import "./decor.css";
+import "./decor-safir.css";
+import "./motion.css";
 import { GuestGreeting } from "./guest-greeting";
 import { InvitationNav } from "./invitation-nav";
 import { InvitationOpening } from "./invitation-opening";
+import { MotionReveal } from "./motion-reveal";
 import { FallingEffect, LoadingScreen } from "./opening-effects";
 import type { RenderContext } from "./render-context";
 import { ResponsiveImage } from "./storage-image";
@@ -25,6 +28,7 @@ export function ThemeRoot({
     <div
       style={themeStyle(theme)}
       data-decor={theme.decor}
+      data-motion={theme.motion}
       className={`${THEME_ROOT_CLASSES} ${className} bg-(--inv-background) inv-body text-(--inv-text)`}
     >
       {children}
@@ -49,6 +53,69 @@ function visibleBlocks(
     (block) =>
       !hidden.has(block.props.id) &&
       !(cannotAnswer && (block.type === "rsvp" || block.type === "wishes")),
+  );
+}
+
+/** "Buka Undangan" screen and background music, when the theme or the music asks for them. */
+function OpeningScreen({
+  theme,
+  coverBlock,
+  context,
+  musicUrl,
+}: {
+  readonly theme: Theme;
+  readonly coverBlock: CoverBlock | undefined;
+  readonly context: RenderContext;
+  readonly musicUrl: string | null;
+}) {
+  const screen = theme.openingScreen;
+  const cover =
+    theme.opening === "gate" && coverBlock
+      ? {
+          eyebrow: coverBlock.props.eyebrow,
+          title: screen.title || coverBlock.props.title,
+          dateText: coverBlock.props.dateText,
+        }
+      : null;
+  if (!cover && !musicUrl) return null;
+  return (
+    <InvitationOpening
+      cover={cover}
+      musicUrl={musicUrl}
+      animated={theme.motion === "full"}
+      buttonText={screen.buttonText || "Buka Undangan"}
+      background={
+        screen.image || screen.imageMobile ? (
+          <ResponsiveImage
+            desktop={screen.image}
+            mobile={screen.imageMobile}
+            assetBaseUrl={context.assetBaseUrl}
+            priority
+          />
+        ) : null
+      }
+      decoration={
+        <FallingEffect
+          effect={screen.effect}
+          intensity={screen.effectIntensity}
+          speed={screen.effectSpeed}
+        />
+      }
+      greeting={
+        screen.showGuestName ? (
+          <GuestGreeting
+            greeting={
+              screen.greeting ||
+              coverBlock?.props.guestGreeting ||
+              "Kepada Yth."
+            }
+            guestName={context.guestName}
+            nameFromLink={context.guestNameFromLink === true}
+            variant="opening"
+          />
+        ) : null
+      }
+    />
   );
 }
 
@@ -81,15 +148,6 @@ export function InvitationView({
       ),
     ],
   };
-  const screen = theme.openingScreen;
-  const cover =
-    theme.opening === "gate" && coverBlock
-      ? {
-          eyebrow: coverBlock.props.eyebrow,
-          title: screen.title || coverBlock.props.title,
-          dateText: coverBlock.props.dateText,
-        }
-      : null;
   return (
     <ThemeRoot
       theme={theme}
@@ -99,46 +157,14 @@ export function InvitationView({
           : "min-h-dvh"
       }
     >
-      {cover || musicUrl ? (
-        <InvitationOpening
-          cover={cover}
-          musicUrl={musicUrl}
-          buttonText={screen.buttonText || "Buka Undangan"}
-          background={
-            screen.image || screen.imageMobile ? (
-              <ResponsiveImage
-                desktop={screen.image}
-                mobile={screen.imageMobile}
-                assetBaseUrl={context.assetBaseUrl}
-                priority
-              />
-            ) : null
-          }
-          decoration={
-            <FallingEffect
-              effect={screen.effect}
-              intensity={screen.effectIntensity}
-              speed={screen.effectSpeed}
-            />
-          }
-          greeting={
-            screen.showGuestName ? (
-              <GuestGreeting
-                greeting={
-                  screen.greeting ||
-                  coverBlock?.props.guestGreeting ||
-                  "Kepada Yth."
-                }
-                guestName={context.guestName}
-                nameFromLink={context.guestNameFromLink === true}
-                variant="opening"
-              />
-            ) : null
-          }
-        />
-      ) : null}
+      <OpeningScreen
+        theme={theme}
+        coverBlock={coverBlock}
+        context={context}
+        musicUrl={musicUrl}
+      />
       <LoadingScreen
-        loading={screen.loading}
+        loading={theme.openingScreen.loading}
         assetBaseUrl={context.assetBaseUrl}
       />
       <div id="invitation-content" tabIndex={-1} className="outline-none">
@@ -150,6 +176,7 @@ export function InvitationView({
         ))}
       </div>
       {theme.navigation ? <InvitationNav blocks={visible} /> : null}
+      {theme.motion === "full" ? <MotionReveal /> : null}
     </ThemeRoot>
   );
 }

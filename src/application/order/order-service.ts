@@ -18,9 +18,11 @@ import type {
   OrderablePackageOption,
   OrderablePackageRepository,
   OrderPage,
+  OrderProofFilter,
   OrderRepository,
   OrderView,
 } from "./order-repository";
+import { agreedPackagePrice } from "./package-price";
 
 export const ORDERS_PAGE_SIZE = 20;
 
@@ -101,7 +103,10 @@ export class OrderService {
 
     let draft: OrderDraft;
     try {
-      draft = buildOrderDraft(pkg, toOrderAddons(form));
+      draft = buildOrderDraft(
+        { ...pkg, priceIdr: agreedPackagePrice(pkg, form.packagePriceIdr) },
+        toOrderAddons(form),
+      );
     } catch (error) {
       const outcome = toInvalidOutcome(error);
       if (outcome) {
@@ -142,6 +147,8 @@ export class OrderService {
       readonly status?: OrderStatus;
       readonly statuses?: readonly OrderStatus[];
       readonly search?: string;
+      readonly packageCode?: string;
+      readonly proof?: OrderProofFilter;
       readonly page: number;
     },
   ): Promise<OrderPage> {

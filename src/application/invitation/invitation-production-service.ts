@@ -13,6 +13,10 @@ import {
 import type { InvitationBriefInput } from "@/domain/invitation/brief-limits";
 import type { LinkMode } from "@/domain/invitation/invitation-link";
 import type { ProductionStatus } from "@/domain/invitation/production";
+import {
+  coupleSlugCandidates,
+  isGeneratedSlug,
+} from "@/domain/invitation/slug";
 import { type Theme, themeSchema } from "@/domain/invitation/theme";
 import type { InvitationEditorRepository } from "../editor/editor-ports";
 
@@ -44,6 +48,8 @@ export interface ProductionRecord {
     readonly includesAdvancedMedia: boolean;
     /** Gallery photos the package allows; null: the general limit. */
     readonly maxPhotos: number | null;
+    /** The price list's feature keys; see packageScope(). */
+    readonly featureKeys: readonly string[];
     /** WhatsApp blast messages paid for (package plus add-ons). */
     readonly blastQuota: number;
     readonly customer: { readonly fullName: string; readonly email: string };
@@ -79,6 +85,10 @@ export interface GuestStats {
 export interface InvitationProductionRepository {
   /** Null when missing or hidden by RLS (owner or admin only). */
   find(id: string): Promise<ProductionRecord | null>;
+  /** The same, by the link name ("opie-rena"): the customer's URLs use it. */
+  findBySlug(slug: string): Promise<ProductionRecord | null>;
+  /** "taken" when another invitation already has this link name. */
+  renameSlug(id: string, slug: string): Promise<"updated" | "taken">;
   /** Admin queue, oldest waiting first. */
   list(query: ProductionQueueQuery): Promise<{
     readonly invitations: readonly ProductionRecord[];
@@ -90,10 +100,8 @@ export interface InvitationProductionRepository {
     readonly stats: GuestStats;
     readonly events: readonly EventRsvp[];
   }>;
-  /** "Data customer": the brief the team received from the customer. */
+  /** "Data undangan": filled in by the team from what the customer sent. */
   saveBriefAsTeam(id: string, brief: InvitationBrief): Promise<void>;
-  /** The owner's own data, while the invitation is not published yet. */
-  saveBriefAsCustomer(id: string, brief: InvitationBrief): Promise<void>;
 }
 
 export interface ProductionView
@@ -106,7 +114,11 @@ export interface ProductionView
 }
 
 export type SaveBriefOutcome =
-  | { readonly kind: "saved" }
+  | {
+      readonly kind: "saved";
+      /** The link was renamed after the couple ("undangan-1a2b..." -> "opie-rena"). */
+      readonly renamed?: { readonly from: string; readonly to: string };
+    }
   | { readonly kind: "not_found" }
   | { readonly kind: "rejected"; readonly message: string }
   | {
@@ -144,7 +156,7 @@ function mediaBlocker(
   data: MediaOwner,
 ): string | null {
   if (!briefPhotosBelongTo(data, record.id)) {
-    return "Foto pada data customer tidak valid.";
+    return "Foto pada data undangan tidak valid.";
   }
   if (briefPhotoPaths(data).length > 0 && !record.order.includesPhotos) {
     return "Paket customer belum termasuk foto.";
@@ -180,6 +192,17 @@ function fieldErrorsOf(
  * or asks for a revision. The database checks the same rules (see the migration
  * 20261029000200_managed_production.sql).
  */
+/** The owner's or an admin's view of a record; null for anyone else. */
+function viewFor(
+  actor: Profile,
+  record: ProductionRecord | null,
+): ProductionView | null {
+  if (!record || (record.ownerId !== actor.id && !isAdmin(actor))) {
+    return null;
+  }
+  return toView(record);
+}
+
 export class InvitationProductionService {
   constructor(
     private readonly production: InvitationProductionRepository,
@@ -190,11 +213,35 @@ export class InvitationProductionService {
 
   /** The owner's (or an admin's) view of one invitation. */
   async get(actor: Profile, id: string): Promise<ProductionView | null> {
-    const record = await this.production.find(id);
-    if (!record || (record.ownerId !== actor.id && !isAdmin(actor))) {
-      return null;
-    }
-    return toView(record);
+    return viewFor(actor, await this.production.find(id));
+  }
+
+  /** The same, by link name: the customer's pages are /akun/undangan/<slug>. */
+  async getBySlug(
+    actor: Profile,
+    slug: string,
+  ): Promise<ProductionView | null> {
+    return viewFor(actor, await this.production.findBySlug(slug));
+  }
+
+  /** By link name, with the guest count (the customer's summary page). */
+  async getWithGuestCountBySlug(
+    actor: Profile,
+    slug: string,
+  ): Promise<{
+    readonly invitation: ProductionView;
+    readonly guestCount: number;
+    /** Who opened, answered, and how many people are coming. */
+    readonly stats: GuestStats;
+  } | null> {
+    const invitation = await this.getBySlug(actor, slug);
+    if (!invitation) return null;
+    const summary = await this.production.rsvpSummary(invitation.id);
+    return {
+      invitation,
+      guestCount: summary.stats.total,
+      stats: summary.stats,
+    };
   }
 
   /** Null when the invitation is not the actor's (or the actor is not an admin). */
@@ -208,6 +255,23 @@ export class InvitationProductionService {
   } | null> {
     const invitation = await this.get(actor, id);
     return invitation ? this.production.rsvpSummary(invitation.id) : null;
+  }
+
+  /** The invitation and its RSVP cards together: one ownership lookup, in parallel. */
+  async getWithRsvpSummary(
+    actor: Profile,
+    id: string,
+  ): Promise<{
+    readonly invitation: ProductionView;
+    readonly stats: GuestStats;
+    readonly events: readonly EventRsvp[];
+  } | null> {
+    // RLS protects both reads; the ownership check below still gates the result.
+    const [invitation, summary] = await Promise.all([
+      this.get(actor, id),
+      this.production.rsvpSummary(id),
+    ]);
+    return invitation ? { invitation, ...summary } : null;
   }
 
   /** The invitation and its guest count, sharing one ownership lookup. */
@@ -229,7 +293,7 @@ export class InvitationProductionService {
     return { invitation, guestCount: summary.stats.total };
   }
 
-  /** "Data customer": stores the brief the team received from the customer. */
+  /** "Data undangan": the team fills it in from what the customer sent over chat. */
   async saveBriefAsTeam(
     actor: Profile,
     id: string,
@@ -252,32 +316,30 @@ export class InvitationProductionService {
       return { kind: "rejected", message: blocked };
     }
     await this.production.saveBriefAsTeam(record.id, parsed.data);
-    return { kind: "saved" };
+    const renamed = await this.nameAfterCouple(record, parsed.data);
+    return renamed ? { kind: "saved", renamed } : { kind: "saved" };
   }
 
-  /** The customer fills their own data before the invitation is published. */
-  async saveBriefAsCustomer(
-    actor: Profile,
-    id: string,
-    submitted: unknown,
-  ): Promise<SaveBriefOutcome> {
-    const record = await this.production.find(id);
-    if (!record || record.ownerId !== actor.id || record.publishedAt) {
-      return { kind: "not_found" };
+  /**
+   * A new invitation is called "undangan-1a2b3c4d5e" until the team has the couple's
+   * names; then its link becomes "opie-rena" (or "opie-rena-2", ...). Only before it is
+   * published, so no link a guest already has ever changes; a name the team chose by
+   * hand is kept.
+   */
+  private async nameAfterCouple(
+    record: ProductionRecord,
+    brief: InvitationBrief,
+  ): Promise<{ readonly from: string; readonly to: string } | null> {
+    if (record.publishedAt || !isGeneratedSlug(record.slug)) return null;
+    const [first, second] = brief.couple.brideFirst
+      ? [brief.bride, brief.groom]
+      : [brief.groom, brief.bride];
+    for (const slug of coupleSlugCandidates(first.nickname, second.nickname)) {
+      if ((await this.production.renameSlug(record.id, slug)) === "updated") {
+        return { from: record.slug, to: slug };
+      }
     }
-    const parsed = invitationBriefSchema.safeParse(submitted);
-    if (!parsed.success) {
-      return {
-        kind: "invalid",
-        fieldErrors: fieldErrorsOf(parsed.error.issues),
-      };
-    }
-    const blocked = mediaBlocker(record, parsed.data);
-    if (blocked) {
-      return { kind: "rejected", message: blocked };
-    }
-    await this.production.saveBriefAsCustomer(record.id, parsed.data);
-    return { kind: "saved" };
+    return null;
   }
 
   // Team ----------------------------------------------------------------------

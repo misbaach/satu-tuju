@@ -26,6 +26,10 @@ export async function signIn(
  * already there when the page loads); this dismisses it when present.
  */
 export async function openInvitation(page: Page) {
+  // The page may still be streaming: React first puts the invitation in a hidden container
+  // and moves it into place later. Wait until it is visible (it renders together with its
+  // opening screen) before deciding whether there is a screen to dismiss.
+  await page.locator("#invitation-content").waitFor({ state: "visible" });
   const open = page.getByRole("button", { name: "Buka Undangan" });
   if ((await open.count()) > 0) {
     await open.click();

@@ -78,7 +78,43 @@ export function getInvitationHelpChatUrl(link: string): string | null {
   );
 }
 
+/**
+ * "Kirim data lewat WhatsApp": the team fills in the invitation data, so the message
+ * already lists what to send; the customer only completes each line.
+ */
+export function getInvitationDataChatUrl(
+  link: string,
+  checklist: readonly string[],
+): string | null {
+  return adminChatUrl(
+    [
+      `Halo admin, berikut data untuk undangan saya (${link}):`,
+      "",
+      ...checklist.map((item) => `- ${item}: `),
+    ].join("\n"),
+  );
+}
+
 /** "Tanya admin" about one order, on the payment page. */
+/** "Minta revisi ke admin": a fix to the data the team filled in. */
+export function getInvitationRevisionChatUrl(link: string): string | null {
+  return adminChatUrl(
+    `Halo admin, saya ingin minta revisi data undangan saya (${link}):
+- `,
+  );
+}
+
+/** "Kabari admin": two orders of the same package, probably one by mistake. */
+export function getDuplicateOrderChatUrl(
+  packageName: string,
+  orderIds: readonly string[],
+): string | null {
+  const numbers = orderIds.map((id) => `#${id.slice(0, 8)}`).join(" dan ");
+  return adminChatUrl(
+    `Halo admin, saya punya ${orderIds.length} pesanan ${packageName} (${numbers}). Sepertinya ada yang terdobel, mohon dibantu cek.`,
+  );
+}
+
 export function getOrderHelpChatUrl(orderId: string): string | null {
   return adminChatUrl(
     `Halo admin, saya ingin bertanya tentang pesanan ${orderId.slice(0, 8)}.`,
@@ -86,6 +122,13 @@ export function getOrderHelpChatUrl(orderId: string): string | null {
 }
 
 /** "Konsultasi & Pesan via Admin" for a package, optionally with a theme in mind. */
+/** "Tanya soal upgrade": from the package the customer has to a bigger one. */
+export function getUpgradeChatUrl(packageName: string): string | null {
+  return adminChatUrl(
+    `Halo admin, saya pakai paket ${packageName} dan ingin tanya soal upgrade paket.`,
+  );
+}
+
 export function getOrderPackageChatUrl(
   packageName: string,
   themeName?: string,

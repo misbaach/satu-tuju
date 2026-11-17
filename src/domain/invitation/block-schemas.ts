@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SITE_ASSET_PREFIX } from "./asset-url";
 import { EVENT_ICONS } from "./brief-limits";
 import { youTubeId } from "./youtube";
 
@@ -14,14 +15,26 @@ const PUBLIC_BUCKETS = ["invitation-media", "library-assets"] as const;
 const shortText = z.string().trim().max(120);
 const longText = z.string().trim().max(2000);
 
-/** Object path inside a public Storage bucket, e.g. "invitation-media/<invitation>/<uuid>.webp". */
+const STORAGE_PATH = /^[A-Za-z0-9][A-Za-z0-9/_.-]*$/;
+/** Files in the app's `public/` folder may have spaces and "&" ("Dani & Rinita"). */
+const SITE_PATH = /^site\/[A-Za-z0-9][A-Za-z0-9 &()/_.-]*$/;
+
+/**
+ * Object path inside a public Storage bucket, e.g. "invitation-media/<invitation>/<uuid>.webp",
+ * or an image shipped in the app's `public/` folder, "site/images/…" (see asset-url.ts).
+ */
 export const imageSchema = z.object({
   path: z
     .string()
-    .regex(/^[A-Za-z0-9][A-Za-z0-9/_.-]*$/)
+    .refine(
+      (path) => STORAGE_PATH.test(path) || SITE_PATH.test(path),
+      "Path tidak valid.",
+    )
     .refine((path) => !path.includes(".."), "Path tidak valid.")
     .refine(
-      (path) => PUBLIC_BUCKETS.some((bucket) => path.startsWith(`${bucket}/`)),
+      (path) =>
+        path.startsWith(SITE_ASSET_PREFIX) ||
+        PUBLIC_BUCKETS.some((bucket) => path.startsWith(`${bucket}/`)),
       "Gambar harus berada di bucket publik.",
     ),
   width: z.int().positive(),

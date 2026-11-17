@@ -7,9 +7,9 @@ import type { ReactNode } from "react";
 const VARIANT_CLASSES = {
   /** Horizontal bars: a soft pill marks the current section. */
   tab: "relative inline-flex min-h-10 shrink-0 items-center rounded-full border border-transparent px-3 text-sm font-medium text-ink-soft transition-colors duration-150 hover:bg-muted hover:text-ink aria-[current=page]:border-ink aria-[current=page]:bg-gold-soft aria-[current=page]:text-ink aria-[current=page]:shadow-hard-sm sm:px-3.5",
-  /** Admin sidebar: the current section is a gold, outlined row. */
+  /** Admin sidebar (see the mockups): the current section is a soft gold row. */
   sidebar:
-    "flex min-h-11 shrink-0 items-center gap-3 rounded-lg border-2 border-transparent px-3 text-sm font-medium text-ink-soft transition-colors duration-150 hover:bg-muted hover:text-ink aria-[current=page]:border-ink aria-[current=page]:bg-gold aria-[current=page]:text-ink aria-[current=page]:shadow-hard-sm",
+    "flex min-h-11 shrink-0 items-center gap-3 rounded-xl px-3 text-[15px] font-medium text-ink-soft transition-colors duration-150 hover:bg-paper hover:text-ink aria-[current=page]:bg-gold-soft aria-[current=page]:font-semibold aria-[current=page]:text-ink",
 } as const;
 
 /**
@@ -23,6 +23,7 @@ export function NavLink({
   alsoActiveFor = [],
   variant = "tab",
   prefetch,
+  badge,
   children,
 }: {
   readonly href: string;
@@ -32,6 +33,8 @@ export function NavLink({
   readonly alsoActiveFor?: readonly string[];
   readonly variant?: keyof typeof VARIANT_CLASSES;
   readonly prefetch?: boolean;
+  /** Count on the right, e.g. orders waiting for the admin. */
+  readonly badge?: ReactNode;
   readonly children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -51,6 +54,7 @@ export function NavLink({
       className={VARIANT_CLASSES[variant]}
     >
       {children}
+      {badge ? <span className="ml-auto">{badge}</span> : null}
     </Link>
   );
 }

@@ -23,13 +23,10 @@ export interface EditorThemeRecord {
 }
 
 export interface InvitationEditorRepository {
-  /** Null when missing or hidden by RLS. */
   findForEditor(id: string): Promise<EditorInvitationRecord | null>;
   saveDraft(id: string, layout: unknown): Promise<void>;
   applyTheme(id: string, themeId: string, layout: unknown): Promise<void>;
-  /** Stores the layout as both draft and what guests see, and marks the invitation active. */
   publish(id: string, layout: unknown): Promise<void>;
-  /** "taken" when another invitation already uses the slug. */
   updateSlug(id: string, slug: string): Promise<"updated" | "taken">;
 }
 
@@ -44,7 +41,6 @@ export interface ImageUpload {
 }
 
 export interface AssetStorage {
-  /** Stores an image for the invitation; returns its public path ("<bucket>/<object>"). */
   uploadInvitationImage(
     invitationId: string,
     image: ImageUpload,

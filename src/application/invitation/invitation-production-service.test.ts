@@ -53,10 +53,12 @@ function setup({
   maxPhotos = null as number | null,
   storedBrief = null as unknown,
   draftLayout = { content: [cover] } as unknown,
+  slug = "andi-ani",
+  publishedAt = null as string | null,
 } = {}) {
   const record: ProductionRecord = {
     id: INVITATION_ID,
-    slug: "andi-ani",
+    slug,
     linkMode: "per_guest",
     ownerId: customer.id,
     status,
@@ -65,7 +67,7 @@ function setup({
     revisionNote: null,
     reviewRequestedAt: null,
     approvedAt: null,
-    publishedAt: null,
+    publishedAt,
     createdAt: "2026-10-01T00:00:00Z",
     activeUntil: null,
     theme: null,
@@ -77,17 +79,21 @@ function setup({
       includesPhotos,
       includesAdvancedMedia: includesPhotos,
       maxPhotos,
+      featureKeys: [],
       blastQuota: 200,
       customer: { fullName: "Customer", email: customer.email },
     },
   };
   const production: InvitationProductionRepository = {
     find: async (id) => (id === record.id ? record : null),
+    findBySlug: async (slug) => (slug === record.slug ? record : null),
+    renameSlug: vi.fn(async (_id: string, slug: string) =>
+      slug === "andi-ani" ? ("taken" as const) : ("updated" as const),
+    ),
     list: vi.fn(async () => ({ invitations: [record], total: 1 })),
     countByStatus: vi.fn(),
     rsvpSummary: vi.fn(),
     saveBriefAsTeam: vi.fn(async () => undefined),
-    saveBriefAsCustomer: vi.fn(async () => undefined),
   };
   const draft: EditorInvitationRecord = {
     id: INVITATION_ID,
@@ -103,7 +109,9 @@ function setup({
       includesPhotos,
       includesCountdown: true,
       includesAdvancedMedia: true,
+      includesLoveStory: true,
       maxPhotos: null,
+      includesFullMotion: false,
       hasCustomizationAddon: false,
     },
   };
@@ -122,6 +130,33 @@ function setup({
 }
 
 describe("saveBriefAsTeam", () => {
+  it("names a new invitation's link after the couple, skipping taken names", async () => {
+    const { service, production } = setup({ slug: "undangan-0a1b2c3d4e" });
+    expect(await service.saveBriefAsTeam(admin, INVITATION_ID, brief)).toEqual({
+      kind: "saved",
+      renamed: { from: "undangan-0a1b2c3d4e", to: "andi-ani-2" },
+    });
+    expect(production.renameSlug).toHaveBeenCalledWith(
+      INVITATION_ID,
+      "andi-ani",
+    );
+  });
+
+  it("keeps a link the team named, and any published link", async () => {
+    for (const overrides of [
+      { slug: "pilihan-tim" },
+      { slug: "undangan-0a1b2c3d4e", publishedAt: "2026-11-01T00:00:00Z" },
+    ]) {
+      const { service, production } = setup(overrides);
+      expect(
+        await service.saveBriefAsTeam(admin, INVITATION_ID, brief),
+      ).toEqual({
+        kind: "saved",
+      });
+      expect(production.renameSlug).not.toHaveBeenCalled();
+    }
+  });
+
   it("stores the validated data for the team", async () => {
     const { service, production } = setup({ status: "awaiting_brief" });
     expect(await service.saveBriefAsTeam(admin, INVITATION_ID, brief)).toEqual({

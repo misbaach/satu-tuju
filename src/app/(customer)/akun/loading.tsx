@@ -6,10 +6,7 @@ import {
 
 export default function Loading() {
   return (
-    <RouteSkeleton
-      title="Pesanan saya"
-      description="Bayar, isi data undangan, lalu pantau progresnya di satu tempat."
-    >
+    <RouteSkeleton title="Undangan saya">
       <SkeletonPanel rows={1} />
       <SkeletonRows />
     </RouteSkeleton>

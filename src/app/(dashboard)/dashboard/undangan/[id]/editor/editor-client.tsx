@@ -30,6 +30,8 @@ export function EditorClient({
   assetBaseUrl,
   canSaveAsTheme,
   address,
+  navigation,
+  notice,
   shareHref,
   publishStatus,
   publishLabel,
@@ -43,6 +45,10 @@ export function EditorClient({
   readonly assetBaseUrl: string;
   /** Shown in the editor's top bar (the link and its slug form). */
   readonly address: ReactNode;
+  /** Top bar: the way back and the steps. */
+  readonly navigation: ReactNode;
+  /** Top bar: a warning chip, or nothing. */
+  readonly notice: ReactNode;
   readonly shareHref: string;
   readonly publishStatus: string;
   readonly publishLabel: string;
@@ -63,6 +69,8 @@ export function EditorClient({
       initialData={initialData}
       environment={environment}
       address={address}
+      navigation={navigation}
+      notice={notice}
       shareHref={shareHref}
       publishStatus={publishStatus}
       publishLabel={publishLabel}

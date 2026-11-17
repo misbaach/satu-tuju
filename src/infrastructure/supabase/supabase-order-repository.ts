@@ -112,6 +112,18 @@ export class SupabaseOrderRepository implements OrderRepository {
     if (query.customerId) {
       request = request.eq("customer_id", query.customerId);
     }
+    if (query.proof === "with") {
+      request = request.not("payment_proof_path", "is", null);
+    } else if (query.proof === "without") {
+      request = request.is("payment_proof_path", null);
+    }
+    if (query.packageCode) {
+      const packageId = await this.findPackageId(query.packageCode);
+      if (!packageId) {
+        return { orders: [], total: 0 };
+      }
+      request = request.eq("package_id", packageId);
+    }
     if (query.search) {
       const customerIds = await this.findCustomerIds(query.search);
       if (customerIds.length === 0) {
@@ -124,6 +136,18 @@ export class SupabaseOrderRepository implements OrderRepository {
       throw failure("memuat daftar pesanan", error.message, error);
     }
     return { orders: data.map(toOrderView), total: count ?? data.length };
+  }
+
+  private async findPackageId(code: string): Promise<string | null> {
+    const { data, error } = await this.supabase
+      .from("packages")
+      .select("id")
+      .eq("code", code)
+      .maybeSingle();
+    if (error) {
+      throw failure("mencari paket", error.message, error);
+    }
+    return data?.id ?? null;
   }
 
   async listOwnSummaries(
@@ -283,7 +307,9 @@ export class SupabaseOrderablePackageRepository
   private activePackages() {
     return this.supabase
       .from("packages")
-      .select("id, code, name, price_idr, blast_quota, link_mode")
+      .select(
+        "id, code, name, price_idr, blast_quota, link_mode, self_checkout",
+      )
       .eq("is_active", true);
   }
 
@@ -313,6 +339,7 @@ function toPackageOption(row: {
   price_idr: number;
   blast_quota: number;
   link_mode: "public" | "per_guest";
+  self_checkout: boolean;
 }): OrderablePackageOption {
   return {
     id: row.id,
@@ -321,6 +348,7 @@ function toPackageOption(row: {
     priceIdr: row.price_idr,
     blastQuota: row.blast_quota,
     linkMode: row.link_mode,
+    selfCheckout: row.self_checkout,
   };
 }
 

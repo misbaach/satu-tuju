@@ -9,6 +9,10 @@ import {
 } from "react";
 import { useFocusTrap } from "@/components/ui/use-focus-trap";
 import { EnvelopeIcon, PauseIcon, PlayIcon } from "./icons";
+import { INVITATION_OPEN_EVENT } from "./motion-reveal";
+
+/** How long the Full Motion screen takes to lift away (motion.css, inv-curtain). */
+const CURTAIN_MS = 1050;
 
 export interface OpeningCover {
   readonly eyebrow: string;
@@ -28,6 +32,7 @@ export function InvitationOpening({
   buttonText = "Buka Undangan",
   background = null,
   decoration = null,
+  animated = false,
 }: {
   /** Null when the theme opens directly. */
   readonly cover: OpeningCover | null;
@@ -39,8 +44,11 @@ export function InvitationOpening({
   readonly background?: ReactNode;
   /** Falling petals and the like, rendered on the server. */
   readonly decoration?: ReactNode;
+  /** Full Motion: the screen lifts away like a curtain instead of vanishing. */
+  readonly animated?: boolean;
 }) {
   const [isOpen, setIsOpen] = useState(cover === null);
+  const [isClosing, setIsClosing] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -54,12 +62,24 @@ export function InvitationOpening({
   }, []);
 
   const openInvitation = useCallback(() => {
-    setIsOpen(true);
     if (musicUrl) play();
-    window.requestAnimationFrame(() => {
-      document.getElementById("invitation-content")?.focus();
-    });
-  }, [musicUrl, play]);
+    window.dispatchEvent(new Event(INVITATION_OPEN_EVENT));
+    const finish = () => {
+      setIsOpen(true);
+      window.requestAnimationFrame(() => {
+        document.getElementById("invitation-content")?.focus();
+      });
+    };
+    if (
+      animated &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setIsClosing(true);
+      window.setTimeout(finish, CURTAIN_MS);
+    } else {
+      finish();
+    }
+  }, [animated, musicUrl, play]);
 
   useFocusTrap(!isOpen && cover !== null, panelRef, {
     onEscape: openInvitation,
@@ -91,6 +111,7 @@ export function InvitationOpening({
           aria-modal="true"
           aria-label="Sampul undangan"
           data-part="opening"
+          data-state={isClosing ? "closing" : "open"}
           className="fixed inset-0 isolate z-[5] flex flex-col items-center justify-center gap-4 overflow-hidden bg-(--inv-background) px-6 text-center"
         >
           {background ? (

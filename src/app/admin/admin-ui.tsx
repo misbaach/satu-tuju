@@ -13,16 +13,18 @@ export function AdminPageHeader({
   readonly actions?: ReactNode;
 }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-      <div className="min-w-0 space-y-0.5">
+    <div className="mb-6 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+      <div className="min-w-0 space-y-1">
         {eyebrow ? (
-          <p className="text-xs font-semibold tracking-wider text-ink-soft uppercase">
+          <p className="font-mono text-xs tracking-wider text-ink-soft uppercase">
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="text-2xl font-bold text-ink">{title}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+          {title}
+        </h1>
         {description ? (
-          <p className="text-sm text-ink-soft">{description}</p>
+          <p className="text-[15px] text-ink-soft">{description}</p>
         ) : null}
       </div>
       {actions ? (
@@ -32,29 +34,40 @@ export function AdminPageHeader({
   );
 }
 
-/** A titled panel; `flush` drops the padding for tables that run edge to edge. */
+/** A titled card; `flush` drops the body padding for lists that run edge to edge. */
 export function Panel({
   title,
+  description,
   actions,
   children,
   flush = false,
   className = "",
 }: {
   readonly title?: ReactNode;
+  readonly description?: ReactNode;
   readonly actions?: ReactNode;
   readonly children: ReactNode;
   readonly flush?: boolean;
   readonly className?: string;
 }) {
   return (
-    <section className={`nb-card overflow-hidden ${className}`}>
+    <section
+      className={`overflow-hidden rounded-2xl border border-line bg-surface ${className}`}
+    >
       {title ? (
-        <div className="flex min-h-12 items-center justify-between gap-3 border-b-2 border-ink bg-paper px-4 py-2">
-          <h2 className="text-sm font-bold text-ink">{title}</h2>
+        <div
+          className={`flex flex-wrap items-start justify-between gap-x-3 gap-y-1 px-5 pt-5 ${flush ? "border-b border-line pb-4" : "pb-1"}`}
+        >
+          <div className="min-w-0">
+            <h2 className="text-lg font-bold text-ink">{title}</h2>
+            {description ? (
+              <p className="mt-0.5 text-sm text-ink-soft">{description}</p>
+            ) : null}
+          </div>
           {actions}
         </div>
       ) : null}
-      <div className={flush ? "" : "p-4"}>{children}</div>
+      <div className={flush ? "" : "px-5 pt-3 pb-5"}>{children}</div>
     </section>
   );
 }
@@ -89,11 +102,17 @@ export function Metric({
 }) {
   return (
     <div
-      className={`nb-card px-4 py-3 ${tone === "gold" ? "bg-gold-soft" : ""}`}
+      className={`rounded-2xl border px-5 py-4 ${tone === "gold" ? "border-gold/70 bg-gold-soft" : "border-line bg-surface"}`}
     >
       <p className="text-sm text-ink-soft">{label}</p>
-      <p className="mt-1 text-2xl font-bold text-ink tabular-nums">{value}</p>
-      {hint ? <p className="mt-0.5 text-xs text-ink-soft">{hint}</p> : null}
+      <p className="mt-1 text-3xl font-bold tracking-tight text-ink tabular-nums">
+        {value}
+      </p>
+      {hint ? <p className="mt-1 text-sm text-ink-soft">{hint}</p> : null}
     </div>
   );
 }
+
+/** Underlined text link used in panel headers ("Lihat semua"). */
+export const PANEL_LINK =
+  "inline-flex min-h-9 items-center text-sm font-medium text-ink underline underline-offset-4";

@@ -25,6 +25,13 @@ const packages: PackageOffer[] = [
     priceIdr: 99_000,
     maxPhotos: null,
     activeMonths: null,
+    tier: null,
+    priceMaxIdr: null,
+    priceFrom: false,
+    selfCheckout: true,
+    featureKeys: [],
+    note: null,
+    includesFullMotion: false,
   },
   {
     code: "premium",
@@ -40,6 +47,13 @@ const packages: PackageOffer[] = [
     priceIdr: 349_000,
     maxPhotos: null,
     activeMonths: null,
+    tier: null,
+    priceMaxIdr: null,
+    priceFrom: false,
+    selfCheckout: true,
+    featureKeys: [],
+    note: null,
+    includesFullMotion: false,
   },
 ];
 

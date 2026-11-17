@@ -33,6 +33,7 @@ const packages: OrderablePackageOption[] = [
     linkMode: "per_guest",
     blastQuota: 200,
     priceIdr: 349_000,
+    selfCheckout: true,
   },
   {
     id: BASIC_ID,
@@ -41,6 +42,7 @@ const packages: OrderablePackageOption[] = [
     linkMode: "public",
     blastQuota: 0,
     priceIdr: 99_000,
+    selfCheckout: true,
   },
 ];
 

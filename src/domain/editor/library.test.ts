@@ -31,7 +31,9 @@ const basic = customerEntitlements({
   includesPhotos: false,
   includesCountdown: false,
   includesAdvancedMedia: false,
+  includesLoveStory: false,
   maxPhotos: null,
+  includesFullMotion: false,
   hasCustomizationAddon: false,
 });
 
@@ -44,7 +46,9 @@ describe("customerEntitlements", () => {
         includesPhotos: false,
         includesCountdown: false,
         includesAdvancedMedia: false,
+        includesLoveStory: false,
         maxPhotos: null,
+        includesFullMotion: false,
         hasCustomizationAddon: true,
       }).canArrange,
     ).toBe(true);

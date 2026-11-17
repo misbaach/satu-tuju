@@ -2,6 +2,7 @@
 
 import { FieldLabel } from "@puckeditor/core";
 import { useState } from "react";
+import { assetUrl } from "@/domain/invitation/asset-url";
 import type { ImageAsset } from "@/domain/invitation/block-schemas";
 import type { EditorEnvironment } from "../editor-context";
 import { resizeImage } from "../resize-image";
@@ -47,7 +48,7 @@ export function ImageField({
         {value ? (
           // biome-ignore lint/performance/noImgElement: editor preview of a Storage image
           <img
-            src={`${environment.assetBaseUrl}${value.path}`}
+            src={assetUrl(value.path, environment.assetBaseUrl)}
             alt=""
             width={value.width}
             height={value.height}

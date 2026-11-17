@@ -61,6 +61,13 @@ export function adaptLayoutToEntitlements(
   if (!isRecord(layout) || !Array.isArray(layout.content)) {
     return layout;
   }
+  const root =
+    !entitlements.fullMotion &&
+    isRecord(layout.root) &&
+    isRecord(layout.root.props) &&
+    layout.root.props.motion === "full"
+      ? { ...layout.root, props: { ...layout.root.props, motion: "standard" } }
+      : layout.root;
   const content = (layout.content as unknown[])
     .filter((item): item is RawItem => isRecord(item))
     .filter((item) => isAllowedItem(item, entitlements))
@@ -71,5 +78,16 @@ export function adaptLayoutToEntitlements(
         ? item
         : { ...item, props: stripPhotos(item.type, item.props) },
     );
-  return { ...layout, content };
+  return { ...layout, ...(root === undefined ? {} : { root }), content };
+}
+
+/**
+ * A theme picked for a Full Motion order starts with motion on; the team can still switch
+ * it back to Standard in "Tampilan".
+ */
+export function startWithFullMotion(layout: unknown): unknown {
+  if (!isRecord(layout)) return layout;
+  const root = isRecord(layout.root) ? layout.root : {};
+  const props = isRecord(root.props) ? root.props : {};
+  return { ...layout, root: { ...root, props: { ...props, motion: "full" } } };
 }

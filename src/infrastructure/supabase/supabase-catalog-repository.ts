@@ -3,6 +3,7 @@ import type {
   PackageOffer,
   ThemeRecord,
 } from "@/application/catalog/catalog-repository";
+import { isPackageTier } from "@/domain/catalog/package-catalog";
 import { failure } from "./failure";
 import type { AppSupabaseClient } from "./server-client";
 
@@ -55,7 +56,7 @@ export class SupabaseCatalogRepository implements CatalogRepository {
     const { data, error } = await this.supabase
       .from("packages")
       .select(
-        "code, name, sort_order, invitation_kind, link_mode, blast_quota, includes_photos, includes_countdown, includes_advanced_media, includes_full_editor, price_idr, max_photos, active_months",
+        "code, name, sort_order, invitation_kind, link_mode, blast_quota, includes_photos, includes_countdown, includes_advanced_media, includes_full_editor, price_idr, max_photos, active_months, tier, price_max_idr, price_from, self_checkout, feature_keys, note, includes_full_motion",
       )
       .eq("is_active", true)
       .order("sort_order");
@@ -76,6 +77,13 @@ export class SupabaseCatalogRepository implements CatalogRepository {
       priceIdr: row.price_idr,
       maxPhotos: row.max_photos,
       activeMonths: row.active_months,
+      tier: isPackageTier(row.tier) ? row.tier : null,
+      priceMaxIdr: row.price_max_idr,
+      priceFrom: row.price_from,
+      selfCheckout: row.self_checkout,
+      featureKeys: row.feature_keys,
+      note: row.note,
+      includesFullMotion: row.includes_full_motion,
     }));
   }
 }

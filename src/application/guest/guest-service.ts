@@ -32,6 +32,7 @@ import {
   toGuestSearch,
 } from "./guest-input";
 import type {
+  GuestDelivery,
   GuestGroup,
   GuestListQuery,
   GuestPage,
@@ -54,6 +55,8 @@ export interface GuestListFilter {
   readonly search?: string;
   readonly groupName?: string;
   readonly status?: GuestStatus;
+  /** "Belum" / "Terkirim" on the customer's send list. */
+  readonly delivery?: GuestDelivery;
   readonly category?: GuestCategory;
   /** Only these guests, e.g. the rows ticked before "Kirim WhatsApp". */
   readonly ids?: readonly string[];
@@ -64,6 +67,21 @@ export interface GuestList {
   readonly invitation: ManagedInvitation;
   readonly page: GuestPage;
   readonly groups: readonly GuestGroup[];
+  /** Guests already sent to; only when asked for (`withSentCount`). */
+  readonly sentCount?: number;
+  /** Every guest of the invitation, whatever the filter; with `withSentCount`. */
+  readonly totalCount?: number;
+  /** Guests per status for the filter chips; with `withStatusCounts`. */
+  readonly statusCounts?: Readonly<Record<GuestStatus, number>>;
+}
+
+export interface GuestListOptions {
+  /** Pages that never show the groups skip reading them. Default: true. */
+  readonly withGroups?: boolean;
+  /** Read "Terkirim" in the same round trip. Default: false. */
+  readonly withSentCount?: boolean;
+  /** Read the per-status counts for the chips. Default: false. */
+  readonly withStatusCounts?: boolean;
 }
 
 export type SaveGuestOutcome =
@@ -113,6 +131,8 @@ export type AddGuestNamesOutcome =
       readonly existingCount: number;
       /** Longer than a link can carry; left out. */
       readonly tooLong: readonly string[];
+      /** Added without a number: what followed the comma was not one. */
+      readonly invalidPhones: readonly string[];
       readonly truncated: boolean;
     };
 
@@ -146,6 +166,7 @@ export class GuestService {
     invitationId: string,
     filter: GuestListFilter,
     groupId?: string,
+    options: GuestListOptions = {},
   ): Promise<GuestList | null> {
     if (groupId) {
       // The group's id is in the URL, so its name (the guest filter) is resolved first.
@@ -165,15 +186,32 @@ export class GuestService {
 
     // One round trip: guests are fetched alongside the ownership check (RLS already limits
     // them to this user) and discarded if the invitation is not theirs.
-    const [invitation, page, groups] = await Promise.all([
-      this.findManagedInvitation(actor, invitationId),
-      this.guests.list(
-        invitationId,
-        this.toListQuery(filter, normalizeGroupName(filter.groupName ?? "")),
-      ),
-      this.guests.listGroups(invitationId),
-    ]);
-    return invitation ? { invitation, page, groups } : null;
+    const {
+      withGroups = true,
+      withSentCount = false,
+      withStatusCounts = false,
+    } = options;
+    const [invitation, page, groups, sentCount, totalCount, statusCounts] =
+      await Promise.all([
+        this.findManagedInvitation(actor, invitationId),
+        this.guests.list(
+          invitationId,
+          this.toListQuery(filter, normalizeGroupName(filter.groupName ?? "")),
+        ),
+        withGroups ? this.guests.listGroups(invitationId) : [],
+        withSentCount ? this.guests.countSent(invitationId) : undefined,
+        withSentCount ? this.guests.countAll(invitationId) : undefined,
+        withStatusCounts ? this.guests.countByStatus(invitationId) : undefined,
+      ]);
+    if (!invitation) return null;
+    return {
+      invitation,
+      page,
+      groups,
+      ...(sentCount === undefined ? {} : { sentCount }),
+      ...(totalCount === undefined ? {} : { totalCount }),
+      ...(statusCounts === undefined ? {} : { statusCounts }),
+    };
   }
 
   private toListQuery(
@@ -184,6 +222,7 @@ export class GuestService {
       search: toGuestSearch(filter.search),
       groupName,
       status: filter.status,
+      delivery: filter.delivery,
       category: filter.category,
       ...(filter.ids && filter.ids.length > 0 ? { ids: filter.ids } : {}),
       page: filter.page,
@@ -444,15 +483,15 @@ export class GuestService {
       return { kind: "not_found" };
     }
     const existing = await this.guests.listNames(invitationId);
-    const fresh = parsed.names.filter(
-      (name) => !existing.has(name.toLowerCase()),
+    const fresh = parsed.guests.filter(
+      (guest) => !existing.has(guest.name.toLowerCase()),
     );
     if (fresh.length > 0) {
       await this.guests.insertMany(
         invitationId,
-        fresh.map((name) => ({
+        fresh.map(({ name, phoneNumber }) => ({
           name,
-          phoneNumber: null,
+          phoneNumber,
           groupName: null,
           email: null,
           description: null,
@@ -466,11 +505,12 @@ export class GuestService {
       addedCount: fresh.length,
       existingCount: parsed.names.length - fresh.length,
       tooLong: parsed.tooLong,
+      invalidPhones: parsed.invalidPhones,
       truncated: parsed.truncated,
     };
   }
 
-  /** The owner uploads their filled guest-book spreadsheet before publication. */
+  /** The owner of a Basic invitation uploads their guest list from Excel. */
   async importGuestRowsForOwner(
     actor: Profile,
     invitationId: string,
@@ -481,7 +521,8 @@ export class GuestService {
     if (!rows) {
       return { kind: "invalid" };
     }
-    const invitation = await this.findManagedInvitation(actor, invitationId);
+    // Medium and Pro guest lists are kept by the team.
+    const invitation = await this.findForSender(actor, invitationId);
     if (!invitation) {
       return { kind: "not_found" };
     }

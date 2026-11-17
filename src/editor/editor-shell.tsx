@@ -10,9 +10,9 @@ import {
   useRef,
   useState,
 } from "react";
+import { ActionNotice } from "@/components/ui/action-notice";
 import { buttonClass } from "@/components/ui/button-styles";
 import { ConfirmActionButton } from "@/components/ui/confirm-submit-button";
-import { FormAlert } from "@/components/ui/form-alert";
 import { useTabRoving } from "@/components/ui/use-tab-roving";
 import { useEditorChrome, usePuck } from "./editor-chrome";
 import {
@@ -31,7 +31,7 @@ import { TypographyTab } from "./panels/typography-tab";
 export const DEVICES = [
   { label: "Desktop", width: 1280, Icon: DesktopIcon },
   { label: "Tablet", width: 768, Icon: TabletIcon },
-  { label: "Mobile", width: 390, Icon: PhoneIcon },
+  { label: "Ponsel", width: 390, Icon: PhoneIcon },
 ] as const;
 type Device = (typeof DEVICES)[number];
 
@@ -45,7 +45,7 @@ type TabKey = (typeof TABS)[number]["key"];
 const TAB_KEYS = TABS.map((tab) => tab.key);
 
 const ICON_BUTTON =
-  "inline-flex size-11 items-center justify-center rounded-lg text-ink hover:bg-muted disabled:opacity-40";
+  "inline-flex size-11 items-center justify-center rounded-xl border border-line bg-surface text-ink hover:bg-paper disabled:opacity-40";
 
 function SettingsTabs({
   current,
@@ -67,7 +67,7 @@ function SettingsTabs({
     <div
       role="tablist"
       aria-label="Atur tampilan"
-      className="grid grid-cols-4 gap-1 border-b border-line p-3"
+      className="flex gap-1 border-b border-line px-3 py-3"
     >
       {TABS.map((tab, index) => (
         <button
@@ -83,7 +83,7 @@ function SettingsTabs({
           tabIndex={tab.key === current ? 0 : -1}
           onKeyDown={onKeyDown}
           onClick={() => onChange(tab.key)}
-          className="min-h-11 rounded-full border-2 border-transparent px-2 text-sm text-ink-soft hover:text-ink aria-selected:border-ink aria-selected:bg-gold aria-selected:font-semibold aria-selected:text-ink"
+          className="min-h-11 flex-1 rounded-full px-3 text-[15px] text-ink-soft hover:text-ink aria-selected:bg-ink aria-selected:font-semibold aria-selected:text-white"
         >
           {tab.label}
         </button>
@@ -92,8 +92,41 @@ function SettingsTabs({
   );
 }
 
-/** Save and the main action, always in reach at the bottom of the settings panel. */
-function SaveBar({
+/** "Ctrl S" or "⌘S", read after mounting (the server does not know the device). */
+function useSaveShortcut(): string {
+  const [shortcut, setShortcut] = useState("Ctrl S");
+  useEffect(() => {
+    if (/Mac|iPhone|iPad/.test(navigator.platform)) setShortcut("⌘S");
+  }, []);
+  return shortcut;
+}
+
+/** Saved, saving, or not yet: one chip, always in sight. */
+function SaveState({ dirty }: { readonly dirty: boolean }) {
+  const chrome = useEditorChrome();
+  const shortcut = useSaveShortcut();
+  const [label, tone] = chrome.isPending
+    ? ["Menyimpan…", "bg-muted text-ink-soft"]
+    : dirty
+      ? ["Belum disimpan", "bg-gold-soft text-[#8a5a00]"]
+      : [`Draf tersimpan · ${shortcut}`, "bg-status-ok-pale text-success"];
+  return (
+    <span
+      aria-live="polite"
+      title={`${chrome.publishStatus}. Ctrl/⌘ + S menyimpan draf.`}
+      className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium whitespace-nowrap ${tone}`}
+    >
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+      {label}
+    </span>
+  );
+}
+
+/**
+ * The editor's top bar (see the admin mockups): back and steps on the left; the save
+ * state, the data warning, "Simpan draf" and "Publikasikan" on the right.
+ */
+function TopBar({
   dirty,
   onSave,
   onPublish,
@@ -106,52 +139,51 @@ function SaveBar({
   const getPuck = useGetPuck();
   const data = () => getPuck().appState.data;
   return (
-    <div className="space-y-2 border-t-2 border-ink bg-surface p-3">
-      {chrome.result ? (
-        <FormAlert tone={chrome.result.ok ? "success" : "error"}>
-          {chrome.result.message}
-        </FormAlert>
-      ) : (
-        <p className="text-xs text-ink-soft">{chrome.publishStatus}</p>
-      )}
-      <div className="flex gap-2">
-        <div className="flex-1">
-          <ConfirmActionButton
-            title="Publikasikan undangan?"
-            description="Tamu langsung melihat versi terbaru. Pastikan data, foto, dan tampilan sudah dicek."
-            confirmLabel="Ya, publikasikan"
-            variant="primary"
-            disabled={chrome.isPending}
-            onConfirm={() => onPublish(data())}
-          >
-            {chrome.publishLabel}
-          </ConfirmActionButton>
-        </div>
+    <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-surface px-4 py-3">
+      <div className="flex min-w-0 flex-1 items-center gap-4">
+        {chrome.navigation}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <SaveState dirty={dirty} />
+        {chrome.notice}
         <button
           type="button"
           disabled={chrome.isPending}
           onClick={() => onSave(data())}
           aria-keyshortcuts="Control+S Meta+S"
-          title="Simpan draf (Ctrl/⌘ + S)"
-          className={`${buttonClass("secondary", "form")} flex-1`}
+          className={buttonClass("secondary")}
         >
-          {chrome.isPending ? "Memproses…" : "Simpan draf"}
+          Simpan draf
         </button>
+        <ConfirmActionButton
+          title="Publikasikan undangan?"
+          description="Tamu langsung melihat versi terbaru. Pastikan data, foto, dan tampilan sudah dicek."
+          confirmLabel="Ya, publikasikan"
+          variant="primary"
+          size="md"
+          disabled={chrome.isPending}
+          onConfirm={() => onPublish(data())}
+        >
+          {chrome.publishLabel}
+        </ConfirmActionButton>
       </div>
-      <p
-        aria-live="polite"
-        className={`text-center text-xs ${dirty ? "text-accent" : "text-ink-soft"}`}
-      >
-        {chrome.isPending
-          ? "Menyimpan…"
-          : dirty
-            ? "Ada perubahan belum disimpan."
-            : "Semua perubahan tersimpan."}
-      </p>
-      <p className="text-center text-xs text-ink-soft">
-        Ctrl/⌘ + S menyimpan draf.
-      </p>
-    </div>
+      {chrome.result && !chrome.result.ok ? (
+        <div className="basis-full">
+          <ActionNotice
+            ok={chrome.result.ok}
+            message={chrome.result.message}
+            from={chrome.result}
+          />
+        </div>
+      ) : chrome.result ? (
+        // Success: a bubble (ActionNotice turns it into a toast).
+        <ActionNotice
+          ok={chrome.result.ok}
+          message={chrome.result.message}
+          from={chrome.result}
+        />
+      ) : null}
+    </header>
   );
 }
 
@@ -163,20 +195,18 @@ function DeviceSwitch({
   readonly onChange: (device: Device) => void;
 }) {
   return (
-    <fieldset className="flex justify-center">
+    <fieldset>
       <legend className="sr-only">Ukuran pratinjau</legend>
-      <div className="flex gap-1 rounded-lg border-2 border-ink bg-surface p-1">
+      <div className="flex gap-1 rounded-xl border border-line bg-surface p-1">
         {DEVICES.map((option) => (
           <button
             key={option.label}
             type="button"
-            title={option.label}
-            aria-label={option.label}
             aria-pressed={option.label === device.label}
             onClick={() => onChange(option)}
-            className="inline-flex size-11 items-center justify-center rounded-md text-ink-soft hover:text-ink aria-pressed:bg-gold aria-pressed:text-ink"
+            className="inline-flex min-h-9 items-center rounded-lg px-3.5 text-sm text-ink hover:bg-paper aria-pressed:bg-gold aria-pressed:font-semibold"
           >
-            <option.Icon />
+            {option.label}
           </button>
         ))}
       </div>
@@ -184,62 +214,109 @@ function DeviceSwitch({
   );
 }
 
-function PreviewBar() {
+/** "⋯": the rarely used tools (save the layout as a new theme). */
+function MoreMenu() {
   const chrome = useEditorChrome();
-  const hasPast = usePuck((s) => s.history.hasPast);
-  const hasFuture = usePuck((s) => s.history.hasFuture);
-  const back = usePuck((s) => s.history.back);
-  const forward = usePuck((s) => s.history.forward);
   const getPuck = useGetPuck();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: MouseEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [open]);
+  if (!chrome.saveAsTheme) return null;
   const saveAsTheme = () => {
+    setOpen(false);
     const name = window.prompt("Nama tema baru (mis. Elegan Emas):");
     if (name?.trim()) {
       chrome.saveAsTheme?.(name, getPuck().appState.data);
     }
   };
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-surface px-4 py-2">
-      <span className="text-sm font-semibold text-ink">Pratinjau tampilan</span>
-      <div className="min-w-0 flex-1">{chrome.address}</div>
-      <div className="flex items-center gap-1">
-        <button
-          type="button"
-          onClick={back}
-          disabled={!hasPast}
-          aria-label="Urungkan"
-          title="Urungkan"
-          className={ICON_BUTTON}
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label="Lainnya"
+        className={ICON_BUTTON}
+      >
+        <span aria-hidden="true" className="text-lg leading-none">
+          ⋯
+        </span>
+      </button>
+      {open ? (
+        <div
+          role="menu"
+          className="absolute right-0 z-30 mt-2 w-56 rounded-2xl border border-line bg-surface p-2 shadow-[0_12px_32px_rgb(24_20_17/0.14)]"
         >
-          <UndoIcon />
-        </button>
-        <button
-          type="button"
-          onClick={forward}
-          disabled={!hasFuture}
-          aria-label="Ulangi"
-          title="Ulangi"
-          className={ICON_BUTTON}
-        >
-          <RedoIcon />
-        </button>
-        {chrome.saveAsTheme ? (
           <button
             type="button"
+            role="menuitem"
             disabled={chrome.isPending}
             onClick={saveAsTheme}
-            className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-ink hover:bg-muted disabled:opacity-60"
+            className="flex min-h-10 w-full items-center rounded-lg px-3 text-left text-sm text-ink hover:bg-paper disabled:opacity-60"
           >
-            Simpan sebagai tema
+            Simpan sebagai tema baru
           </button>
-        ) : null}
-        <Link
-          href={chrome.shareHref}
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-ink hover:bg-muted"
-        >
-          Bagikan
-          <ShareIcon />
-        </Link>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** Above the preview: undo, redo, the device, the link, and sharing. */
+function PreviewBar({
+  device,
+  onDevice,
+}: {
+  readonly device: Device;
+  readonly onDevice: (device: Device) => void;
+}) {
+  const chrome = useEditorChrome();
+  const hasPast = usePuck((s) => s.history.hasPast);
+  const hasFuture = usePuck((s) => s.history.hasFuture);
+  const back = usePuck((s) => s.history.back);
+  const forward = usePuck((s) => s.history.forward);
+  return (
+    <div className="flex flex-wrap items-center gap-2 border-b border-line bg-surface px-4 py-3">
+      <button
+        type="button"
+        onClick={back}
+        disabled={!hasPast}
+        aria-label="Urungkan"
+        title="Urungkan"
+        className={ICON_BUTTON}
+      >
+        <UndoIcon />
+      </button>
+      <button
+        type="button"
+        onClick={forward}
+        disabled={!hasFuture}
+        aria-label="Ulangi"
+        title="Ulangi"
+        className={ICON_BUTTON}
+      >
+        <RedoIcon />
+      </button>
+      <div className="mx-auto">
+        <DeviceSwitch device={device} onChange={onDevice} />
       </div>
+      <div className="min-w-56 flex-1 xl:max-w-sm">{chrome.address}</div>
+      <Link
+        href={chrome.shareHref}
+        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium text-ink hover:bg-paper"
+      >
+        Bagikan
+        <ShareIcon />
+      </Link>
+      <MoreMenu />
     </div>
   );
 }
@@ -362,10 +439,11 @@ export function EditorShell({ children }: { readonly children?: ReactNode }) {
   const active = TABS.find((item) => item.key === tab) ?? TABS[0];
   return (
     <div className="editor-shell flex h-full min-h-0 flex-col bg-paper">
+      <TopBar dirty={dirty} onSave={saveDraft} onPublish={publish} />
       <MobileSwitch view={mobileView} onChange={setMobileView} />
       <div className="flex min-h-0 flex-1">
         <aside
-          className={`${mobileView === "settings" ? "flex" : "hidden"} w-full shrink-0 flex-col border-r-2 border-ink bg-surface md:flex md:w-[380px]`}
+          className={`${mobileView === "settings" ? "flex" : "hidden"} w-full shrink-0 flex-col border-r border-line bg-surface md:flex md:w-[380px]`}
         >
           <SettingsTabs current={tab} onChange={setTab} baseId={baseId} />
           <div
@@ -376,21 +454,17 @@ export function EditorShell({ children }: { readonly children?: ReactNode }) {
           >
             <active.Panel />
           </div>
-          <SaveBar dirty={dirty} onSave={saveDraft} onPublish={publish} />
         </aside>
         <section
           aria-label="Pratinjau"
           className={`${mobileView === "preview" ? "flex" : "hidden"} min-w-0 flex-1 flex-col md:flex`}
         >
-          <PreviewBar />
-          <div className="py-3">
-            <DeviceSwitch device={device} onChange={setDevice} />
-          </div>
-          <div className="min-h-0 flex-1 overflow-auto px-4 pb-6">
+          <PreviewBar device={device} onDevice={setDevice} />
+          <div className="min-h-0 flex-1 overflow-auto px-4 pt-5 pb-6">
             <div
-              // The 2px frame on each side sits outside the device width.
-              style={{ width: device.width + 4 }}
-              className="mx-auto h-full max-w-full overflow-hidden rounded-2xl border-2 border-ink bg-surface shadow-hard"
+              // The 1px frame on each side sits outside the device width.
+              style={{ width: device.width + 2 }}
+              className="mx-auto h-full max-w-full overflow-hidden rounded-[28px] border border-line bg-surface shadow-[0_18px_48px_rgb(24_20_17/0.12)]"
             >
               <Puck.Preview />
             </div>

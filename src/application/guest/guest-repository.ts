@@ -68,10 +68,14 @@ export interface GuestSearch {
   readonly phoneDigits: string | null;
 }
 
+/** Whether the customer has sent the guest their invitation ("Belum" / "Terkirim"). */
+export type GuestDelivery = "unsent" | "sent";
+
 export interface GuestListQuery {
   readonly search: GuestSearch | null;
   readonly groupName: string | null;
   readonly status?: GuestStatus | undefined;
+  readonly delivery?: GuestDelivery | undefined;
   readonly category?: GuestCategory | undefined;
   /** Only these guests, e.g. the rows ticked before "Kirim WhatsApp". */
   readonly ids?: readonly string[] | undefined;
@@ -113,6 +117,12 @@ export interface GuestRepository {
   listAll(invitationId: string): Promise<readonly GuestView[]>;
   /** How many guests have had their invitation sent at least once. */
   countSent(invitationId: string): Promise<number>;
+  /** Every guest of the invitation. */
+  countAll(invitationId: string): Promise<number>;
+  /** Guests per status, as the status filter splits them (one bucket each). */
+  countByStatus(
+    invitationId: string,
+  ): Promise<Readonly<Record<GuestStatus, number>>>;
   listGroups(invitationId: string): Promise<readonly GuestGroup[]>;
   /** Phone number -> guest id, for duplicate detection. */
   listPhoneNumbers(invitationId: string): Promise<ReadonlyMap<string, string>>;
@@ -177,6 +187,8 @@ export interface ManagedInvitation {
   readonly publishedAt: string | null;
   /** "Bagikan" message template; null until the customer saves one. */
   readonly shareMessage: string | null;
+  /** The package's feature keys (price list); see packageScope(). */
+  readonly featureKeys: readonly string[];
 }
 
 export interface ManagedInvitationRepository {

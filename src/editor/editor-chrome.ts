@@ -27,6 +27,10 @@ export interface EditorChrome {
   readonly templates: readonly ThemeChoice[];
   /** The invitation link with its slug form. */
   readonly address: ReactNode;
+  /** Start of the top bar: the way back and the team's steps. */
+  readonly navigation: ReactNode;
+  /** A warning chip in the top bar, e.g. "Data undangan belum diisi". */
+  readonly notice: ReactNode;
   readonly shareHref: string;
   readonly publishStatus: string;
   /** The main button, e.g. "Kirim ke customer" before approval. */

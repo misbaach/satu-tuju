@@ -2,12 +2,12 @@ const FAQ = [
   {
     question: "Bagaimana cara memesan undangan?",
     answer:
-      "Pilih paket dan tema, lalu buat pesanan dari akunmu. Admin mencatat pesanan dan memverifikasi pembayaran; setelah lunas, kamu mengisi data undangan dan daftar tamu. Kamu juga bisa konsultasi lewat WhatsApp sebelum memesan.",
+      "Pilih paket dan tema, lalu buat pesanan dari akunmu. Admin mencatat pesanan dan memverifikasi pembayaran; setelah lunas, kamu cukup mengirim data undangan lewat WhatsApp dan tim yang mengisi serta menyusunnya. Kamu juga bisa konsultasi lewat WhatsApp sebelum memesan.",
   },
   {
-    question: "Apa bedanya paket Basic, Assisted, dan Premium?",
+    question: "Apa bedanya paket Basic, Medium, dan Pro?",
     answer:
-      "Basic memakai satu link umum dan dibagikan manual. Assisted menambahkan undangan web foto, link personal per tamu, dan kuota kirim WhatsApp 100 tamu. Premium menambahkan undangan custom, countdown, link personal, dan kuota kirim WhatsApp 200 tamu. Kuota tambahan tersedia dalam kelipatan 100 tamu.",
+      "Basic memakai satu link umum: kamu menulis nama tamu di akunmu lalu mengirim sendiri lewat WhatsApp, dan setiap tamu tetap menerima link berisi namanya. Medium dan Pro dipesan lewat konsultasi; tim mengelola daftar tamu dan mengirim link personal untuk setiap tamu, dengan fitur yang lebih lengkap. Rincian fitur dan harga ada di halaman Paket.",
   },
   {
     question: "Apakah tamu perlu membuat akun?",
@@ -27,7 +27,7 @@ const FAQ = [
   {
     question: "Bagaimana undangan dikirim ke tamu?",
     answer:
-      "Basic: bagikan satu link umum secara manual. Assisted dan Premium: setiap tamu punya link personal dan tim mengirimkannya lewat WhatsApp sesuai kuota paket. Pengiriman massal otomatis tersedia sebagai layanan tambahan.",
+      "Basic: tulis nama tamu di akunmu, lalu kirim sendiri lewat WhatsApp; setiap tamu menerima link berisi namanya. Medium dan Pro: setiap tamu punya link personal dan tim mengirimkannya lewat WhatsApp sesuai kuota paket. Pengiriman massal otomatis tersedia sebagai layanan tambahan.",
   },
 ] as const;
 

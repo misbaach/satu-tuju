@@ -39,7 +39,7 @@ test("advanced customer data saves and the wish panel is available", async ({
   const coverTitle = `Sampul ${uniqueSuffix()}`;
   await page.getByLabel("Judul sampul").fill(coverTitle);
   await page.getByRole("button", { name: "Simpan data customer" }).click();
-  await expect(page.getByText("Data customer tersimpan.")).toBeVisible();
+  await expect(page.getByText("Data undangan tersimpan.")).toBeVisible();
 
   await page.reload();
   await expect(page.getByLabel("Judul sampul")).toHaveValue(coverTitle);

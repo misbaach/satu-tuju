@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import type { ThemeSummary } from "@/application/catalog/theme-catalog-service";
 import { SearchIcon } from "@/components/ui/icons";
 import { ThemeCard } from "./theme-card";
@@ -15,6 +15,9 @@ const FILTERS = [
 
 type FilterKey = (typeof FILTERS)[number]["key"];
 
+/** Filters and search only help once there are more themes than fit on one screen. */
+const FILTERS_FROM = 7;
+
 function matchesFilter(theme: ThemeSummary, filter: FilterKey): boolean {
   return filter === "all" || theme.features[filter];
 }
@@ -22,8 +25,11 @@ function matchesFilter(theme: ThemeSummary, filter: FilterKey): boolean {
 /** Visual catalogue with the filters people already expect from a gallery. */
 export function ThemeGallery({
   themes,
+  previews = {},
 }: {
   readonly themes: readonly ThemeSummary[];
+  /** Each theme's cover in a phone frame, rendered on the server, by theme code. */
+  readonly previews?: Readonly<Record<string, ReactNode>>;
 }) {
   const [filter, setFilter] = useState<FilterKey>("all");
   const [search, setSearch] = useState("");
@@ -46,6 +52,22 @@ export function ThemeGallery({
     setFilter("all");
     setSearch("");
   };
+
+  const cards = (
+    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {shown.map((theme) => (
+        <ThemeCard
+          key={theme.code}
+          theme={theme}
+          preview={previews[theme.code]}
+        />
+      ))}
+    </ul>
+  );
+
+  if (themes.length < FILTERS_FROM) {
+    return cards;
+  }
 
   return (
     <div className="space-y-5">
@@ -83,11 +105,7 @@ export function ThemeGallery({
       </p>
 
       {shown.length > 0 ? (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {shown.map((theme) => (
-            <ThemeCard key={theme.code} theme={theme} />
-          ))}
-        </ul>
+        cards
       ) : (
         <div className="nb-card space-y-3 p-8 text-center">
           <p className="font-semibold text-ink">Tidak ada tema yang cocok.</p>

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { readFormText } from "@/app/_shared/form-data";
 import { getAuthServiceForMutation } from "@/composition/auth";
 import { RETURN_TO_PARAM, ROUTES, safeReturnPath } from "@/config/routes";
+import { isAdmin } from "@/domain/account/profile";
 import {
   AUTH_ERROR_MESSAGES,
   FORGOT_PASSWORD_SENT_MESSAGE,
@@ -35,8 +36,16 @@ export async function signInAction(
   });
 
   switch (outcome.kind) {
-    case "signed_in":
-      return redirect(afterAuth(formData));
+    case "signed_in": {
+      // The team goes straight to the admin console, instead of a hop through the
+      // customer area (which would also prefetch customer pages for nothing).
+      const returnTo = safeReturnPath(readFormText(formData, RETURN_TO_PARAM));
+      if (returnTo) return redirect(returnTo);
+      const profile = await auth.getCurrentProfile();
+      return redirect(
+        profile && isAdmin(profile) ? ROUTES.admin : ROUTES.customer,
+      );
+    }
     case "invalid":
       return { email, fieldErrors: outcome.fieldErrors };
     case "failed":

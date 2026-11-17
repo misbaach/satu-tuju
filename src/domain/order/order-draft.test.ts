@@ -56,10 +56,10 @@ describe("buildOrderDraft", () => {
     ).toThrow(BlastAddonNotAllowedError);
   });
 
-  it("rejects blast add-ons that are not multiples of 100", () => {
+  it("rejects blast add-ons that are not multiples of 50", () => {
     expect(() =>
       buildOrderDraft(premium, [
-        { type: "blast_quota", blastAmount: 150, priceIdr: 0 },
+        { type: "blast_quota", blastAmount: 120, priceIdr: 0 },
       ]),
     ).toThrow(InvalidBlastAddonError);
   });

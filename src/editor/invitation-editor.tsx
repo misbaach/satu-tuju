@@ -8,7 +8,13 @@ import {
   Puck,
   type UiState,
 } from "@puckeditor/core";
-import { type ReactNode, useMemo, useState, useTransition } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useState,
+  useTransition,
+} from "react";
 import type { ThemeChoice } from "@/application/editor/invitation-editor-service";
 import type { EditorEntitlements } from "@/domain/editor/entitlements";
 import type { LibraryComponent } from "@/domain/editor/library";
@@ -26,6 +32,31 @@ import { withDefaultProps } from "./with-default-props";
 export type { EditorActionResult } from "./editor-chrome";
 
 /** Without arrange rights the layout is fixed and only component content is editable. */
+/**
+ * The preview is a phone: no classic scrollbar inside it. On Windows that scrollbar
+ * takes 17px, so the invitation would be laid out at 358px instead of the device's
+ * 375px, unlike any real phone (they use overlay scrollbars).
+ */
+function PreviewFrame({
+  children,
+  document: frame,
+}: {
+  readonly children: ReactNode;
+  readonly document?: Document;
+}) {
+  useEffect(() => {
+    if (!frame) return;
+    const style = frame.createElement("style");
+    style.textContent =
+      "html{scrollbar-width:none}html::-webkit-scrollbar{display:none}";
+    frame.head.appendChild(style);
+    return () => style.remove();
+  }, [frame]);
+  return <>{children}</>;
+}
+
+const OVERRIDES = { iframe: PreviewFrame };
+
 const CONTENT_ONLY: Partial<Permissions> = {
   drag: false,
   duplicate: false,
@@ -48,6 +79,8 @@ export function InvitationEditor({
   initialData,
   environment,
   address,
+  navigation,
+  notice,
   shareHref,
   publishStatus,
   publishLabel,
@@ -61,6 +94,8 @@ export function InvitationEditor({
   readonly initialData: Data;
   readonly environment: EditorEnvironment;
   readonly address: ReactNode;
+  readonly navigation: ReactNode;
+  readonly notice: ReactNode;
   readonly shareHref: string;
   readonly publishStatus: string;
   readonly publishLabel: string;
@@ -92,6 +127,8 @@ export function InvitationEditor({
     entitlements,
     templates,
     address,
+    navigation,
+    notice,
     shareHref,
     publishStatus,
     publishLabel,
@@ -112,6 +149,7 @@ export function InvitationEditor({
         permissions={entitlements.canArrange ? undefined : CONTENT_ONLY}
         ui={INITIAL_UI}
         dictionary={PUCK_DICTIONARY}
+        overrides={OVERRIDES}
         height="100%"
       >
         <EditorShell />

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { OrderView } from "@/application/order/order-repository";
@@ -13,11 +14,16 @@ import {
   formatNumber,
   formatRupiah,
 } from "@/components/ui/format";
-import { requireCustomer } from "@/composition/auth";
+import { getCustomerInPrivateCache, requireCustomer } from "@/composition/auth";
 import { getOrderHelpChatUrl } from "@/composition/catalog";
 import { getPaymentAccounts } from "@/composition/customer-orders";
 import { getOrderService } from "@/composition/orders";
-import { customerInvitationPath, ROUTES } from "@/config/routes";
+import { PRIVATE_PAGES_TAG } from "@/composition/private-pages";
+import {
+  customerInvitationPath,
+  customerReceiptPath,
+  ROUTES,
+} from "@/config/routes";
 import { amountDueIdr, type BankAccount } from "@/domain/order/payment";
 import { ProofUpload } from "./proof-upload";
 
@@ -28,11 +34,28 @@ export const instant = false;
 
 type Props = PageProps<"/akun/pesanan/[id]">;
 
+/**
+ * Cached per session ("use cache: private"), so a link can prepare the page before the
+ * click; at most 30 seconds old, and cleared by any save. Null: not a customer's session.
+ */
+async function loadOwnOrder(id: string) {
+  "use cache: private";
+  cacheLife({ stale: 30 });
+  cacheTag(PRIVATE_PAGES_TAG);
+  const customer = await getCustomerInPrivateCache();
+  if (!customer) return null;
+  const service = await getOrderService("prefetch");
+  return { order: await service.getOrder(customer, id) };
+}
+
 export default async function CustomerOrderPage({ params }: Props) {
-  const customer = await requireCustomer();
   const { id } = await params;
-  const service = await getOrderService("render");
-  const order = await service.getOrder(customer, id);
+  const loaded = await loadOwnOrder(id);
+  if (!loaded) {
+    await requireCustomer();
+    notFound();
+  }
+  const { order } = loaded;
   if (!order) {
     notFound();
   }
@@ -47,7 +70,7 @@ export default async function CustomerOrderPage({ params }: Props) {
         href={ROUTES.customer}
         className="inline-flex min-h-11 items-center text-sm text-ink-soft hover:text-ink"
       >
-        ← Pesanan saya
+        ← Undangan saya
       </Link>
 
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -59,7 +82,17 @@ export default async function CustomerOrderPage({ params }: Props) {
             #{order.id.slice(0, 8)} · {formatDateTime(order.createdAt)}
           </p>
         </div>
-        <OrderStatusBadge status={order.status} />
+        <div className="flex flex-wrap items-center gap-2">
+          <OrderStatusBadge status={order.status} />
+          {order.verifiedAt ? (
+            <Link
+              href={customerReceiptPath(order.id)}
+              className={BUTTON_CLASSES.secondary}
+            >
+              Kuitansi
+            </Link>
+          ) : null}
+        </div>
       </div>
 
       <OrderProgress status={order.status} compactOnMobile />
@@ -261,7 +294,7 @@ function PaymentStatus({ order }: { readonly order: OrderView }) {
 function verifiedMessage(status: OrderView["status"]): string {
   if (status === "completed") return "Undangan selesai dan sudah tayang.";
   if (status === "in_progress") return "Tim sedang menyusun undanganmu.";
-  return "Pembayaran sudah diverifikasi. Lengkapi data undangan di halaman status.";
+  return "Pembayaran sudah diverifikasi. Kirim data undangan ke admin; daftarnya ada di halaman status.";
 }
 
 /** One clear instruction at the top: what the customer should do next. */
@@ -307,7 +340,7 @@ function NextStep({
       <p className="mt-1 text-sm text-ink-soft">{copy.body}</p>
       {order.invitation ? (
         <Link
-          href={customerInvitationPath(order.invitation.id)}
+          href={customerInvitationPath(order.invitation.slug)}
           prefetch
           className={`${BUTTON_CLASSES.primary} mt-3`}
         >
@@ -331,13 +364,13 @@ function paidStepCopy(order: OrderView): {
   if (order.status === "in_progress") {
     return {
       title: "Tim sedang menyusun undangan",
-      body: "Data dan daftar tamu bisa kamu lengkapi dari halaman status.",
+      body: "Pantau progresnya dari halaman status undangan.",
     };
   }
   if (order.invitation) {
     return {
-      title: "Lengkapi data undangan",
-      body: "Isi data mempelai, acara, dan unggah daftar tamu. Tim kami menyusun tampilannya.",
+      title: "Kirim data undangan ke admin",
+      body: "Kirim data mempelai dan acara lewat WhatsApp. Tim kami yang mengisi dan menyusun undanganmu.",
     };
   }
   return {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { FormAlert } from "@/components/ui/form-alert";
+import { ActionNotice } from "@/components/ui/action-notice";
 import { changeSlugAction, type SlugFormState } from "./actions";
 
 /** The team edits the last part of the invitation link from the editor. */
@@ -24,28 +24,33 @@ export function SlugForm({
       <label htmlFor="invitation-slug" className="sr-only">
         Link undangan
       </label>
-      <div className="flex items-center overflow-hidden rounded-lg border-2 border-ink bg-surface">
-        <span className="shrink-0 border-r border-line px-2 py-2 font-mono text-xs text-ink-soft">
-          {linkPrefix.replace(/^https?:\/\//, "")}
+      <div className="flex items-center gap-1 rounded-xl border border-line bg-surface py-1 pr-1 pl-3 focus-within:border-ink focus-within:ring-2 focus-within:ring-gold/40">
+        <span
+          title={linkPrefix}
+          className="shrink-0 font-mono text-sm text-ink-soft"
+        >
+          {linkPrefix.replace(/^https?:\/\/[^/]+/, "")}
         </span>
         <input
           id="invitation-slug"
           name="slug"
           defaultValue={state.slug}
-          className="min-h-10 w-full min-w-0 bg-transparent px-2 font-mono text-sm text-ink outline-none"
+          className="min-h-9 w-full min-w-0 bg-transparent px-1 font-mono text-sm text-ink outline-none"
         />
         <button
           type="submit"
           disabled={pending}
-          className="min-h-10 shrink-0 border-l-2 border-ink bg-gold px-3 text-sm font-semibold text-ink disabled:opacity-60"
+          className="min-h-9 shrink-0 rounded-lg bg-gold px-3 text-sm font-semibold whitespace-nowrap text-ink disabled:opacity-60"
         >
           {pending ? "Menyimpan…" : "Simpan link"}
         </button>
       </div>
       {state.message ? (
-        <FormAlert tone={state.message.ok ? "success" : "error"}>
-          {state.message.text}
-        </FormAlert>
+        <ActionNotice
+          ok={state.message.ok}
+          message={state.message.text}
+          from={state}
+        />
       ) : null}
     </form>
   );

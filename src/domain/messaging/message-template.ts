@@ -2,7 +2,14 @@ import {
   TIME_ZONE_OFFSETS,
   type TimeZone,
 } from "@/domain/invitation/brief-limits";
-import { LINK_PLACEHOLDER, NAME_PLACEHOLDER } from "./share-message";
+import {
+  COUPLE_PLACEHOLDER,
+  DATE_PLACEHOLDER,
+  LINK_PLACEHOLDER,
+  NAME_PLACEHOLDER,
+  TIME_PLACEHOLDER,
+  VENUE_PLACEHOLDER,
+} from "./share-message";
 
 /** What a WhatsApp template is for. */
 export const MESSAGE_KINDS = ["invitation", "reminder", "thank_you"] as const;
@@ -70,14 +77,18 @@ function isVariable(name: string): name is MessageVariable {
   return (MESSAGE_VARIABLES as readonly string[]).includes(name);
 }
 
-/** The message one guest receives: {{variables}}, and the older [nama] / [link-undangan]. */
+/** The message one guest receives: {{variables}}, and the customer's [nama], [link-undangan], ... */
 export function renderMessage(body: string, values: MessageValues): string {
   return body
     .replace(VARIABLE_PATTERN, (match, name: string) =>
       isVariable(name) ? values[name] : match,
     )
     .replaceAll(NAME_PLACEHOLDER, values.nama)
-    .replaceAll(LINK_PLACEHOLDER, values.link_undangan);
+    .replaceAll(LINK_PLACEHOLDER, values.link_undangan)
+    .replaceAll(COUPLE_PLACEHOLDER, values.nama_kedua_mempelai)
+    .replaceAll(DATE_PLACEHOLDER, values.tanggal)
+    .replaceAll(TIME_PLACEHOLDER, values.jam)
+    .replaceAll(VENUE_PLACEHOLDER, values.lokasi);
 }
 
 /** Problems that stop a template from being saved, worded for the team. */

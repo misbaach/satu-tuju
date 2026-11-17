@@ -1,8 +1,6 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   FileIcon,
-  GlobeIcon,
   GridIcon,
   LayersIcon,
   ReceiptIcon,
@@ -10,15 +8,21 @@ import {
 import { ROUTES } from "@/config/routes";
 import { NavLink } from "./nav-link";
 import { SidebarShell } from "./sidebar-shell";
+import { uiSans } from "./ui-font";
 
-function SectionLinks() {
+function SectionLinks({ ordersBadge }: { readonly ordersBadge?: ReactNode }) {
   return (
     <>
-      <NavLink href={ROUTES.admin} exact variant="sidebar">
+      <NavLink href={ROUTES.admin} exact variant="sidebar" prefetch>
         <GridIcon />
         Ringkasan
       </NavLink>
-      <NavLink href={ROUTES.adminOrders} variant="sidebar">
+      <NavLink
+        href={ROUTES.adminOrders}
+        variant="sidebar"
+        prefetch
+        badge={ordersBadge}
+      >
         <ReceiptIcon />
         Pesanan
       </NavLink>
@@ -26,11 +30,12 @@ function SectionLinks() {
         href={ROUTES.adminInvitations}
         alsoActiveFor={[`${ROUTES.dashboard}/undangan`]}
         variant="sidebar"
+        prefetch
       >
         <FileIcon />
         Undangan
       </NavLink>
-      <NavLink href={ROUTES.adminLibrary} variant="sidebar">
+      <NavLink href={ROUTES.adminLibrary} variant="sidebar" prefetch>
         <LayersIcon />
         Perpustakaan
       </NavLink>
@@ -46,39 +51,30 @@ function SectionLinks() {
 export function AdminShell({
   signOut,
   account,
-  toolbar,
+  ordersBadge,
   children,
 }: {
   readonly signOut: () => Promise<void>;
   /** Signed-in identity; the admin layout/workspace supplies it from the app layer. */
   readonly account?: ReactNode;
-  /** Context bar under the header, e.g. the invitation steps. */
-  readonly toolbar?: ReactNode;
+  /** Orders waiting for the admin, next to "Pesanan" (streamed). */
+  readonly ordersBadge?: ReactNode;
   readonly children: ReactNode;
 }) {
   return (
-    <SidebarShell
-      homeHref={ROUTES.admin}
-      area="Admin"
-      navLabel="Menu admin"
-      searchAction={ROUTES.adminSearch}
-      nav={<SectionLinks />}
-      account={account}
-      footer={
-        <Link
-          href={ROUTES.home}
-          // Rarely used from the console; no need to prefetch the public site.
-          prefetch={false}
-          className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-ink-soft transition-colors duration-150 hover:bg-muted hover:text-ink"
-        >
-          <GlobeIcon />
-          Lihat situs
-        </Link>
-      }
-      signOut={signOut}
-      toolbar={toolbar}
-    >
-      {children}
-    </SidebarShell>
+    <div className={uiSans.variable}>
+      <SidebarShell
+        homeHref={ROUTES.admin}
+        siteHref={ROUTES.home}
+        area="Admin"
+        navLabel="Menu admin"
+        searchAction={ROUTES.adminSearch}
+        nav={<SectionLinks ordersBadge={ordersBadge} />}
+        account={account}
+        signOut={signOut}
+      >
+        {children}
+      </SidebarShell>
+    </div>
   );
 }

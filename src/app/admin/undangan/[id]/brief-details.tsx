@@ -1,6 +1,7 @@
 import { formatDateTime } from "@/components/ui/format";
 import { PUBLIC_ASSET_BASE_URL } from "@/composition/assets";
 import { formatBriefDate } from "@/domain/invitation/apply-brief";
+import { assetUrl } from "@/domain/invitation/asset-url";
 import type { InvitationBrief } from "@/domain/invitation/brief";
 import { Fact, Panel } from "../../admin-ui";
 
@@ -94,13 +95,13 @@ export function BriefDetails({
             {brief.photos.map((photo, index) => (
               <li key={photo.path}>
                 <a
-                  href={`${PUBLIC_ASSET_BASE_URL}${photo.path}`}
+                  href={assetUrl(photo.path, PUBLIC_ASSET_BASE_URL)}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   {/* biome-ignore lint/performance/noImgElement: thumbnail of an uploaded Storage image */}
                   <img
-                    src={`${PUBLIC_ASSET_BASE_URL}${photo.path}`}
+                    src={assetUrl(photo.path, PUBLIC_ASSET_BASE_URL)}
                     alt={`Foto ${index + 1}`}
                     width={photo.width}
                     height={photo.height}

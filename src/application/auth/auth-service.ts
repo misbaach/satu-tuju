@@ -45,7 +45,6 @@ export type ResetPasswordOutcome =
 
 export interface AuthUrls {
   readonly callback: string;
-  /** Callback URL that lands on the "set a new password" page after the email link. */
   readonly passwordReset: string;
 }
 

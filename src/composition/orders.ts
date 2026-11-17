@@ -5,10 +5,10 @@ import {
   SupabaseOrderRepository,
 } from "@/infrastructure/supabase/supabase-order-repository";
 import { SupabaseProfileRepository } from "@/infrastructure/supabase/supabase-profile-repository";
-import { createUserClient } from "./user-client";
+import { type ClientContext, createUserClient } from "./user-client";
 
 export async function getOrderService(
-  context: "render" | "mutation",
+  context: ClientContext,
 ): Promise<OrderService> {
   const supabase = await createUserClient(context);
   return new OrderService(

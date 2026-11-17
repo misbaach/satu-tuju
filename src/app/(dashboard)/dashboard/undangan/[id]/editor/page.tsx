@@ -4,13 +4,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { firstSearchParam } from "@/app/_shared/search-params";
 import type { EditorSession } from "@/application/editor/invitation-editor-service";
-import { HomeIcon } from "@/components/ui/icons";
+import { uiSans } from "@/components/app/ui-font";
+import { buttonClass } from "@/components/ui/button-styles";
+import { ToastProvider } from "@/components/ui/toast";
 import { InvitationStepNav } from "@/components/workspace/invitation-steps";
 import { PUBLIC_ASSET_BASE_URL } from "@/composition/assets";
 import { requireProfile } from "@/composition/auth";
 import { getEditorService, reportLibraryIssues } from "@/composition/editor";
+import { getProductionService } from "@/composition/production";
 import { toSiteUrl } from "@/composition/site";
-import { adminInvitationPath, ROUTES, sharePath } from "@/config/routes";
+import { adminInvitationPath, sharePath } from "@/config/routes";
 import { isAdmin } from "@/domain/account/profile";
 import { INVITATION_PATH_PREFIX } from "@/domain/invitation/invitation-link";
 import type { ProductionStatus } from "@/domain/invitation/production";
@@ -54,44 +57,39 @@ function publishStatusLabel(session: EditorSession): string {
     : "Sudah dipublikasikan";
 }
 
-/** "Beranda / Undangan / Atur Tampilan", then the team's steps for this invitation. */
-function EditorHeader({ invitationId }: { readonly invitationId: string }) {
+/** Top bar, left: back to the invitation (named after the customer), then the steps. */
+function EditorNavigation({
+  invitationId,
+  backLabel,
+}: {
+  readonly invitationId: string;
+  readonly backLabel: string;
+}) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 border-b-2 border-ink bg-surface px-4">
-      <nav aria-label="Lokasi" className="min-h-12 py-2">
-        <ol className="flex items-center gap-2 text-sm">
-          <li>
-            <Link
-              href={ROUTES.adminInvitations}
-              aria-label="Antrean undangan"
-              className="inline-flex size-11 items-center justify-center rounded-lg text-ink hover:bg-muted"
-            >
-              <HomeIcon />
-            </Link>
-          </li>
-          <li aria-hidden="true" className="text-ink-soft">
-            /
-          </li>
-          <li>
-            <Link
-              href={adminInvitationPath(invitationId)}
-              className="inline-flex min-h-11 items-center text-ink-soft underline-offset-4 hover:text-ink hover:underline"
-            >
-              Undangan
-            </Link>
-          </li>
-          <li aria-hidden="true" className="text-ink-soft">
-            /
-          </li>
-          <li aria-current="page" className="font-semibold text-ink">
-            Atur Tampilan
-          </li>
-        </ol>
-      </nav>
-      <div className="hidden lg:block">
+    <>
+      <Link
+        href={adminInvitationPath(invitationId)}
+        className={`${buttonClass("secondary")} max-w-56 shrink-0`}
+      >
+        <span className="truncate">← {backLabel}</span>
+      </Link>
+      <div className="hidden min-w-0 xl:block">
         <InvitationStepNav invitationId={invitationId} current="content" />
       </div>
-    </div>
+    </>
+  );
+}
+
+/** "Data undangan belum diisi →": the editor fills blocks from that data. */
+function BriefNotice({ invitationId }: { readonly invitationId: string }) {
+  return (
+    <Link
+      href={adminInvitationPath(invitationId)}
+      className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-gold-soft px-3 text-sm font-medium whitespace-nowrap text-[#8a5a00] hover:underline hover:underline-offset-4"
+    >
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+      Data undangan belum diisi →
+    </Link>
   );
 }
 
@@ -109,8 +107,14 @@ async function Editor({ params, searchParams }: Props) {
   if (!isAdmin(actor)) {
     notFound();
   }
-  const service = await getEditorService("render");
-  const session = await service.getSession(actor, id);
+  const [service, production] = await Promise.all([
+    getEditorService("render"),
+    getProductionService("render"),
+  ]);
+  const [session, record] = await Promise.all([
+    service.getSession(actor, id),
+    production.get(actor, id),
+  ]);
   if (!session) {
     notFound();
   }
@@ -129,30 +133,55 @@ async function Editor({ params, searchParams }: Props) {
     );
   }
 
+  const customer = record?.order.customer;
+  const backLabel =
+    (record?.brief
+      ? `${record.brief.groom.nickname} & ${record.brief.bride.nickname}`
+      : customer?.fullName || customer?.email) ?? "Undangan";
+
+  // Full-screen, outside the app shell, so it brings its own bubbles (toasts) for
+  // "Draft tersimpan", "Link undangan diperbarui" and the like.
   return (
-    <div className="flex h-dvh flex-col">
-      <EditorHeader invitationId={invitation.id} />
-      <div className="min-h-0 flex-1">
-        <EditorClient
-          invitationId={invitation.id}
-          components={session.components}
-          entitlements={session.entitlements}
-          templates={session.themes}
-          initialData={toPuckData(session.draftLayout)}
-          assetBaseUrl={PUBLIC_ASSET_BASE_URL}
-          canSaveAsTheme={session.canSaveAsTheme}
-          address={
-            <SlugForm
-              invitationId={invitation.id}
-              slug={invitation.slug}
-              linkPrefix={toSiteUrl(`${INVITATION_PATH_PREFIX}/`)}
-            />
-          }
-          shareHref={sharePath(invitation.id)}
-          publishStatus={publishStatusLabel(session)}
-          publishLabel="Publikasikan"
-        />
+    <ToastProvider>
+      {/* Pinned to the window: the editor never scrolls away (no shifted header and
+          empty band at the bottom), whatever else is on the page. */}
+      <div
+        data-ui="admin"
+        className={`${uiSans.variable} fixed inset-0 flex flex-col bg-paper font-ui`}
+      >
+        <div className="min-h-0 flex-1">
+          <EditorClient
+            invitationId={invitation.id}
+            components={session.components}
+            entitlements={session.entitlements}
+            templates={session.themes}
+            initialData={toPuckData(session.draftLayout)}
+            assetBaseUrl={PUBLIC_ASSET_BASE_URL}
+            canSaveAsTheme={session.canSaveAsTheme}
+            navigation={
+              <EditorNavigation
+                invitationId={invitation.id}
+                backLabel={backLabel}
+              />
+            }
+            notice={
+              invitation.status === "awaiting_brief" ? (
+                <BriefNotice invitationId={invitation.id} />
+              ) : null
+            }
+            address={
+              <SlugForm
+                invitationId={invitation.id}
+                slug={invitation.slug}
+                linkPrefix={toSiteUrl(`${INVITATION_PATH_PREFIX}/`)}
+              />
+            }
+            shareHref={sharePath(invitation.id)}
+            publishStatus={publishStatusLabel(session)}
+            publishLabel="Publikasikan"
+          />
+        </div>
       </div>
-    </div>
+    </ToastProvider>
   );
 }

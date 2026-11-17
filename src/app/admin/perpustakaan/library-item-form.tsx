@@ -2,8 +2,8 @@
 
 import { type ReactNode, useActionState } from "react";
 import type { LibraryKind } from "@/application/library/library-admin-ports";
+import { ActionNotice } from "@/components/ui/action-notice";
 import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
-import { FormAlert } from "@/components/ui/form-alert";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { TextField } from "@/components/ui/text-field";
 import { Panel } from "../admin-ui";
@@ -192,9 +192,11 @@ export function LibraryItemForm({
           </div>
           <div className="mt-4 space-y-3 border-t border-line pt-4">
             {state.message ? (
-              <FormAlert tone={state.message.ok ? "success" : "error"}>
-                {state.message.text}
-              </FormAlert>
+              <ActionNotice
+                ok={state.message.ok}
+                message={state.message.text}
+                from={state}
+              />
             ) : null}
             <SubmitButton pendingLabel="Menyimpan…">Simpan</SubmitButton>
           </div>

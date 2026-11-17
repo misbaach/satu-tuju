@@ -1,5 +1,8 @@
 import { isAdmin, type Profile } from "@/domain/account/profile";
-import { adaptLayoutToEntitlements } from "@/domain/editor/adapt-layout";
+import {
+  adaptLayoutToEntitlements,
+  startWithFullMotion,
+} from "@/domain/editor/adapt-layout";
 import {
   customerEntitlements,
   type EditorEntitlements,
@@ -92,11 +95,15 @@ export type UploadImageOutcome =
 const VIOLATION_MESSAGES: Readonly<Record<PublishViolation, string>> = {
   photos: "Paket ini belum termasuk foto. Hapus foto atau komponen galeri.",
   photoLimit:
-    "Foto galeri melebihi batas paket (Basic: 9 foto). Kurangi fotonya.",
+    "Foto galeri melebihi batas paket (Basic: 10 foto). Kurangi fotonya.",
   countdown: "Paket ini belum termasuk hitung mundur. Hapus komponen tersebut.",
   guestResponses:
     "Paket ini belum termasuk RSVP dan ucapan. Hapus komponen tersebut.",
   video: "Paket ini belum termasuk video. Hapus komponen video.",
+  loveStory:
+    "Love Story hanya untuk paket Medium dan Pro. Hapus komponen Love Story.",
+  motion:
+    "Full Motion hanya untuk paket Full Motion. Ubah Motion ke Standard di tab Tampilan.",
 };
 
 /**
@@ -114,7 +121,11 @@ export function publishBlocker(
   if (parsed.issues.length > 0) {
     return `${parsed.issues.length} komponen belum lengkap atau tidak valid. Periksa isian yang ditandai di editor.`;
   }
-  const violations = findPublishViolations(parsed.blocks, entitlements);
+  const violations = findPublishViolations(
+    parsed.blocks,
+    entitlements,
+    parsed.theme.motion,
+  );
   return violations.length > 0
     ? violations.map((violation) => VIOLATION_MESSAGES[violation]).join(" ")
     : null;
@@ -217,13 +228,15 @@ export class InvitationEditorService {
     if (!theme) {
       return { kind: "rejected", message: "Tema tidak ditemukan." };
     }
+    const entitlements = this.entitlementsFor(record);
+    const layout = adaptLayoutToEntitlements(
+      theme.layoutTemplate,
+      entitlements,
+    );
     await this.invitations.applyTheme(
       record.id,
       theme.id,
-      adaptLayoutToEntitlements(
-        theme.layoutTemplate,
-        this.entitlementsFor(record),
-      ),
+      entitlements.fullMotion ? startWithFullMotion(layout) : layout,
     );
     return { kind: "saved" };
   }

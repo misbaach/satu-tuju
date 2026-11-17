@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import { DISPLAY_FONT_VARIABLE } from "@/components/invitation/fonts";
 import { PUBLIC_ASSET_BASE_URL } from "@/composition/assets";
 import "./globals.css";
+// Tiny (0.5 KB) and used by every page that shows an invitation or a cover preview.
+// Global, so prefetching such a page never preloads a stylesheet that sits unused
+// (the browser's "preloaded but not used" console warning).
+import "@/components/invitation/typography.css";
 
 export const metadata: Metadata = {
   title: {

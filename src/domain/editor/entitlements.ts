@@ -1,6 +1,7 @@
 import { detectLayoutFeatures } from "@/domain/catalog/layout-features";
 import type { BlockType } from "@/domain/invitation/block-schemas";
 import type { Block } from "@/domain/invitation/layout";
+import type { MotionLevel } from "@/domain/invitation/motion";
 
 /** What the editor lets this user do for this invitation. */
 export interface EditorEntitlements {
@@ -9,8 +10,12 @@ export interface EditorEntitlements {
   readonly photos: boolean;
   readonly countdown: boolean;
   readonly advancedMedia: boolean;
+  /** "Love story" section (Medium, Pro; see package-scope.ts). */
+  readonly loveStory: boolean;
   /** Gallery photos the package allows in total; null: no package limit. */
   readonly maxPhotos: number | null;
+  /** "Full Motion": animated sections, cover and opening (Basic Full Motion). */
+  readonly fullMotion: boolean;
   /** RSVP and wishes: by name on the shared link, by token on personal links. */
   readonly guestResponses: boolean;
   /** Admins see components that are hidden from customers. */
@@ -22,8 +27,11 @@ export interface PackageEntitlementSource {
   readonly includesPhotos: boolean;
   readonly includesCountdown: boolean;
   readonly includesAdvancedMedia: boolean;
-  /** Basic: 9 gallery photos. Null: no package limit. */
+  /** From the package's feature keys ("love_story"). */
+  readonly includesLoveStory: boolean;
+  /** Basic: 10 gallery photos. Null: no package limit. */
   readonly maxPhotos: number | null;
+  readonly includesFullMotion: boolean;
   /** "Add-on Kustomisasi Undangan" unlocks the full editor on Basic/Assisted. */
   readonly hasCustomizationAddon: boolean;
 }
@@ -34,7 +42,9 @@ export const ADMIN_ENTITLEMENTS: EditorEntitlements = {
   photos: true,
   countdown: true,
   advancedMedia: true,
+  loveStory: true,
   maxPhotos: null,
+  fullMotion: true,
   guestResponses: true,
   includeAdminOnlyComponents: true,
 };
@@ -47,7 +57,9 @@ export function customerEntitlements(
     photos: pkg.includesPhotos,
     countdown: pkg.includesCountdown,
     advancedMedia: pkg.includesAdvancedMedia,
+    loveStory: pkg.includesLoveStory,
     maxPhotos: pkg.maxPhotos,
+    fullMotion: pkg.includesFullMotion,
     guestResponses: true,
     includeAdminOnlyComponents: false,
   };
@@ -61,6 +73,7 @@ export function isComponentAllowed(
   if (type === "gallery") return entitlements.photos;
   if (type === "countdown") return entitlements.countdown;
   if (type === "video") return entitlements.advancedMedia;
+  if (type === "story") return entitlements.loveStory;
   if (type === "rsvp" || type === "wishes") return entitlements.guestResponses;
   return true;
 }
@@ -70,7 +83,9 @@ export type PublishViolation =
   | "photoLimit"
   | "countdown"
   | "guestResponses"
-  | "video";
+  | "video"
+  | "loveStory"
+  | "motion";
 
 /** Photos across the invitation's gallery sections. */
 export function galleryPhotoCount(blocks: readonly Block[]): number {
@@ -88,6 +103,7 @@ export function galleryPhotoCount(blocks: readonly Block[]): number {
 export function findPublishViolations(
   blocks: readonly Block[],
   entitlements: EditorEntitlements,
+  motion: MotionLevel = "standard",
 ): PublishViolation[] {
   const used = detectLayoutFeatures(blocks);
   const violations: PublishViolation[] = [];
@@ -103,5 +119,12 @@ export function findPublishViolations(
     violations.push("guestResponses");
   }
   if (used.video && !entitlements.advancedMedia) violations.push("video");
+  if (
+    !entitlements.loveStory &&
+    blocks.some((block) => block.type === "story")
+  ) {
+    violations.push("loveStory");
+  }
+  if (motion === "full" && !entitlements.fullMotion) violations.push("motion");
   return violations;
 }

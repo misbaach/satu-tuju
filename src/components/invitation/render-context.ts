@@ -39,4 +39,10 @@ export interface RenderContext {
   readonly coupleTitle?: string;
   /** Titles of the invitation's events, for "RSVP per acara". */
   readonly eventTitles?: readonly string[];
+  /**
+   * A small preview (home page, gallery), not the invitation itself: its photos are not
+   * the page's main content, so they are not fetched at high priority (and prefetching
+   * such a page never preloads an image the current page does not show).
+   */
+  readonly preview?: boolean;
 }

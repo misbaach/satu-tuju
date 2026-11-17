@@ -6,6 +6,7 @@ import type {
   ManagedInvitationRepository,
 } from "@/application/guest/guest-repository";
 import type { Profile } from "@/domain/account/profile";
+import { packageScope } from "@/domain/catalog/package-scope";
 import {
   canEditInvitationContent,
   canManageInvitation,
@@ -191,6 +192,13 @@ export class MessagingService {
     );
     if (!book) {
       return { kind: "not_found" };
+    }
+    // "Smart reminder" is a Pro feature (price list); Basic and Medium cannot schedule.
+    if (!packageScope(book.invitation.featureKeys).smartReminder) {
+      return {
+        kind: "invalid",
+        message: "Smart reminder hanya untuk paket Pro.",
+      };
     }
     const { kind, all, guestIds, offsetDays, sendTime, templateKey } =
       parsed.data;
