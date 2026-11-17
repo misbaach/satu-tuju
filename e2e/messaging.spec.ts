@@ -1,24 +1,32 @@
 import { expect, test } from "@playwright/test";
-import {
-  addAttendingGuest,
-  DEMO_ACCOUNTS,
-  signIn,
-  uniqueSuffix,
-} from "./helpers";
+import { createWorld, type World } from "./fixtures";
+import { addAttendingGuest, signIn, uniqueSuffix } from "./helpers";
 
-// Premium demo invitation (supabase/seed.sql).
-const PREMIUM_ID = "d0000000-0000-0000-0000-000000000002";
-const GUESTS = `/dashboard/undangan/${PREMIUM_ID}/tamu`;
+// Templates and the reminder schedule are Pro features. Each run makes its own
+// invitations (fixtures.ts) and removes them afterwards.
+let world: World;
+
+test.beforeAll(async () => {
+  world = await createWorld();
+});
+
+test.afterAll(async () => {
+  await world?.cleanup();
+});
+
+function guestList(): string {
+  return `/dashboard/undangan/${world.invitations.pro.id}/tamu`;
+}
 
 test.beforeEach(async ({ page }) => {
-  await signIn(page, DEMO_ACCOUNTS.admin);
+  await signIn(page, world.admin);
 });
 
 test("Template WhatsApp: write a reminder with variables and a live preview", async ({
   page,
 }) => {
   const title = `Pengingat ${uniqueSuffix()}`;
-  await page.goto(GUESTS);
+  await page.goto(guestList());
   // Step 4 "Kirim & pengingat", tab "Template pesan".
   await page.getByRole("link", { name: "4. Kirim & pengingat" }).click();
   await page.getByRole("link", { name: "Template pesan" }).click();
@@ -26,6 +34,7 @@ test("Template WhatsApp: write a reminder with variables and a live preview", as
 
   await page.getByRole("button", { name: "Tambah template" }).click();
   const dialog = page.getByRole("dialog", { name: "WhatsApp Template" });
+  const save = dialog.getByRole("button", { name: "Simpan", exact: true });
   await dialog.getByText("Reminder", { exact: true }).click();
   await dialog.getByLabel("Judul *").fill(title);
   const body = dialog.getByLabel("Konten *");
@@ -33,26 +42,26 @@ test("Template WhatsApp: write a reminder with variables and a live preview", as
   await expect(
     dialog.getByText("Variabel tidak dikenal: {{kode}}."),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Simpan" })).toBeDisabled();
+  await expect(save).toBeDisabled();
 
   await body.fill(
     "Halo {{nama}}, sampai jumpa di {{lokasi}}.\n{{link_undangan}}",
   );
   await expect(
-    dialog.getByText("Halo Nama Tamu, sampai jumpa di"),
+    dialog.getByText("Halo Nama Tamu, sampai jumpa di Gedung Uji."),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Simpan" }).click();
+  await save.click();
   await expect(dialog).toHaveCount(0);
   await expect(page.getByText(title, { exact: true })).toBeVisible();
 });
 
-test("Atur Jadwal: schedule reminders for everyone coming, send one, reset", async ({
+test("Atur Jadwal: schedule reminders for everyone coming, mark one sent, reset", async ({
   page,
-  context,
 }) => {
   // This test owns its prerequisite: a guest who answered "Hadir".
-  await addAttendingGuest(page, PREMIUM_ID, `Hadir ${uniqueSuffix()}`);
-  await page.goto(GUESTS);
+  const name = `Hadir ${uniqueSuffix()}`;
+  await addAttendingGuest(page, world.invitations.pro.id, name, "081311112222");
+  await page.goto(guestList());
   await page.getByRole("link", { name: "4. Kirim & pengingat" }).click();
   await page.getByRole("link", { name: "Reminder & terima kasih" }).click();
   await expect(page).toHaveURL(/\/tamu\/jadwal$/);
@@ -64,23 +73,26 @@ test("Atur Jadwal: schedule reminders for everyone coming, send one, reset", asy
     label: "Reminder Formal",
   });
   await expect(dialog.getByText("Kami mengingatkan kembali")).toBeVisible();
-  await page.getByRole("button", { name: "Simpan" }).click();
+  await dialog.getByRole("button", { name: "Simpan", exact: true }).click();
   await expect(dialog).toHaveCount(0);
 
-  const row = page.getByRole("row").filter({ hasText: "H-4" }).first();
+  // The wedding is in 3 days, so "H-4" was due yesterday.
+  const row = page.getByRole("row").filter({ hasText: name });
+  await expect(row).toContainText("H-4");
   await expect(row).toContainText("Reminder Formal");
-  const name = (await row.getByRole("cell").nth(2).textContent()) ?? "";
+  await expect(row).toContainText("Jatuh tempo");
+  const href =
+    (await row.getByRole("link", { name: "Buka WA" }).getAttribute("href")) ??
+    "";
+  expect(new URL(href).searchParams.get("phone")).toBe("6281311112222");
+  expect(new URL(href).searchParams.get("text")).toContain(name);
 
-  // "Kirim WA" opens WhatsApp in a new tab and records the reminder as sent.
-  const whatsApp = context.waitForEvent("page");
-  await row.getByRole("link", { name: "Kirim WA" }).click();
-  await (await whatsApp).close();
-  const sent = page.getByRole("row").filter({ hasText: name });
-  await expect(sent).toContainText("Terkirim");
+  await row.getByRole("button", { name: "Tandai terkirim" }).click();
+  await expect(row).toContainText("Terkirim");
 
   page.once("dialog", (confirm) => void confirm.accept());
   await page.getByRole("checkbox", { name: "Pilih semua tamu" }).check();
   await page.getByRole("button", { name: "Reset" }).click();
   await expect(page.getByText(/jadwal dihapus\./)).toBeVisible();
-  await expect(sent).toContainText("Belum dijadwal");
+  await expect(row).toContainText("Belum dijadwal");
 });

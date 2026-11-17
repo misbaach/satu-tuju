@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { createWorld, type World } from "./fixtures";
 import {
   addGuest,
-  DEMO_ACCOUNTS,
   linkIn,
   openInvitation,
   sentMessage,
@@ -9,30 +9,38 @@ import {
   uniqueSuffix,
 } from "./helpers";
 
-// Demo invitations owned by customer@contoh.local (supabase/seed.sql). The team sends
-// invitations to guests, so these tests use the admin account.
-const BASIC_ID = "d0000000-0000-0000-0000-000000000001";
-const PREMIUM_ID = "d0000000-0000-0000-0000-000000000002";
-const PREMIUM_ORDER = "/admin/pesanan/b0000000-0000-0000-0000-000000000002";
+// The team sends invitations to guests (Medium and Pro), so these tests use the admin
+// account. Each run makes its own invitations (fixtures.ts) and removes them afterwards.
+let world: World;
 
-test.beforeEach(async ({ page }) => {
-  await signIn(page, DEMO_ACCOUNTS.admin);
+test.beforeAll(async () => {
+  world = await createWorld();
 });
 
-test("Premium: a guest opens their personal link, RSVPs and sends a wish", async ({
+test.afterAll(async () => {
+  await world?.cleanup();
+});
+
+test.beforeEach(async ({ page }) => {
+  await signIn(page, world.admin);
+});
+
+test("Pro: a guest opens their personal link, RSVPs and sends a wish", async ({
   page,
 }) => {
+  const { id, slug } = world.invitations.pro;
   const name = `Tamu RSVP ${uniqueSuffix()}`;
-  await addGuest(page, PREMIUM_ID, name);
+  await addGuest(page, id, name);
 
-  const message = await sentMessage(page, PREMIUM_ID, name);
+  const message = await sentMessage(page, id, name);
   expect(message).toContain(name);
   const link = linkIn(message);
-  expect(link).toMatch(/\/u\/contoh-premium\/[A-Za-z0-9_-]{22}$/);
+  expect(link).toMatch(new RegExp(`^/u/${slug}/[A-Za-z0-9_-]{22}$`));
 
   await page.goto(link);
+  // Safir greets the guest on its opening screen.
+  await expect(page.getByText(name).first()).toBeVisible();
   await openInvitation(page);
-  await expect(page.getByText(name)).toBeVisible();
 
   await page.getByText("Hadir", { exact: true }).click();
   await page.getByRole("combobox", { name: "Jumlah orang" }).selectOption("2");
@@ -49,31 +57,31 @@ test("Premium: a guest opens their personal link, RSVPs and sends a wish", async
     page.getByRole("listitem").filter({ hasText: wish }),
   ).toContainText(name);
 
-  // The owner sees the answer on the guest list.
+  // The team sees the answer on the guest list.
   await page.goto(
-    `/dashboard/undangan/${PREMIUM_ID}/tamu?cari=${encodeURIComponent(name)}`,
+    `/dashboard/undangan/${id}/tamu?cari=${encodeURIComponent(name)}`,
   );
   const row = page.getByRole("listitem").filter({ hasText: name });
   await expect(row).toContainText("Hadir");
   await expect(row).toContainText("2 orang");
 });
 
-test("Basic: each guest gets the shared link with their name", async ({
+test("Basic: the customer sends, and the shared link greets the guest by name", async ({
   page,
 }) => {
+  const { id, slug } = world.invitations.basic;
+  await page.goto(`/dashboard/undangan/${id}/bagikan`);
+  await expect(
+    page.getByText("Customer mengirim sendiri di paket Basic"),
+  ).toBeVisible();
+
   const name = `Keluarga ${uniqueSuffix()}`;
-  await addGuest(page, BASIC_ID, name);
-
-  const link = linkIn(await sentMessage(page, BASIC_ID, name));
-  expect(link).toContain("/u/contoh-basic?to=");
-
-  await page.goto(link);
-  await openInvitation(page);
-  await expect(page.getByText(name)).toBeVisible();
+  await page.goto(`/u/${slug}?to=${encodeURIComponent(name)}`);
+  await expect(page.getByText(name).first()).toBeVisible();
 });
 
 test("the message can start from a template and is saved", async ({ page }) => {
-  await page.goto(`/dashboard/undangan/${BASIC_ID}/bagikan`);
+  await page.goto(`/dashboard/undangan/${world.invitations.pro.id}/bagikan`);
   await expect(
     page.getByRole("link", { name: "4. Kirim & pengingat" }),
   ).toHaveAttribute("aria-current", "step");
@@ -82,7 +90,9 @@ test("the message can start from a template and is saved", async ({ page }) => {
   const text = page.getByRole("textbox", { name: "Teks pesan" });
   await expect(text).toHaveValue(/Assalamu'alaikum/);
   await page.getByRole("button", { name: "Simpan pesan" }).click();
-  await expect(page.getByText("Pesan tersimpan.")).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Pesan tersimpan." }),
+  ).toBeVisible();
 
   await page.reload();
   await expect(text).toHaveValue(/Assalamu'alaikum/);
@@ -94,10 +104,14 @@ test("the message can start from a template and is saved", async ({ page }) => {
 test("an admin adds background music that guests can play", async ({
   page,
 }) => {
-  await page.goto(PREMIUM_ORDER);
-  const music = page.locator("section", { hasText: "Lagu undangan" });
+  const { id, orderId, slug } = world.invitations.basic;
+  const order = `/admin/pesanan/${orderId}`;
+  await page.goto(order);
+  const music = page.locator("section", {
+    has: page.getByRole("heading", { name: "Lagu undangan" }),
+  });
 
-  const songInput = music.locator('input[type="file"]');
+  const songInput = music.getByLabel("Unggah lagu");
   await expect(songInput).toBeEnabled();
   await songInput.setInputFiles({
     name: "lagu.mp3",
@@ -106,13 +120,14 @@ test("an admin adds background music that guests can play", async ({
   });
   await expect(music.locator("audio")).toHaveAttribute(
     "src",
-    new RegExp(`/invitation-audio/${PREMIUM_ID}/[0-9a-f-]+\\.mp3$`),
+    new RegExp(`/invitation-audio/${id}/[0-9a-f-]+\\.mp3$`),
   );
 
-  await page.goto("/u/contoh-premium/DemoTamuToken000000002");
+  await page.goto(`/u/${slug}`);
   await expect(page.getByRole("button", { name: "Putar musik" })).toBeVisible();
 
-  await page.goto(PREMIUM_ORDER);
-  await music.getByRole("button", { name: "Hapus lagu" }).click();
-  await expect(music.getByText("Belum ada lagu.")).toBeVisible();
+  await page.goto(order);
+  await music.getByRole("button", { name: "Hapus", exact: true }).click();
+  await page.getByRole("button", { name: "Hapus lagu" }).click();
+  await expect(music.getByText(/Belum ada lagu\./)).toBeVisible();
 });

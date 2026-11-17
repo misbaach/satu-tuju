@@ -1,6 +1,9 @@
 import { expect, type Page } from "@playwright/test";
 
-/** Demo accounts from supabase/seed.sql. */
+/**
+ * Demo accounts of the old seed. The seed is empty now; specs that still use these wait to
+ * be rewritten with their own data (see fixtures.ts).
+ */
 export const DEMO_ACCOUNTS = {
   admin: { email: "admin@contoh.local", password: "password123" },
   customer: { email: "customer@contoh.local", password: "password123" },
@@ -41,13 +44,24 @@ export function uniqueSuffix(): string {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 }
 
-export async function addGuest(page: Page, invitationId: string, name: string) {
+/** Saved: a bubble at the bottom of the screen (errors stay in the dialog). */
+export function savedToast(page: Page, message: string) {
+  return page.getByRole("status").filter({ hasText: message });
+}
+
+export async function addGuest(
+  page: Page,
+  invitationId: string,
+  name: string,
+  phoneNumber?: string,
+) {
   await page.goto(`/dashboard/undangan/${invitationId}/tamu`);
-  await page.getByRole("button", { name: "Tambah", exact: true }).click();
+  await page.getByRole("button", { name: "Tambah tamu", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Tambah Tamu" });
   await dialog.getByLabel("Nama lengkap *").fill(name);
-  await page.getByRole("button", { name: "Simpan" }).click();
-  await expect(dialog.getByText("Tamu tersimpan.")).toBeVisible();
+  if (phoneNumber) await dialog.getByLabel("No. WhatsApp").fill(phoneNumber);
+  await page.getByRole("button", { name: "Simpan", exact: true }).click();
+  await expect(savedToast(page, "Tamu tersimpan.")).toBeVisible();
   await dialog.getByRole("button", { name: "Tutup" }).click();
 }
 
@@ -59,12 +73,12 @@ export async function addAttendingGuest(
   phoneNumber?: string,
 ) {
   await page.goto(`/dashboard/undangan/${invitationId}/tamu`);
-  await page.getByRole("button", { name: "Tambah", exact: true }).click();
+  await page.getByRole("button", { name: "Tambah tamu", exact: true }).click();
   const add = page.getByRole("dialog", { name: "Tambah Tamu" });
   await add.getByLabel("Nama lengkap *").fill(name);
   if (phoneNumber) await add.getByLabel("No. WhatsApp").fill(phoneNumber);
-  await page.getByRole("button", { name: "Simpan" }).click();
-  await expect(add.getByText("Tamu tersimpan.")).toBeVisible();
+  await page.getByRole("button", { name: "Simpan", exact: true }).click();
+  await expect(savedToast(page, "Tamu tersimpan.")).toBeVisible();
   await add.getByRole("button", { name: "Tutup" }).click();
 
   await page.goto(
@@ -75,12 +89,12 @@ export async function addAttendingGuest(
   const detail = page.getByRole("dialog", { name: "Detail Tamu" });
   await detail.getByRole("tab", { name: "RSVP" }).click();
   await detail.getByText("Datang", { exact: true }).click();
-  await page.getByRole("button", { name: "Simpan" }).click();
-  await expect(detail.getByText("RSVP tersimpan.")).toBeVisible();
+  await page.getByRole("button", { name: "Simpan", exact: true }).click();
+  await expect(savedToast(page, "RSVP tersimpan.")).toBeVisible();
   await detail.getByRole("button", { name: "Tutup" }).click();
 }
 
-/** The message behind a guest's "Kirim WA" button on the Bagikan page. */
+/** The message behind a guest's "Buka WhatsApp" button on the team's "Kirim undangan" page. */
 export async function sentMessage(
   page: Page,
   invitationId: string,
@@ -91,14 +105,19 @@ export async function sentMessage(
   );
   const row = page.getByRole("listitem").filter({ hasText: name });
   const href = await row
-    .getByRole("link", { name: "Kirim WA" })
+    .getByRole("link", { name: /^Buka WhatsApp/ })
     .getAttribute("href");
-  expect(href).toMatch(/^https:\/\/wa\.me\/\?text=/);
+  expect(href).toMatch(/^https:\/\/api\.whatsapp\.com\/send\?/);
   return new URL(href ?? "").searchParams.get("text") ?? "";
 }
 
+/**
+ * The invitation link in a message, as a path: messages carry the configured site URL,
+ * which need not be the server under test.
+ */
 export function linkIn(message: string): string {
   const link = message.match(/https?:\/\/\S+\/u\/\S+/)?.[0];
   if (!link) throw new Error(`No invitation link in: ${message}`);
-  return link;
+  const url = new URL(link);
+  return `${url.pathname}${url.search}`;
 }
