@@ -43,7 +43,8 @@ select throws_ok(
 update public.guest_groups set name = 'Keluarga Besar', event_titles = array['Resepsi']
 where invitation_id = '30000000-0000-0000-0000-0000000000d1' and name = 'Keluarga';
 select is(
-  (select count(*)::int from public.guests where group_name = 'Keluarga Besar'),
+  (select count(*)::int from public.guests
+   where invitation_id = '30000000-0000-0000-0000-0000000000d1' and group_name = 'Keluarga Besar'),
   2,
   'renaming a group renames it on its guests'
 );
