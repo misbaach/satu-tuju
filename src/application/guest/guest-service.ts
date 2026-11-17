@@ -3,11 +3,7 @@ import {
   toFieldErrors,
 } from "@/application/shared/validation";
 import type { Profile } from "@/domain/account/profile";
-import {
-  type ImportIssue,
-  type ParsedGuestList,
-  parseGuestRows,
-} from "@/domain/guest/guest-import";
+import { type ImportIssue, parseGuestRows } from "@/domain/guest/guest-import";
 import { isGuestSalutation, parseGuestNames } from "@/domain/guest/guest-names";
 import {
   type GuestCategory,
@@ -432,25 +428,13 @@ export class GuestService {
    * Rows of a spreadsheet the team checked in "Tinjau Tamu". They are parsed again here:
    * the browser's preview is only a preview. Guests without a group get `groupName`.
    */
-  async importGuestRows(
+  importGuestRows(
     actor: Profile,
     invitationId: string,
     input: unknown,
     groupName: string | null,
   ): Promise<ImportGuestsOutcome | { readonly kind: "invalid" }> {
-    const rows = rowsFrom(input);
-    if (!rows) {
-      return { kind: "invalid" };
-    }
-    const invitation = await this.findForTeam(actor, invitationId);
-    if (!invitation) {
-      return { kind: "not_found" };
-    }
-    return this.importParsed(
-      invitationId,
-      parseGuestRows(rows),
-      normalizeGroupName(groupName ?? ""),
-    );
+    return this.importRows(actor, invitationId, input, groupName, "team");
   }
 
   /**
@@ -511,33 +495,33 @@ export class GuestService {
   }
 
   /** The owner of a Basic invitation uploads their guest list from Excel. */
-  async importGuestRowsForOwner(
+  importGuestRowsForOwner(
     actor: Profile,
     invitationId: string,
     input: unknown,
     groupName: string | null,
   ): Promise<ImportGuestsOutcome | { readonly kind: "invalid" }> {
+    // Medium and Pro guest lists are kept by the team.
+    return this.importRows(actor, invitationId, input, groupName, "sender");
+  }
+
+  private async importRows(
+    actor: Profile,
+    invitationId: string,
+    input: unknown,
+    groupName: string | null,
+    who: "team" | "sender",
+  ): Promise<ImportGuestsOutcome | { readonly kind: "invalid" }> {
     const rows = rowsFrom(input);
     if (!rows) {
       return { kind: "invalid" };
     }
-    // Medium and Pro guest lists are kept by the team.
-    const invitation = await this.findForSender(actor, invitationId);
+    const invitation = await this.findFor(who, actor, invitationId);
     if (!invitation) {
       return { kind: "not_found" };
     }
-    return this.importParsed(
-      invitationId,
-      parseGuestRows(rows),
-      normalizeGroupName(groupName ?? ""),
-    );
-  }
-
-  private async importParsed(
-    invitationId: string,
-    parsed: ParsedGuestList,
-    defaultGroup: string | null,
-  ): Promise<ImportGuestsOutcome> {
+    const parsed = parseGuestRows(rows);
+    const defaultGroup = normalizeGroupName(groupName ?? "");
     const existingPhones = await this.guests.listPhoneNumbers(invitationId);
     const issues: ImportIssue[] = [...parsed.issues];
     const toInsert = parsed.guests.filter((guest) => {
@@ -575,10 +559,7 @@ export class GuestService {
     apply: () => Promise<number>,
     who: "team" | "sender" = "team",
   ): Promise<GuestChangeOutcome> {
-    const invitation =
-      who === "team"
-        ? await this.findForTeam(actor, invitationId)
-        : await this.findForSender(actor, invitationId);
+    const invitation = await this.findFor(who, actor, invitationId);
     if (!invitation) {
       return { kind: "not_found" };
     }
@@ -620,6 +601,16 @@ export class GuestService {
     }
     const updated = await this.guests.update(invitationId, guestId, fields);
     return updated ? { kind: "saved" } : { kind: "not_found" };
+  }
+
+  private findFor(
+    who: "team" | "sender",
+    actor: Profile,
+    invitationId: string,
+  ): Promise<ManagedInvitation | null> {
+    return who === "team"
+      ? this.findForTeam(actor, invitationId)
+      : this.findForSender(actor, invitationId);
   }
 
   /** Guest lists are kept by the team (see canEditInvitationContent). */
