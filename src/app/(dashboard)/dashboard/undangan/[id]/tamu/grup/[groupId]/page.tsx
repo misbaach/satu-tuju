@@ -9,7 +9,8 @@ import {
 } from "@/components/workspace/workspace-tabs";
 import { guestGroupPath, guestGroupsPath } from "@/config/routes";
 import { GroupActions } from "../../group-controls";
-import { guestFilterFrom, loadGuestBook } from "../../guest-book-data";
+import { loadGuestBook } from "../../guest-book-data";
+import { guestFilterFrom } from "../../guest-filter-url";
 import { GuestListPanel } from "../../guest-list-panel";
 
 export const metadata: Metadata = { title: "Grup Tamu" };

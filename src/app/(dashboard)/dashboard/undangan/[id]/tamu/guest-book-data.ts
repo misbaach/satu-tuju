@@ -1,11 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { notFound } from "next/navigation";
-import {
-  firstSearchParam,
-  pageFromSearchParam,
-} from "@/app/_shared/search-params";
-import { isGuestStatus } from "@/application/guest/guest-repository";
 import type {
   GuestList,
   GuestListFilter,
@@ -26,7 +21,6 @@ import {
   type PackageScope,
   packageScope,
 } from "@/domain/catalog/package-scope";
-import { isGuestCategory } from "@/domain/guest/guest-rules";
 import { formatBriefDate } from "@/domain/invitation/apply-brief";
 import {
   buildGuestInvitationPath,
@@ -55,25 +49,6 @@ export interface GuestBookData {
   readonly helpUrl: string | null;
   /** What the package includes (price list): sending, reminders, WA quota. */
   readonly scope: PackageScope;
-}
-
-type SearchParams = Record<string, string | string[] | undefined>;
-
-/** "?cari=…&kategori=vip&status=attending&grup=…&halaman=2". */
-export function guestFilterFrom(query: SearchParams): GuestListFilter {
-  const category = firstSearchParam(query.kategori) ?? "";
-  const status = firstSearchParam(query.status) ?? "";
-  return {
-    ...(firstSearchParam(query.cari)
-      ? { search: firstSearchParam(query.cari) }
-      : {}),
-    ...(firstSearchParam(query.grup)
-      ? { groupName: firstSearchParam(query.grup) }
-      : {}),
-    ...(isGuestCategory(category) ? { category } : {}),
-    ...(isGuestStatus(status) ? { status } : {}),
-    page: pageFromSearchParam(query.halaman),
-  };
 }
 
 /**
