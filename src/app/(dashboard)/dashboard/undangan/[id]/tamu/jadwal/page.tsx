@@ -33,18 +33,9 @@ import {
   buildGuestInvitationPath,
   INVITATION_PATH_PREFIX,
 } from "@/domain/invitation/invitation-link";
-import {
-  BUILTIN_TEMPLATES,
-  renderMessage,
-  scheduleDueAt,
-  scheduleLabel,
-} from "@/domain/messaging/message-template";
 import { loadMessageData } from "../message-data";
-import {
-  ScheduleBoard,
-  type ScheduleRow,
-  type TemplateOption,
-} from "../schedule-board";
+import { ScheduleBoard } from "../schedule-board";
+import { scheduleRows, templatesFor } from "../schedule-rows";
 
 export const metadata: Metadata = { title: "Atur Jadwal" };
 
@@ -226,6 +217,20 @@ async function loadSchedule(id: string, kind: ScheduleKind) {
   return { book, invitationView };
 }
 
+/** Title and the "Kirim & pengingat" tabs, with or without the schedule below. */
+function ScheduleHeader({ invitationId }: { readonly invitationId: string }) {
+  return (
+    <>
+      <h1 className="text-2xl font-bold text-ink">Reminder & terima kasih</h1>
+      <WorkspaceTabs
+        label="Kirim dan pengingat"
+        tabs={sendingTabs(invitationId)}
+        current={messageSchedulePath(invitationId)}
+      />
+    </>
+  );
+}
+
 async function Schedule({ params, searchParams }: Props) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const kind: ScheduleKind =
@@ -247,12 +252,7 @@ async function Schedule({ params, searchParams }: Props) {
   if (!packageScope(invitation.featureKeys).smartReminder) {
     return (
       <>
-        <h1 className="text-2xl font-bold text-ink">Reminder & terima kasih</h1>
-        <WorkspaceTabs
-          label="Kirim dan pengingat"
-          tabs={sendingTabs(id)}
-          current={messageSchedulePath(id)}
-        />
+        <ScheduleHeader invitationId={id} />
         <PackageNotice
           title="Smart reminder hanya untuk paket Pro"
           body={`Paket ${invitationView?.order.packageName ?? "ini"} tidak termasuk pengingat dan ucapan terima kasih terjadwal. Fitur ini tersedia bila customer upgrade ke paket Pro.`}
@@ -267,74 +267,25 @@ async function Schedule({ params, searchParams }: Props) {
     toSiteUrl(`${INVITATION_PATH_PREFIX}/${invitation.slug}`),
   );
 
-  const templates: TemplateOption[] = [
-    ...book.templates
-      .filter((template) => template.kind === kind)
-      .map(({ id: key, title, body }) => ({ key, title, body })),
-    ...BUILTIN_TEMPLATES.filter((template) => template.kind === kind),
-  ];
-  const templateOf = (key: string) =>
-    templates.find((template) => template.key === key);
-  const now = Date.now();
-
-  const rows: ScheduleRow[] = book.guests.map((guest) => {
-    const identity = {
-      guestId: guest.id,
-      sortCode: guest.sortCode,
-      name: guest.name,
-      phoneNumber: guest.phoneNumber,
-    };
-    const schedule = book.schedules.get(guest.id);
-    if (!schedule) {
-      return {
-        ...identity,
-        status: "none",
-        label: null,
-        templateTitle: null,
-        at: null,
-        message: null,
-      };
-    }
-    const template = templateOf(schedule.templateKey);
-    const due = scheduleDueAt(
-      data.event,
-      kind,
-      schedule.offsetDays,
-      schedule.sendTime,
-    );
-    const link = toSiteUrl(
-      buildGuestInvitationPath(invitation.slug, invitation.linkMode, guest),
-    );
-    return {
-      ...identity,
-      status: schedule.sentAt
-        ? "sent"
-        : due && due.getTime() <= now
-          ? "due"
-          : "scheduled",
-      label: scheduleLabel(kind, schedule.offsetDays, schedule.sendTime),
-      templateTitle: template?.title ?? "Template terhapus",
-      at: schedule.sentAt ?? due?.toISOString() ?? null,
-      message: template
-        ? renderMessage(template.body, {
-            ...data.base,
-            judul: template.title,
-            nama: guest.name,
-            link_undangan: link,
-          })
-        : null,
-    };
+  const templates = templatesFor(kind, book.templates);
+  const rows = scheduleRows({
+    kind,
+    guests: book.guests,
+    schedules: book.schedules,
+    templates,
+    event: data.event,
+    base: data.base,
+    linkFor: (guest) =>
+      toSiteUrl(
+        buildGuestInvitationPath(invitation.slug, invitation.linkMode, guest),
+      ),
+    now: Date.now(),
   });
   const sent = rows.filter((row) => row.status === "sent").length;
 
   return (
     <>
-      <h1 className="text-2xl font-bold text-ink">Reminder & terima kasih</h1>
-      <WorkspaceTabs
-        label="Kirim dan pengingat"
-        tabs={sendingTabs(id)}
-        current={messageSchedulePath(id)}
-      />
+      <ScheduleHeader invitationId={id} />
 
       <ReminderStats
         reminded={sent}
