@@ -1,0 +1,351 @@
+/*
+ * "Full Motion" (theme.motion = "full", see domain/invitation/motion.ts).
+ *
+ * CSS only: no video and no animation library, a few KB in total. Three kinds of movement:
+ *   1. Reveal: each section's parts rise in, one after another, the first time the section
+ *      scrolls into view. motion-reveal.tsx marks the page ready (`data-motion-ready`) and
+ *      each section on screen (`data-inview`); without that script nothing is hidden.
+ *   2. Ambient: the cover photo drifts slowly (Ken Burns), ornaments sway and float.
+ *   3. Opening: the "Buka Undangan" title writes itself in and the screen lifts away like a
+ *      curtain (`data-state="closing"`, set by invitation-opening.tsx).
+ *
+ * Everything sits inside `prefers-reduced-motion: no-preference`: guests who ask their
+ * phone for less motion get the still Standard page. Transforms use the individual
+ * `translate` / `scale` / `rotate` properties where ornaments already carry a `transform`
+ * (decor.css), so the two never overwrite each other.
+ */
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="full"] {
+    --motion-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+    --motion-soft: cubic-bezier(0.45, 0, 0.2, 1);
+  }
+
+  /* ---------------------------------------------------------------- 1. Reveal ---- */
+
+  [data-motion="full"][data-motion-ready]
+    :is(
+      [data-block]:not([data-block="cover"]) > section > *,
+      [data-block="cover"] header > :not(picture, img, .absolute),
+      [data-part="event-card"] > *,
+      [data-part="person"],
+      [data-block="story"] li,
+      [data-block="gallery"] .grid > *,
+      [role="timer"] > *
+    ) {
+    opacity: 0;
+    translate: 0 1.75rem;
+    transition:
+      opacity 0.9s var(--motion-ease) var(--motion-delay, 0s),
+      translate 1.1s var(--motion-ease) var(--motion-delay, 0s),
+      scale 1.1s var(--motion-ease) var(--motion-delay, 0s),
+      filter 1.2s var(--motion-ease) var(--motion-delay, 0s),
+      clip-path 1.8s var(--motion-soft) var(--motion-delay, 0s);
+  }
+
+  [data-motion="full"][data-motion-ready]
+    [data-inview]
+    :is(
+      [data-block]:not([data-block="cover"]) > section > *,
+      [data-block="cover"] header > :not(picture, img, .absolute),
+      [data-part="event-card"] > *,
+      [data-part="person"],
+      [data-block="story"] li,
+      [data-block="gallery"] .grid > *,
+      [role="timer"] > *
+    ) {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  /* One after another: siblings start 0.12 s apart. */
+  [data-motion="full"]
+    :is(
+      [data-block] > section > *,
+      [data-block="cover"] header > *,
+      [data-part="event-card"] > *,
+      [data-part="person"],
+      [data-block="story"] li,
+      [data-block="gallery"] .grid > *,
+      [role="timer"] > *
+    ) {
+    &:nth-child(2) {
+      --motion-delay: 0.12s;
+    }
+    &:nth-child(3) {
+      --motion-delay: 0.24s;
+    }
+    &:nth-child(4) {
+      --motion-delay: 0.36s;
+    }
+    &:nth-child(5) {
+      --motion-delay: 0.48s;
+    }
+    &:nth-child(6) {
+      --motion-delay: 0.6s;
+    }
+    &:nth-child(7) {
+      --motion-delay: 0.72s;
+    }
+    &:nth-child(n + 8) {
+      --motion-delay: 0.84s;
+    }
+  }
+
+  /* Section titles come into focus (blur, never letter-spacing: wider text would push
+     long words past the screen edge and widen the whole page on phones). */
+  [data-motion="full"][data-motion-ready] [data-block] section > h2 {
+    filter: blur(6px);
+  }
+  [data-motion="full"][data-motion-ready] [data-inview] section > h2 {
+    filter: blur(0);
+  }
+
+  /* Photos settle from a slight zoom. */
+  [data-motion="full"][data-motion-ready]
+    :is([data-block="couple"], [data-block="story"], [data-block="gallery"])
+    img {
+    scale: 1.12;
+    transition: scale 1.8s var(--motion-ease)
+      calc(var(--motion-delay, 0s) + 0.1s);
+  }
+  [data-motion="full"][data-motion-ready]
+    [data-inview]:is(
+      [data-block="couple"],
+      [data-block="story"],
+      [data-block="gallery"]
+    )
+    img {
+    scale: 1;
+  }
+  [data-motion="full"] [data-block="gallery"] .grid > * {
+    overflow: hidden;
+  }
+
+  /* Countdown boxes pop in, and each number flips when it changes. */
+  [data-motion="full"][data-motion-ready] [role="timer"] > * {
+    scale: 0.85;
+  }
+  [data-motion="full"][data-motion-ready] [data-inview] [role="timer"] > * {
+    scale: 1;
+  }
+  [data-motion="full"] [data-part="count"] {
+    animation: inv-flip 0.45s var(--motion-ease);
+  }
+
+  /* Ornament separators draw outwards. */
+  [data-motion="full"][data-motion-ready] [data-part="separator"]::before,
+  [data-motion="full"][data-motion-ready] [data-part="separator"]::after {
+    scale: 0 1;
+    transition: scale 1.3s var(--motion-ease) 0.3s;
+  }
+  [data-motion="full"][data-motion-ready]
+    [data-inview]
+    [data-part="separator"]::before,
+  [data-motion="full"][data-motion-ready]
+    [data-inview]
+    [data-part="separator"]::after {
+    scale: 1 1;
+  }
+
+  /* ---------------------------------------------------------------- 2. Ambient --- */
+
+  /* Cover photos drift slowly, like a camera move. */
+  [data-motion="full"] [data-block="cover"] header > :is(picture, img) img,
+  [data-motion="full"] [data-block="cover"] header > img,
+  [data-motion="full"] [data-part="opening"] .absolute img {
+    animation: inv-kenburns 24s var(--motion-soft) infinite alternate;
+    transform-origin: 60% 40%;
+  }
+
+  /* The cover names write themselves in from left to right. */
+  [data-motion="full"][data-motion-ready] [data-block="cover"] h1 {
+    clip-path: inset(-25% 100% -25% 0);
+  }
+  [data-motion="full"][data-motion-ready] [data-inview] [data-block="cover"] h1,
+  [data-motion="full"][data-motion-ready] [data-block="cover"][data-inview] h1 {
+    clip-path: inset(-25% -10% -25% 0);
+  }
+
+  /* Flower clusters sway; the gunungan breathes; corner ornaments float. */
+  [data-motion="full"]:is([data-decor="floral"], [data-decor="safir"])
+    [data-block="cover"]
+    header::before,
+  [data-motion="full"][data-decor="floral"] [data-part="opening"]::before {
+    animation: inv-sway 7s var(--motion-soft) infinite alternate;
+    transform-origin: 30% 30%;
+  }
+  [data-motion="full"]:is([data-decor="floral"], [data-decor="safir"])
+    [data-block="cover"]
+    header::after {
+    animation: inv-sway 8s var(--motion-soft) -3s infinite alternate;
+    transform-origin: 70% 70%;
+  }
+  [data-motion="full"][data-decor="javanese"]
+    [data-block="cover"]
+    header::before,
+  [data-motion="full"][data-decor="javanese"] [data-part="opening"]::before {
+    animation: inv-breathe 6s var(--motion-soft) infinite alternate;
+    transform-origin: 50% 100%;
+  }
+  [data-motion="full"]
+    :is(
+      [data-block="event"],
+      [data-block="gift"],
+      [data-block="wishes"],
+      [data-block="story"]
+    )::after {
+    animation: inv-float 6s var(--motion-soft) infinite alternate;
+  }
+
+  /* Playing music: a soft ring around the button. */
+  [data-motion="full"] [data-part="music"][aria-pressed="true"] {
+    animation: inv-ring 2.4s ease-out infinite;
+  }
+
+  /* ---------------------------------------------------------------- 3. Opening --- */
+
+  [data-motion="full"] [data-part="opening-eyebrow"] {
+    animation: inv-rise 1s var(--motion-ease) 0.2s both;
+  }
+  [data-motion="full"] [data-part="opening-title"] {
+    animation: inv-write 2s var(--motion-soft) 0.5s both;
+  }
+  [data-motion="full"] [data-part="opening-card"] {
+    animation: inv-rise 1.1s var(--motion-ease) 1.4s both;
+  }
+  [data-motion="full"] [data-part="opening-button"] {
+    animation: inv-ring 2.4s ease-out 2.6s infinite;
+  }
+
+  /* "Buka Undangan": the screen lifts away like a curtain. */
+  [data-motion="full"] [data-part="opening"][data-state="closing"] {
+    animation: inv-curtain 1.05s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+    pointer-events: none;
+  }
+  [data-motion="full"] [data-part="opening"][data-state="closing"] > * {
+    animation: inv-fade-out 0.35s ease-in forwards;
+  }
+
+  /* Safir: the wax seal is pressed on, and the envelope flap folds open on "Buka". */
+  [data-motion="full"][data-decor="safir"] [data-part="opening-title"] {
+    animation: inv-stamp 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.4s both;
+  }
+  [data-motion="full"][data-decor="safir"]
+    [data-part="opening"][data-state="closing"]::before {
+    animation: inv-flap 0.55s ease-in forwards;
+  }
+
+  /* ------------------------------------------------------------- keyframes ---- */
+
+  @keyframes inv-kenburns {
+    from {
+      transform: scale(1) translate3d(0, 0, 0);
+    }
+    to {
+      transform: scale(1.12) translate3d(-1.5%, -1%, 0);
+    }
+  }
+  @keyframes inv-sway {
+    from {
+      rotate: -3deg;
+    }
+    to {
+      rotate: 3deg;
+    }
+  }
+  @keyframes inv-breathe {
+    from {
+      scale: 1;
+    }
+    to {
+      scale: 1.04;
+    }
+  }
+  @keyframes inv-float {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: 0 -0.5rem;
+    }
+  }
+  @keyframes inv-flip {
+    from {
+      opacity: 0;
+      translate: 0 -0.5em;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes inv-rise {
+    from {
+      opacity: 0;
+      translate: 0 1.25rem;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes inv-write {
+    from {
+      opacity: 0.2;
+      clip-path: inset(-25% 100% -25% 0);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(-25% -10% -25% 0);
+    }
+  }
+  @keyframes inv-ring {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--inv-button) 45%, transparent);
+    }
+    70%,
+    100% {
+      box-shadow: 0 0 0 0.9rem transparent;
+    }
+  }
+  @keyframes inv-curtain {
+    0% {
+      translate: 0 0;
+      border-radius: 0;
+    }
+    100% {
+      translate: 0 -105%;
+      border-radius: 0 0 50% 50% / 0 0 18% 18%;
+    }
+  }
+  @keyframes inv-stamp {
+    0% {
+      opacity: 0;
+      scale: 1.7;
+      rotate: -10deg;
+    }
+    60% {
+      opacity: 1;
+      scale: 0.93;
+      rotate: 2deg;
+    }
+    100% {
+      opacity: 1;
+      scale: 1;
+      rotate: 0deg;
+    }
+  }
+  @keyframes inv-flap {
+    to {
+      transform: perspective(60rem) rotateX(-170deg);
+      opacity: 0.4;
+    }
+  }
+  @keyframes inv-fade-out {
+    to {
+      opacity: 0;
+      translate: 0 -1rem;
+    }
+  }
+}

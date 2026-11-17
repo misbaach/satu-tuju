@@ -28,9 +28,12 @@ async function GuestManager({ params, searchParams }: Props) {
   return (
     <>
       <div className="space-y-1">
-        <h1 className="text-2xl font-bold text-ink">Kelola daftar tamu</h1>
-        <p className="text-sm text-ink-soft">
-          Undangan <code>{invitation.slug}</code> ·{" "}
+        <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+          Kelola daftar tamu
+        </h1>
+        <p className="text-[15px] text-ink-soft">
+          Undangan <code className="font-mono text-sm">{invitation.slug}</code>{" "}
+          ·{" "}
           {invitation.linkMode === "per_guest"
             ? "setiap tamu mendapat link personal"
             : "1 link umum untuk semua tamu"}{" "}
@@ -48,6 +51,7 @@ async function GuestManager({ params, searchParams }: Props) {
         packageName={data.order.packageName}
         blastQuota={data.order.blastQuota}
         helpUrl={data.helpUrl}
+        scope={data.scope}
       />
       <GuestListPanel
         invitationId={invitation.id}

@@ -4,6 +4,7 @@ import {
   type ReactNode,
   useActionState,
   useId,
+  useOptimistic,
   useState,
   useTransition,
 } from "react";
@@ -63,8 +64,9 @@ function MarkSentButton({
       type="button"
       disabled={pending || disabled}
       onClick={() => {
-        startTransition(() => {
-          void markSent([guestId]).then(() => toast("Ditandai terkirim."));
+        startTransition(async () => {
+          await markSent([guestId]);
+          toast("Ditandai terkirim.");
         });
       }}
       className={`${BUTTON_CLASSES.secondary} whitespace-nowrap`}
@@ -93,10 +95,9 @@ function MarkAllSentButton({
       variant="secondary"
       disabled={pending || disabled}
       onConfirm={() => {
-        startTransition(() => {
-          void markSent(guests.map((guest) => guest.id)).then(() =>
-            toast(`${guests.length} tamu ditandai terkirim.`),
-          );
+        startTransition(async () => {
+          await markSent(guests.map((guest) => guest.id));
+          toast(`${guests.length} tamu ditandai terkirim.`);
         });
       }}
     >
@@ -158,10 +159,9 @@ function RemoveGuestButton({
       size="md"
       disabled={pending}
       onConfirm={() => {
-        startTransition(() => {
-          void removeGuests([guest.id]).then(() =>
-            toast(`${guest.name} dihapus.`),
-          );
+        startTransition(async () => {
+          await removeGuests([guest.id]);
+          toast(`${guest.name} dihapus.`);
         });
       }}
     >
@@ -190,7 +190,10 @@ function GuestSendRow({
   const [, startTransition] = useTransition();
   const onOpen =
     markOnOpen && guest.status === "new"
-      ? () => startTransition(() => void markSent([guest.id]))
+      ? () =>
+          startTransition(async () => {
+            await markSent([guest.id]);
+          })
       : undefined;
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 p-4">
@@ -233,6 +236,53 @@ function GuestSendRow({
   );
 }
 
+type GuestChange = {
+  readonly kind: "sent" | "removed";
+  readonly ids: readonly string[];
+};
+
+function applyGuestChange(
+  guests: readonly ShareGuest[],
+  change: GuestChange,
+): readonly ShareGuest[] {
+  if (change.kind === "removed") {
+    return guests.filter((guest) => !change.ids.includes(guest.id));
+  }
+  return guests.map((guest) =>
+    change.ids.includes(guest.id) && guest.status === "new"
+      ? { ...guest, status: "sent" }
+      : guest,
+  );
+}
+
+/**
+ * "Simpan pesan": "Pesan tersimpan" shows the moment the button is pressed, and an error
+ * from the server replaces it. The text being saved is optimistic state: plain state set
+ * in the action would only land when the server answers.
+ */
+function useSaveMessage(
+  saveAction: (
+    state: ShareMessageState,
+    formData: FormData,
+  ) => Promise<ShareMessageState>,
+  message: string,
+) {
+  const [state, formAction] = useActionState(saveAction, IDLE);
+  const [saving, showSaving] = useOptimistic<string | null>(null);
+  const { toast } = useToast();
+  return {
+    error: state.kind === "error" && saving === null ? state.message : null,
+    // A message without the link is refused by the server, so it gets no early "saved".
+    submit(formData: FormData, hasLink: boolean) {
+      if (hasLink) {
+        showSaving(message);
+        toast("Pesan tersimpan.");
+      }
+      formAction(formData);
+    },
+  };
+}
+
 export function ShareWorkspace({
   savedMessage,
   templates,
@@ -270,7 +320,20 @@ export function ShareWorkspace({
   readonly removeGuests?: (guestIds: readonly string[]) => Promise<void>;
 }) {
   const [message, setMessage] = useState(savedMessage);
-  const [state, formAction] = useActionState(saveAction, IDLE);
+  const save = useSaveMessage(saveAction, message);
+  // Buttons change the list at once; the server catches up behind it, and the list goes
+  // back if saving fails.
+  const [shown, applyChange] = useOptimistic(guests, applyGuestChange);
+  const markSentNow = async (guestIds: readonly string[]) => {
+    applyChange({ kind: "sent", ids: guestIds });
+    await markSent(guestIds);
+  };
+  const removeNow = removeGuests
+    ? async (guestIds: readonly string[]) => {
+        applyChange({ kind: "removed", ids: guestIds });
+        await removeGuests(guestIds);
+      }
+    : undefined;
   const messageId = useId();
   const hintId = useId();
   const hasLink = hasInvitationLink(message);
@@ -308,7 +371,10 @@ export function ShareWorkspace({
             ))}
           </div>
         </fieldset>
-        <form action={formAction} className="space-y-3">
+        <form
+          action={(formData) => save.submit(formData, hasLink)}
+          className="space-y-3"
+        >
           <label
             htmlFor={messageId}
             className="block text-sm font-medium text-ink-soft"
@@ -340,14 +406,9 @@ export function ShareWorkspace({
               undangan.
             </FormAlert>
           )}
-          {state.kind === "error" ? (
-            <FormAlert tone="error">{state.message}</FormAlert>
-          ) : null}
-          {state.kind === "saved" && message === savedMessage ? (
-            <FormAlert tone="success">Pesan tersimpan.</FormAlert>
-          ) : null}
+          {save.error ? <FormAlert tone="error">{save.error}</FormAlert> : null}
           <div className="w-40">
-            <SubmitButton variant="secondary" pendingLabel="Menyimpan…">
+            <SubmitButton variant="secondary" pendingLabel="Simpan pesan">
               Simpan pesan
             </SubmitButton>
           </div>
@@ -375,18 +436,18 @@ export function ShareWorkspace({
         {blockedReason ? (
           <FormAlert tone="error">{blockedReason}</FormAlert>
         ) : null}
-        {guests.length > 0 && !markOnOpen ? (
+        {shown.length > 0 && !markOnOpen ? (
           <MarkAllSentButton
-            guests={guests}
-            markSent={markSent}
+            guests={shown}
+            markSent={markSentNow}
             disabled={!hasLink}
           />
         ) : null}
-        {guests.length === 0 ? (
+        {shown.length === 0 ? (
           (empty ?? null)
         ) : (
           <ul className="divide-y divide-line nb-card">
-            {guests.map((guest) => (
+            {shown.map((guest) => (
               <GuestSendRow
                 key={guest.id}
                 guest={guest}
@@ -397,9 +458,9 @@ export function ShareWorkspace({
                   link_undangan: guest.link,
                 })}
                 blocked={!hasLink || Boolean(blockedReason)}
-                markSent={markSent}
+                markSent={markSentNow}
                 markOnOpen={markOnOpen}
-                removeGuests={removeGuests}
+                removeGuests={removeNow}
               />
             ))}
           </ul>

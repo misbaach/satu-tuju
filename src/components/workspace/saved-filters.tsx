@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Dropdown } from "@/components/ui/dropdown";
 import { CloseIcon } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/toast";
 
@@ -87,36 +88,29 @@ export function SavedFilters({
   };
 
   return (
-    <details className="rounded-lg border-2 border-line bg-paper px-3 py-2 text-sm">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 font-medium text-ink [&::-webkit-details-marker]:hidden">
-        Filter tersimpan
-        <span className="text-xs text-ink-soft">
-          {saved.length > 0 ? `${saved.length} tersimpan` : "Belum ada"}
-        </span>
-      </summary>
-      <div className="space-y-2 border-t border-line pt-2">
+    <Dropdown label="Filter tersimpan" align="right" width="w-72">
+      <div className="space-y-3 text-sm">
         <button
           type="button"
           onClick={save}
           disabled={!query}
-          className="min-h-11 rounded-lg border-2 border-ink bg-surface px-3 text-sm font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-line bg-surface px-3 font-semibold text-ink hover:bg-paper disabled:cursor-not-allowed disabled:opacity-50"
         >
           Simpan filter ini
         </button>
         {saved.length === 0 ? (
           <p className="text-ink-soft">
-            Simpan kombinasi pencarian dan filter yang sering dipakai.
+            {query
+              ? "Simpan kombinasi pencarian dan filter yang sering dipakai."
+              : "Pilih filter atau cari dulu, lalu simpan di sini."}
           </p>
         ) : (
-          <ul className="flex flex-wrap gap-2">
+          <ul className="space-y-1">
             {saved.map((item) => (
-              <li
-                key={item.id}
-                className="inline-flex items-center gap-1 rounded-full border-2 border-ink bg-surface pr-1 pl-3"
-              >
+              <li key={item.id} className="flex items-center gap-1">
                 <Link
                   href={`${path}?${item.query}`}
-                  className="inline-flex min-h-11 items-center text-xs font-semibold text-ink"
+                  className="flex min-h-10 min-w-0 flex-1 items-center truncate rounded-lg px-2 font-medium text-ink hover:bg-paper"
                 >
                   {item.label}
                 </Link>
@@ -124,7 +118,7 @@ export function SavedFilters({
                   type="button"
                   onClick={() => remove(item.id)}
                   aria-label={`Hapus filter ${item.label}`}
-                  className="inline-flex size-11 items-center justify-center rounded-full text-ink-soft hover:bg-muted hover:text-ink"
+                  className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-ink-soft hover:bg-paper hover:text-ink"
                 >
                   <CloseIcon />
                 </button>
@@ -133,6 +127,6 @@ export function SavedFilters({
           </ul>
         )}
       </div>
-    </details>
+    </Dropdown>
   );
 }

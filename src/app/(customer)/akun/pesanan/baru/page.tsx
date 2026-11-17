@@ -8,6 +8,7 @@ import { formatNumber, formatRupiah } from "@/components/ui/format";
 import { requireCustomer } from "@/composition/auth";
 import {
   getConsultationChatUrl,
+  getOrderPackageChatUrl,
   listOrderablePackages,
 } from "@/composition/catalog";
 import {
@@ -65,6 +66,44 @@ export default async function NewCustomerOrderPage({ searchParams }: Props) {
           </Link>
           <Link href={ROUTES.customer} className={BUTTON_CLASSES.secondary}>
             Pesanan saya
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  // Medium & Pro: the price is agreed with the admin first.
+  if (!pkg.selfCheckout) {
+    const consultUrl = getOrderPackageChatUrl(pkg.name);
+    return (
+      <div className="mx-auto max-w-xl space-y-5">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold text-ink">
+            {pkg.name} dipesan lewat konsultasi
+          </h1>
+          <p className="text-sm text-ink-soft">
+            Harga paket ini menyesuaikan kebutuhan (jumlah tamu dan cara
+            pengisian data). Chat admin untuk mendapatkan harga final; admin
+            yang membuatkan pesanannya untukmu.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {consultUrl ? (
+            <a
+              href={consultUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={BUTTON_CLASSES.primary}
+            >
+              Konsultasi via WhatsApp
+              <span className="sr-only"> (tab baru)</span>
+            </a>
+          ) : null}
+          <Link
+            href={customerPackagesPath}
+            className={BUTTON_CLASSES.secondary}
+          >
+            Lihat paket lain
           </Link>
         </div>
       </div>
@@ -135,7 +174,7 @@ export default async function NewCustomerOrderPage({ searchParams }: Props) {
           <ol className="mt-1 list-decimal space-y-1 pl-5">
             <li>Transfer sesuai nominal, lalu unggah bukti pembayaran.</li>
             <li>
-              Isi data undangan dan unggah daftar tamu dari halaman akunmu.
+              Kirim data undangan ke admin lewat WhatsApp; tim yang mengisinya.
             </li>
             <li>Tim menyusun undangan, lalu undangan tayang.</li>
           </ol>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { FormAlert } from "@/components/ui/form-alert";
+import { ActionNotice } from "@/components/ui/action-notice";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { applyBriefAction, type TeamActionState } from "./actions";
 
@@ -22,6 +22,7 @@ export function TeamActionButton({
   pendingLabel,
   variant = "secondary",
   hint,
+  className = "",
 }: {
   readonly action: keyof typeof ACTIONS;
   readonly invitationId: string;
@@ -29,6 +30,8 @@ export function TeamActionButton({
   readonly pendingLabel: string;
   readonly variant?: "primary" | "secondary";
   readonly hint?: string;
+  /** Added to the button, e.g. "sm:w-auto" in a header. */
+  readonly className?: string;
 }) {
   const [state, formAction] = useActionState<TeamActionState, FormData>(
     ACTIONS[action],
@@ -37,13 +40,19 @@ export function TeamActionButton({
   return (
     <form action={formAction} className="space-y-1.5">
       <input type="hidden" name="invitationId" value={invitationId} />
-      <SubmitButton variant={variant} pendingLabel={pendingLabel}>
+      <SubmitButton
+        variant={variant}
+        pendingLabel={pendingLabel}
+        className={className}
+      >
         {label}
       </SubmitButton>
       {state.result ? (
-        <FormAlert tone={state.result.ok ? "success" : "error"}>
-          {state.result.message}
-        </FormAlert>
+        <ActionNotice
+          ok={state.result.ok}
+          message={state.result.message}
+          from={state}
+        />
       ) : hint ? (
         <p className="text-xs text-ink-soft">{hint}</p>
       ) : null}

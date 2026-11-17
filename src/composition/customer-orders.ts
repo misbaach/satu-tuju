@@ -8,10 +8,10 @@ import {
   SupabaseOrderRepository,
 } from "@/infrastructure/supabase/supabase-order-repository";
 import { SupabasePaymentProofStorage } from "@/infrastructure/supabase/supabase-payment-proof-storage";
-import { createUserClient } from "./user-client";
+import { type ClientContext, createUserClient } from "./user-client";
 
 export async function getCustomerOrderService(
-  context: "render" | "mutation",
+  context: ClientContext,
 ): Promise<CustomerOrderService> {
   const supabase = await createUserClient(context);
   return new CustomerOrderService(

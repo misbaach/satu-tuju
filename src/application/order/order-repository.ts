@@ -76,9 +76,16 @@ export interface OrderListQuery {
   readonly customerId?: string;
   /** Part of the customer's name or email. */
   readonly search?: string;
+  /** Only orders of this package ("basic_full_motion"). */
+  readonly packageCode?: string;
+  /** With a transfer proof uploaded, or without one. */
+  readonly proof?: OrderProofFilter;
   readonly page: number;
   readonly pageSize: number;
 }
+
+export const ORDER_PROOF_FILTERS = ["with", "without"] as const;
+export type OrderProofFilter = (typeof ORDER_PROOF_FILTERS)[number];
 
 export interface OrderPage {
   readonly orders: readonly OrderView[];
@@ -116,6 +123,8 @@ export interface OrderRepository {
 export interface OrderablePackageOption extends OrderablePackage {
   readonly code: string;
   readonly name: string;
+  /** Customers can order it themselves; false: the team records the order. */
+  readonly selfCheckout: boolean;
 }
 
 export interface OrderablePackageRepository {

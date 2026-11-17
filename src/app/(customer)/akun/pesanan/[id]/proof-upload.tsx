@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
-import { FormAlert } from "@/components/ui/form-alert";
+import { ActionNotice } from "@/components/ui/action-notice";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useToast } from "@/components/ui/toast";
 import { type ProofState, uploadProofAction } from "./actions";
@@ -107,9 +107,7 @@ export function ProofUpload({
         </SubmitButton>
       </div>
       {state.message ? (
-        <FormAlert tone={state.ok ? "success" : "error"}>
-          {state.message}
-        </FormAlert>
+        <ActionNotice ok={state.ok} message={state.message} from={state} />
       ) : null}
     </form>
   );

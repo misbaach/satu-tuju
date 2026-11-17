@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useActionState, useState } from "react";
+import { type ReactNode, useActionState, useEffect, useState } from "react";
 import { BUTTON_CLASSES } from "@/components/ui/button-styles";
 import { FormAlert } from "@/components/ui/form-alert";
 import {
@@ -14,6 +14,7 @@ import {
   FileIcon,
   UploadIcon,
 } from "@/components/ui/icons";
+import { useOptionalToast } from "@/components/ui/toast";
 import { useHydrated } from "@/components/ui/use-hydrated";
 import {
   type ImportIssue,
@@ -92,13 +93,13 @@ function IssueList({ issues }: { readonly issues: readonly ImportIssue[] }) {
     <ul className="space-y-1 text-sm text-danger">
       {issues.slice(0, 20).map((issue) => (
         <li key={`${issue.line}-${issue.problem}`}>
-          Baris {issue.line}: {IMPORT_PROBLEM_LABELS[issue.problem]} â€”{" "}
+          Baris {issue.line}: {IMPORT_PROBLEM_LABELS[issue.problem]} —{" "}
           <span className="text-ink-soft">{issue.text}</span>
         </li>
       ))}
       {issues.length > 20 ? (
         <li className="text-ink-soft">
-          â€¦dan {formatNumber(issues.length - 20)} baris lain
+          …dan {formatNumber(issues.length - 20)} baris lain
         </li>
       ) : null}
     </ul>
@@ -189,8 +190,8 @@ function Review({
             <div className="min-w-0">
               <p className="truncate font-semibold text-ink">{fileName}</p>
               <p className="text-sm text-ink-soft">
-                {formatBytes(fileSize)} Â·{" "}
-                {formatDateTime(new Date(modifiedAt).toISOString())} Â·{" "}
+                {formatBytes(fileSize)} ·{" "}
+                {formatDateTime(new Date(modifiedAt).toISOString())} ·{" "}
                 <button
                   type="button"
                   onClick={onDownload}
@@ -215,7 +216,7 @@ function Review({
           {formatNumber(parsed.guests.length)} tamu siap diimpor
         </strong>
         {parsed.issues.length > 0
-          ? ` Â· ${formatNumber(parsed.issues.length)} baris dilewati`
+          ? ` · ${formatNumber(parsed.issues.length)} baris dilewati`
           : ""}
       </p>
 
@@ -403,6 +404,18 @@ export function ImportDialog({
   }
 
   const { result } = state;
+  const notify = useOptionalToast();
+  const importedText = (count: number) =>
+    `${formatNumber(count)} tamu berhasil diimpor${groupName ? ` ke grup ${groupName}` : ""}.`;
+
+  // The count appears as a bubble; with nothing skipped there is nothing left to show.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once per import result
+  useEffect(() => {
+    if (!result || !notify) return;
+    notify.toast(importedText(result.importedCount));
+    if (result.issues.length === 0) onClose();
+  }, [result]);
+
   const footer = result ? (
     <div className="flex justify-end">
       <button type="button" onClick={onClose} className={PRIMARY}>
@@ -420,7 +433,7 @@ export function ImportDialog({
         disabled={pending}
         className={PRIMARY}
       >
-        {pending ? "Memprosesâ€¦" : "Proses tamu"}
+        {pending ? "Memproses…" : "Proses tamu"}
         <ArrowRightIcon />
       </button>
     </div>
@@ -428,12 +441,14 @@ export function ImportDialog({
 
   let body: ReactNode;
   if (result) {
+    // The count went out as a bubble; the dialog stays only to show skipped rows.
     body = (
       <div className="space-y-3">
-        <FormAlert tone="success">
-          {formatNumber(result.importedCount)} tamu berhasil diimpor
-          {groupName ? ` ke grup ${groupName}` : ""}.
-        </FormAlert>
+        {notify ? null : (
+          <FormAlert tone="success">
+            {importedText(result.importedCount)}
+          </FormAlert>
+        )}
         <IssueList issues={result.issues} />
       </div>
     );

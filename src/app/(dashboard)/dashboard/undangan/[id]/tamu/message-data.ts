@@ -1,6 +1,8 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import { notFound } from "next/navigation";
-import { requireProfile } from "@/composition/auth";
+import { getProfileInPrivateCache, requireAdmin } from "@/composition/auth";
+import { PRIVATE_PAGES_TAG } from "@/composition/private-pages";
 import { getProductionService } from "@/composition/production";
 import { isAdmin, type Profile } from "@/domain/account/profile";
 import type { MessageEvent } from "@/domain/messaging/message-template";
@@ -22,15 +24,29 @@ export interface MessageData {
 export async function loadMessageData(
   invitationId: string,
 ): Promise<MessageData> {
-  const actor = await requireProfile();
-  if (!isAdmin(actor)) {
+  const data = await loadMessageDataCached(invitationId);
+  if (data === "not_admin") {
+    await requireAdmin();
     notFound();
   }
-  const production = await getProductionService("render");
+  if (data === "missing") {
+    notFound();
+  }
+  return data;
+}
+
+/** Cached per session, so the tabs can prepare the page before the click. */
+async function loadMessageDataCached(
+  invitationId: string,
+): Promise<MessageData | "not_admin" | "missing"> {
+  "use cache: private";
+  cacheLife({ stale: 30 });
+  cacheTag(PRIVATE_PAGES_TAG);
+  const actor = await getProfileInPrivateCache();
+  if (!actor || !isAdmin(actor)) return "not_admin";
+  const production = await getProductionService("prefetch");
   const invitation = await production.get(actor, invitationId);
-  if (!invitation) {
-    notFound();
-  }
+  if (!invitation) return "missing";
   const { base, event } = messageBaseFrom(invitation.briefInput);
   return {
     actor,

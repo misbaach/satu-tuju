@@ -315,9 +315,10 @@ export const EMPTY_BRIEF: InvitationBriefInput = {
   bride: { ...EMPTY_PERSON },
   couple: { ...EMPTY_COUPLE },
   eventsSection: { title: "", description: "" },
+  // Acara 1 is the reception, Acara 2 the akad (the order the team works in).
   events: [
-    { ...EMPTY_EVENT, title: "Akad Nikah", main: true },
-    { ...EMPTY_EVENT, title: "Resepsi" },
+    { ...EMPTY_EVENT, title: "Resepsi", main: true },
+    { ...EMPTY_EVENT, title: "Akad Nikah" },
   ],
   days: [],
   rsvp: { ...DEFAULT_RSVP },

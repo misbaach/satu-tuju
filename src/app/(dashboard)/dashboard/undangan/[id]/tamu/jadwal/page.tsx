@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { firstSearchParam } from "@/app/_shared/search-params";
@@ -10,17 +11,24 @@ import {
 } from "@/components/ui/donut-geometry";
 import { FormAlert } from "@/components/ui/form-alert";
 import { formatNumber } from "@/components/ui/format";
+import { PackageNotice } from "@/components/workspace/package-notice";
 import {
   sendingTabs,
   WorkspaceTabs,
 } from "@/components/workspace/workspace-tabs";
-import { requireProfile } from "@/composition/auth";
+import { getProfileInPrivateCache, requireAdmin } from "@/composition/auth";
 import { getInvitationHelpChatUrl } from "@/composition/catalog";
 import { getMessagingService } from "@/composition/messaging";
+import { PRIVATE_PAGES_TAG } from "@/composition/private-pages";
 import { getProductionService } from "@/composition/production";
 import { toSiteUrl } from "@/composition/site";
-import { messageSchedulePath, messageTemplatesPath } from "@/config/routes";
+import {
+  guestListPath,
+  messageSchedulePath,
+  messageTemplatesPath,
+} from "@/config/routes";
 import { isAdmin } from "@/domain/account/profile";
+import { packageScope } from "@/domain/catalog/package-scope";
 import {
   buildGuestInvitationPath,
   INVITATION_PATH_PREFIX,
@@ -200,27 +208,60 @@ export default function SchedulePage(props: Props) {
   return <Schedule {...props} />;
 }
 
+/** Cached per session ("use cache: private"), so the tab can load before the click. */
+async function loadSchedule(id: string, kind: ScheduleKind) {
+  "use cache: private";
+  cacheLife({ stale: 30 });
+  cacheTag(PRIVATE_PAGES_TAG);
+  const actor = await getProfileInPrivateCache();
+  if (!actor || !isAdmin(actor)) return null;
+  const [service, production] = await Promise.all([
+    getMessagingService("prefetch"),
+    getProductionService("prefetch"),
+  ]);
+  const [book, invitationView] = await Promise.all([
+    service.getScheduleBook(actor, id, kind),
+    production.get(actor, id),
+  ]);
+  return { book, invitationView };
+}
+
 async function Schedule({ params, searchParams }: Props) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const kind: ScheduleKind =
     firstSearchParam(query.jenis) === "terima-kasih" ? "thank_you" : "reminder";
-  const [actor, service, production] = await Promise.all([
-    requireProfile(),
-    getMessagingService("render"),
-    getProductionService("render"),
+  const [data, loaded] = await Promise.all([
+    loadMessageData(id),
+    loadSchedule(id, kind),
   ]);
-  if (!isAdmin(actor)) {
+  if (!loaded) {
+    await requireAdmin();
     notFound();
   }
-  const [data, book, invitationView] = await Promise.all([
-    loadMessageData(id),
-    service.getScheduleBook(actor, id, kind),
-    production.get(actor, id),
-  ]);
+  const { book, invitationView } = loaded;
   if (!book) {
     notFound();
   }
   const { invitation } = book;
+  // "Smart reminder" is a Pro feature (price list).
+  if (!packageScope(invitation.featureKeys).smartReminder) {
+    return (
+      <>
+        <h1 className="text-2xl font-bold text-ink">Reminder & terima kasih</h1>
+        <WorkspaceTabs
+          label="Kirim dan pengingat"
+          tabs={sendingTabs(id)}
+          current={messageSchedulePath(id)}
+        />
+        <PackageNotice
+          title="Smart reminder hanya untuk paket Pro"
+          body={`Paket ${invitationView?.order.packageName ?? "ini"} tidak termasuk pengingat dan ucapan terima kasih terjadwal. Fitur ini tersedia bila customer upgrade ke paket Pro.`}
+          backHref={guestListPath(id)}
+          backLabel="Kembali ke daftar tamu"
+        />
+      </>
+    );
+  }
   const blastQuota = invitationView?.order.blastQuota ?? 0;
   const helpUrl = getInvitationHelpChatUrl(
     toSiteUrl(`${INVITATION_PATH_PREFIX}/${invitation.slug}`),

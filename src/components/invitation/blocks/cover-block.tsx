@@ -3,6 +3,22 @@ import { GuestGreeting } from "../guest-greeting";
 import type { RenderContext } from "../render-context";
 import { ResponsiveImage, StorageImage } from "../storage-image";
 
+/**
+ * "Dani & Rinita": the names and the ampersand as separate parts, so a theme can give the
+ * "&" its own colour or put the names on two lines. Titles without "&" stay one piece.
+ */
+function CoupleTitle({ title }: { readonly title: string }) {
+  const match = /^(.+?)\s*&\s*(.+)$/.exec(title);
+  if (!match) return title;
+  return (
+    <>
+      <span data-part="name">{match[1]}</span>{" "}
+      <span data-part="amp">&amp;</span>{" "}
+      <span data-part="name">{match[2]}</span>
+    </>
+  );
+}
+
 export function CoverBlock({
   props,
   context,
@@ -18,7 +34,7 @@ export function CoverBlock({
             desktop={props.backgroundImage}
             mobile={props.backgroundImageMobile}
             assetBaseUrl={context.assetBaseUrl}
-            priority
+            priority={!context.preview}
             className="absolute inset-0 -z-20 h-full w-full object-cover"
           />
           <div className="absolute inset-0 -z-10 bg-(--inv-background)/70" />
@@ -28,7 +44,7 @@ export function CoverBlock({
         <StorageImage
           image={props.logo}
           assetBaseUrl={context.assetBaseUrl}
-          priority
+          priority={!context.preview}
           className="mb-4 max-h-28 w-auto max-w-[50%] object-contain"
         />
       ) : null}
@@ -36,18 +52,21 @@ export function CoverBlock({
         {props.eyebrow}
       </p>
       <h1 className="my-4 inv-accent text-5xl leading-tight text-(--inv-primary)">
-        {props.title}
+        <CoupleTitle title={props.title} />
       </h1>
       {props.dateText ? (
         <p className="inv-heading text-lg">{props.dateText}</p>
       ) : null}
       {props.bottomText ? (
-        <p className="mt-3 text-sm tracking-wide text-(--inv-secondary)">
+        <p
+          data-part="cover-bottom"
+          className="mt-3 text-sm tracking-wide text-(--inv-secondary)"
+        >
           {props.bottomText}
         </p>
       ) : null}
       {/* Space is reserved so a name read in the browser does not shift the page. */}
-      <div className="mt-12 min-h-16 space-y-1">
+      <div data-part="cover-greeting" className="mt-12 min-h-16 space-y-1">
         <GuestGreeting
           greeting={props.guestGreeting}
           guestName={context.guestName}

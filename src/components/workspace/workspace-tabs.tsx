@@ -24,14 +24,15 @@ export function WorkspaceTabs({
   readonly current: string;
 }) {
   return (
-    <nav aria-label={label} className="-mx-4 px-4">
-      <ul className="flex flex-wrap gap-1 border-b-2 border-ink">
+    <nav aria-label={label}>
+      <ul className="no-scrollbar flex gap-1 overflow-x-auto border-b border-line">
         {tabs.map((tab) => (
-          <li key={tab.href}>
+          <li key={tab.href} className="shrink-0">
             <Link
               href={tab.href}
+              prefetch
               aria-current={tab.href === current ? "page" : undefined}
-              className="-mb-0.5 inline-flex min-h-11 items-center border-b-4 border-transparent px-4 text-sm font-semibold whitespace-nowrap text-ink-soft hover:text-ink aria-[current=page]:border-gold aria-[current=page]:text-ink"
+              className="-mb-px inline-flex min-h-12 items-center border-b-2 border-transparent px-1 text-[15px] font-medium whitespace-nowrap text-ink-soft hover:text-ink aria-[current=page]:border-ink aria-[current=page]:font-semibold aria-[current=page]:text-ink sm:mr-6"
             >
               {tab.label}
             </Link>

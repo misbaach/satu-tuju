@@ -1,33 +1,77 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { packageFeatures } from "@/components/catalog/package-features";
+import {
+  PackageAddonsNote,
+  PackageTierCard,
+} from "@/components/catalog/package-tier-card";
 import { FaqSection } from "@/components/site/faq-section";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { TrustSection } from "@/components/site/trust-section";
 import { BUTTON_CLASSES } from "@/components/ui/button-styles";
-import { formatNumber, formatRupiah } from "@/components/ui/format";
 import {
   getConsultationChatUrl,
   getOrderPackageChatUrl,
   listPackageOffers,
 } from "@/composition/catalog";
-import { customerNewOrderPath, ROUTES } from "@/config/routes";
-import { BLAST_ADDON_STEP } from "@/domain/order/blast-quota";
+import {
+  customerNewOrderPath,
+  ROUTES,
+  themePreviewPath,
+} from "@/config/routes";
+import { groupPackagesByTier } from "@/domain/catalog/package-catalog";
 
 export const metadata: Metadata = {
   title: "Bandingkan Paket",
   description:
-    "Bandingkan paket Basic, Assisted, dan Premium undangan digital, lalu pesan online atau konsultasi dengan admin.",
+    "Bandingkan paket Basic, Medium, dan Pro undangan digital Satu Tuju, lalu pesan online atau konsultasi dengan admin.",
 };
+
+/** A theme with ornaments, so the Full Motion difference is easy to see. */
+const MOTION_SHOWCASE_THEME = "safir";
+
+/** Basic Standard vs Full Motion: the same theme, opened in both versions. */
+function MotionCompare() {
+  return (
+    <section className="flex flex-wrap items-center justify-between gap-4 nb-card p-5 sm:p-6">
+      <div className="max-w-xl space-y-1">
+        <h2 className="text-lg font-semibold text-ink">
+          Standard Motion atau Full Motion?
+        </h2>
+        <p className="text-sm text-ink-soft">
+          Fitur dan isinya sama. Full Motion menambahkan animasi: bagian muncul
+          bergantian saat di-scroll, ornamen bergoyang, dan layar pembuka
+          terangkat seperti tirai. Tetap ringan karena tanpa video.
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Link
+          href={themePreviewPath(MOTION_SHOWCASE_THEME)}
+          className={BUTTON_CLASSES.secondary}
+        >
+          Lihat Standard
+        </Link>
+        <Link
+          href={themePreviewPath(MOTION_SHOWCASE_THEME, { fullMotion: true })}
+          className={BUTTON_CLASSES.primary}
+        >
+          Lihat Full Motion
+        </Link>
+      </div>
+    </section>
+  );
+}
 
 export default async function PackagesPage() {
   const [offers, helpUrl] = await Promise.all([
     listPackageOffers(),
     getConsultationChatUrl(),
   ]);
-  const featuredCode = [...offers].sort((a, b) => b.priceIdr - a.priceIdr)[0]
-    ?.code;
+  const groups = groupPackagesByTier(offers);
+  // The most complete tier: the one with the highest starting price.
+  const featuredKey = groups.toSorted(
+    (a, b) => b.lowestPriceIdr - a.lowestPriceIdr,
+  )[0]?.key;
 
   return (
     <>
@@ -38,9 +82,9 @@ export default async function PackagesPage() {
             Bandingkan Paket
           </h1>
           <p className="max-w-xl text-ink-soft">
-            Pesan sendiri lewat akun, atau konsultasi dulu dengan admin. Setelah
-            pembayaran diverifikasi, kamu mengisi data undangan dan daftar tamu;
-            tim kami menyusun tampilannya.
+            Paket Basic bisa dipesan langsung lewat akun. Medium dan Pro dipesan
+            lewat konsultasi WhatsApp. Setelah pembayaran diverifikasi, kirim
+            data undangan ke admin; tim kami yang mengisi dan menyusunnya.
           </p>
         </div>
 
@@ -57,96 +101,26 @@ export default async function PackagesPage() {
             </Link>
           </section>
         ) : (
-          <ul className="grid gap-4 md:grid-cols-3">
-            {offers.map((offer) => {
-              const chatUrl = getOrderPackageChatUrl(offer.name);
-              const featured = offer.code === featuredCode;
-              return (
-                <li
-                  key={offer.code}
-                  className={`relative flex flex-col nb-card p-6 ${
-                    featured ? "ring-2 ring-gold" : ""
-                  }`}
-                >
-                  {featured ? (
-                    <span className="absolute -top-3 left-6 rounded-full border-2 border-ink bg-gold px-3 py-0.5 text-xs font-semibold text-ink">
-                      Paling lengkap
-                    </span>
-                  ) : null}
-                  <h2 className="text-xl font-semibold text-ink">
-                    {offer.name}
-                  </h2>
-                  <p className="mt-1 text-2xl font-semibold text-accent">
-                    {formatRupiah(offer.priceIdr)}
-                  </p>
-                  <ul className="my-6 flex-1 space-y-2 text-sm">
-                    {packageFeatures(offer).map(({ label, included }) => (
-                      <li
-                        key={label}
-                        className={
-                          included ? "text-ink" : "text-ink-soft line-through"
-                        }
-                      >
-                        <span aria-hidden="true">{included ? "✓" : "×"}</span>
-                        <span className="sr-only">
-                          {included ? "Termasuk: " : "Tidak termasuk: "}
-                        </span>
-                        {label}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="space-y-2">
-                    <Link
-                      href={customerNewOrderPath(offer.code)}
-                      className={`${
-                        featured
-                          ? BUTTON_CLASSES.primary
-                          : BUTTON_CLASSES.secondary
-                      } w-full`}
-                    >
-                      Pesan paket {offer.name}
-                    </Link>
-                    {chatUrl ? (
-                      <a
-                        href={chatUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`${BUTTON_CLASSES.quiet} w-full justify-center`}
-                      >
-                        Tanya admin dulu
-                        <span className="sr-only">
-                          {" "}
-                          tentang paket {offer.name} (WhatsApp, tab baru)
-                        </span>
-                      </a>
-                    ) : null}
-                  </div>
-                </li>
-              );
-            })}
+          <ul className="grid gap-5 md:grid-cols-3 md:gap-4">
+            {groups.map((group) => (
+              <PackageTierCard
+                key={group.key}
+                group={group}
+                featured={group.key === featuredKey}
+                orderHref={customerNewOrderPath}
+                consultUrl={getOrderPackageChatUrl(group.title)}
+              />
+            ))}
           </ul>
         )}
+
+        <MotionCompare />
 
         <TrustSection />
 
         <FaqSection />
 
-        <section className="space-y-2 rounded-xl border-2 border-dashed border-ink bg-muted p-6 text-sm text-ink-soft">
-          <h2 className="text-base font-semibold text-ink">Layanan tambahan</h2>
-          <p>
-            <strong>Tambah kuota kirim WhatsApp</strong> — kelipatan{" "}
-            {formatNumber(BLAST_ADDON_STEP)} tamu, untuk paket dengan link
-            personal per tamu.
-          </p>
-          <p>
-            <strong>Kustomisasi undangan</strong> — tim menyesuaikan tampilan di
-            luar template, terutama untuk paket Basic.
-          </p>
-          <p>
-            Layanan tambahan dipesan lewat WhatsApp; harganya dikonfirmasi
-            admin.
-          </p>
-        </section>
+        <PackageAddonsNote />
       </main>
       <SiteFooter helpUrl={helpUrl} />
     </>

@@ -85,16 +85,16 @@ pnpm exec supabase db push --dry-run                   # lihat daftar migrasi (4
 pnpm exec supabase db push                             # jalankan
 ```
 
-> **Jangan** memakai `--include-seed` dan jangan menjalankan `supabase/seed.sql` di
-> production: file itu membuat akun demo dengan password `password123`.
+> `supabase/seed.sql` sengaja kosong (tidak ada akun atau data demo), jadi `--include-seed`
+> tidak diperlukan.
 
-### 2.3 Isi katalog paket & tema
+### 2.3 Katalog paket & tema
 
-1. Dashboard Supabase → **SQL Editor** → **New query**.
-2. Salin seluruh isi `supabase/production-catalog.sql`, tempel, klik **Run**.
-3. Cek: `select code, name, price_idr from public.packages;` → 3 baris
-   (basic, assisted, premium). `select code from public.library_items where kind = 'theme';`
-   → klasik, minimalis, senja, gunungan, hydrangea.
+Tidak ada langkah manual: paket (Basic, Medium, Pro) dan tema **Safir** ikut terpasang
+lewat migrasi di Langkah 2.2. Cek di SQL Editor:
+`select code, price_idr from public.packages where is_active;` → 5 baris, dan
+`select code from public.library_items where kind = 'theme';` → `safir`.
+Tema baru ditambahkan lewat migrasi berikutnya.
 
 Harga bisa diubah kapan saja, misalnya:
 `update public.packages set price_idr = 125000 where code = 'basic';`
@@ -328,7 +328,7 @@ sender Brevo.
 | Gejala | Penyebab umum | Solusi |
 |---|---|---|
 | Build Netlify gagal saat `pnpm install` | versi pnpm | cek log; `packageManager` di `package.json` menentukan versi pnpm |
-| Build gagal saat prerender `/paket` atau `/contoh` | env Supabase salah / katalog belum diisi | cek 3 env Supabase di Netlify, jalankan Langkah 2.3 |
+| Build gagal saat prerender `/paket` atau `/contoh` | env Supabase salah / migrasi belum dipasang | cek 3 env Supabase di Netlify, jalankan Langkah 2.2 |
 | Login berhasil tapi langsung keluar | `NEXT_PUBLIC_SITE_URL` tidak sama dengan alamat situs | samakan, deploy ulang |
 | Admin tidak bisa buka `/admin` | Auth hook belum dipasang / belum login ulang | Langkah 2.4 poin 2, lalu keluar-masuk |
 | Link reset password ditolak | Redirect URL belum terdaftar | tambahkan `.../auth/callback**` |

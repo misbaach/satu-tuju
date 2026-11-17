@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { firstSearchParam } from "@/app/_shared/search-params";
+import { IntentLink } from "@/components/app/intent-link";
 import { OrderStatusBadge } from "@/components/order/order-status-badge";
 import { BUTTON_CLASSES } from "@/components/ui/button-styles";
 import { formatRupiah } from "@/components/ui/format";
@@ -118,7 +119,7 @@ async function SearchBodies({ q }: { readonly q: string }) {
           <ul className="divide-y divide-line">
             {orderItems.map((order) => (
               <li key={order.id}>
-                <Link
+                <IntentLink
                   href={adminOrderPath(order.id)}
                   className="flex flex-wrap items-center justify-between gap-2 py-3 hover:bg-gold-soft"
                 >
@@ -132,7 +133,7 @@ async function SearchBodies({ q }: { readonly q: string }) {
                     </span>
                   </span>
                   <OrderStatusBadge status={order.status} />
-                </Link>
+                </IntentLink>
               </li>
             ))}
           </ul>
@@ -160,7 +161,7 @@ async function SearchBodies({ q }: { readonly q: string }) {
           <ul className="divide-y divide-line">
             {invitationItems.map((invitation) => (
               <li key={invitation.id}>
-                <Link
+                <IntentLink
                   href={adminInvitationPath(invitation.id)}
                   className="flex flex-wrap items-center justify-between gap-2 py-3 hover:bg-gold-soft"
                 >
@@ -175,7 +176,7 @@ async function SearchBodies({ q }: { readonly q: string }) {
                     </span>
                   </span>
                   <ProductionStatusBadge status={invitation.status} />
-                </Link>
+                </IntentLink>
               </li>
             ))}
           </ul>

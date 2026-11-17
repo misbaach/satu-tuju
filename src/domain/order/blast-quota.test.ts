@@ -15,7 +15,7 @@ describe("calculateTotalBlastQuota", () => {
     expect(calculateTotalBlastQuota(200, [100, 300])).toBe(600);
   });
 
-  it.each([0, -100, 50, 150, 100.5])("rejects add-on amount %s", (amount) => {
+  it.each([0, -100, 30, 120, 100.5])("rejects add-on amount %s", (amount) => {
     expect(() => calculateTotalBlastQuota(100, [amount])).toThrow(
       InvalidBlastAddonError,
     );

@@ -23,6 +23,7 @@ const invitation: ManagedInvitation = {
   ownerId: owner.id,
   publishedAt: null,
   shareMessage: null,
+  featureKeys: ["smart_reminder"],
 };
 
 const ATTENDING = "6f1c1d4e-3a52-4d0a-9d55-0f7e7b0c1a01";
@@ -49,7 +50,7 @@ function guest(id: string, status: "attending" | "not_attending"): GuestView {
   };
 }
 
-function setup() {
+function setup(target: ManagedInvitation = invitation) {
   const messaging: MessagingRepository = {
     listTemplates: vi.fn(async () => [
       {
@@ -87,7 +88,7 @@ function setup() {
   } as unknown as GuestRepository;
   const service = new MessagingService(
     {
-      findById: async (id) => (id === invitation.id ? invitation : null),
+      findById: async (id) => (id === target.id ? target : null),
       updateShareMessage: vi.fn(),
     },
     guests,
@@ -131,6 +132,24 @@ describe("MessagingService templates", () => {
 });
 
 describe("MessagingService schedules", () => {
+  it("keeps smart reminders to the Pro package", async () => {
+    const medium = { ...invitation, featureKeys: ["wa_blast", "guest_entry"] };
+    const { service, messaging } = setup(medium);
+    expect(
+      await service.schedule(admin, medium.id, {
+        kind: "reminder",
+        all: true,
+        offsetDays: "3",
+        sendTime: "20:45",
+        templateKey: "builtin:reminder-english",
+      }),
+    ).toEqual({
+      kind: "invalid",
+      message: "Smart reminder hanya untuk paket Pro.",
+    });
+    expect(messaging.saveSchedules).not.toHaveBeenCalled();
+  });
+
   it("schedules every attending guest not sent to yet", async () => {
     const { service, messaging } = setup();
     expect(

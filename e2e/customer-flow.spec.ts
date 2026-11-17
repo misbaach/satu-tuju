@@ -3,7 +3,7 @@ import { DEMO_ACCOUNTS, signIn, uniqueSuffix } from "./helpers";
 
 const CUSTOMER = DEMO_ACCOUNTS.customer;
 
-test("customer orders, pays, sends data, and uploads the guest book", async ({
+test("customer orders and pays, the team fills the data, the customer writes guests", async ({
   page,
 }) => {
   await signIn(page, CUSTOMER);
@@ -47,9 +47,8 @@ test("customer orders, pays, sends data, and uploads the guest book", async ({
   await page.waitForURL(/\/dashboard\/undangan\/[0-9a-f-]+\/tamu$/);
   const invitationId = page.url().split("/").at(-2) ?? "";
 
-  // Customer fills the invitation data.
-  await signIn(page, CUSTOMER);
-  await page.goto(`/akun/undangan/${invitationId}/data`);
+  // The team fills in the invitation data from the customer's chat.
+  await page.goto(`/admin/undangan/${invitationId}`);
   await expect(
     page.getByRole("heading", { name: "Data undangan" }),
   ).toBeVisible();
@@ -71,7 +70,18 @@ test("customer orders, pays, sends data, and uploads the guest book", async ({
   await secondEvent.getByText("Acara 2").click();
   await secondEvent.getByRole("checkbox", { name: "Hapus acara ini" }).check();
   await page.getByRole("button", { name: "Simpan data undangan" }).click();
-  await expect(page.getByText("Data undangan tersimpan.")).toBeVisible();
+  await expect(
+    page.getByText("Data undangan tersimpan.").first(),
+  ).toBeVisible();
+
+  // The customer has no data form, only the status page and the guest list.
+  await signIn(page, CUSTOMER);
+  await page.goto(`/akun/undangan/${invitationId}`);
+  await expect(page.getByRole("link", { name: "Data undangan" })).toHaveCount(
+    0,
+  );
+  await page.getByText("Data undangan", { exact: true }).click();
+  await expect(page.getByText("Andi Pratama")).toBeVisible();
 
   // Customer uploads the filled guest-book template.
   const guestName = `Tamu Customer ${uniqueSuffix()}`;

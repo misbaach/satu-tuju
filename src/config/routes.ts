@@ -47,18 +47,17 @@ export function signUpPath(returnTo?: string): string {
     : ROUTES.signUp;
 }
 
-/** All invitations of the signed-in customer, independent of their orders. */
-export const customerInvitationsPath = `${ROUTES.customer}/undangan`;
-
-/** All orders for the signed-in customer. */
-export const customerOrdersPath = `${ROUTES.customer}/pesanan`;
-
 /** Package comparison inside the customer area (signed-in header). */
 export const customerPackagesPath = `${ROUTES.customer}/paket`;
 
 /** "Riwayat Pesanan" for the customer; admins are sent to the console. */
 export function customerOrderPath(orderId: string): string {
   return `${ROUTES.customer}/pesanan/${encodeURIComponent(orderId)}`;
+}
+
+/** Printable receipt of a paid order ("Kuitansi"). */
+export function customerReceiptPath(orderId: string): string {
+  return `${customerOrderPath(orderId)}/kuitansi`;
 }
 
 /** Review one package before the order is created; `packageCode` preselects it. */
@@ -72,17 +71,18 @@ export function customerNewOrderPath(packageCode?: string): string {
 /** Query param for the package being reviewed on the new-order page. */
 export const PACKAGE_CODE_PARAM = "paket";
 
-/** The customer's workspace for one invitation. */
-export function customerInvitationPath(invitationId: string): string {
-  return `${ROUTES.customer}/undangan/${encodeURIComponent(invitationId)}`;
+/** The customer's workspace for one invitation, by its link name: /akun/undangan/opie-rena. */
+export function customerInvitationPath(slug: string): string {
+  return `${ROUTES.customer}/undangan/${encodeURIComponent(slug)}`;
 }
 
-export function customerBriefPath(invitationId: string): string {
-  return `${customerInvitationPath(invitationId)}/data`;
+export function customerGuestBookPath(slug: string): string {
+  return `${customerInvitationPath(slug)}/tamu`;
 }
 
-export function customerGuestBookPath(invitationId: string): string {
-  return `${customerInvitationPath(invitationId)}/tamu`;
+/** "RSVP & ucapan": who answered, and the wishes. */
+export function customerResponsesPath(slug: string): string {
+  return `${customerInvitationPath(slug)}/rsvp`;
 }
 
 /** Guest list of one invitation (team only). */
@@ -155,16 +155,32 @@ export function adminOrderPath(orderId: string): string {
   return `${ROUTES.adminOrders}/${encodeURIComponent(orderId)}`;
 }
 
+/** The order's transfer proof (redirects to a short-lived signed link). */
+export function adminOrderProofPath(orderId: string): string {
+  return `${adminOrderPath(orderId)}/bukti`;
+}
+
 export function adminInvitationPath(invitationId: string): string {
   return `${ROUTES.adminInvitations}/${encodeURIComponent(invitationId)}`;
 }
 
-export function themePreviewPath(themeCode: string): string {
-  return `${ROUTES.gallery}/${encodeURIComponent(themeCode)}`;
-}
-
 /** Query param used by "Coba Nama Tamu" on theme previews. */
 export const PREVIEW_GUEST_NAME_PARAM = "nama";
+
+/** Theme previews: `?motion=full` shows the Full Motion version. */
+export const PREVIEW_MOTION_PARAM = "motion";
+
+export function themePreviewPath(
+  themeCode: string,
+  options: { readonly fullMotion?: boolean; readonly guestName?: string } = {},
+): string {
+  const params = new URLSearchParams();
+  if (options.fullMotion) params.set(PREVIEW_MOTION_PARAM, "full");
+  if (options.guestName)
+    params.set(PREVIEW_GUEST_NAME_PARAM, options.guestName);
+  const query = params.toString();
+  return `${ROUTES.gallery}/${encodeURIComponent(themeCode)}${query ? `?${query}` : ""}`;
+}
 
 /** Paths that require a signed-in user (checked optimistically in src/proxy.ts). */
 export const PROTECTED_PREFIXES: readonly string[] = [

@@ -5,6 +5,7 @@ import {
   adminInvitationPath,
   editorPath,
   guestListPath,
+  ROUTES,
   sharePath,
 } from "@/config/routes";
 
@@ -13,7 +14,7 @@ export const TEAM_STEPS = ["brief", "content", "guests", "share"] as const;
 export type TeamStep = (typeof TEAM_STEPS)[number];
 
 export const TEAM_STEP_LABELS: Readonly<Record<TeamStep, string>> = {
-  brief: "Data customer",
+  brief: "Data undangan",
   content: "Editor",
   guests: "Daftar tamu",
   share: "Kirim & pengingat",
@@ -32,7 +33,7 @@ export function teamStepHref(step: TeamStep, invitationId: string): string {
   }
 }
 
-/** Step bar on the team's workspace pages (editor, guest list, share). */
+/** Step pills of the team's workspace (see the admin mockups). */
 export function InvitationStepNav({
   invitationId,
   current,
@@ -42,17 +43,18 @@ export function InvitationStepNav({
 }) {
   return (
     <nav aria-label="Langkah pengerjaan" className="min-w-0">
-      <ol className="flex flex-wrap items-center gap-1">
+      <ol className="no-scrollbar flex items-center gap-1 overflow-x-auto">
         {TEAM_STEPS.map((step, index) => (
           <li key={step} className="shrink-0">
             <Link
               href={teamStepHref(step, invitationId)}
+              prefetch
               aria-current={step === current ? "step" : undefined}
-              className="relative inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-transparent px-3 text-sm text-ink-soft transition-colors duration-150 hover:bg-muted hover:text-ink aria-[current=step]:border-ink aria-[current=step]:bg-gold-soft aria-[current=step]:font-semibold aria-[current=step]:text-ink aria-[current=step]:shadow-hard-sm"
+              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-transparent px-3 text-sm whitespace-nowrap text-ink-soft transition-colors duration-150 hover:bg-surface hover:text-ink aria-[current=step]:border-gold aria-[current=step]:bg-gold-soft aria-[current=step]:font-semibold aria-[current=step]:text-ink"
             >
               <span
                 aria-hidden="true"
-                className="flex size-6 items-center justify-center rounded-full border-2 border-current text-xs font-bold"
+                className="flex size-6 items-center justify-center rounded-full border border-current text-xs"
               >
                 {index + 1}
               </span>
@@ -63,5 +65,26 @@ export function InvitationStepNav({
         ))}
       </ol>
     </nav>
+  );
+}
+
+/** Top of every workspace page: the way back to the queue, then the steps. */
+export function WorkspaceSteps({
+  invitationId,
+  current,
+}: {
+  readonly invitationId: string;
+  readonly current: TeamStep;
+}) {
+  return (
+    <div className="space-y-2">
+      <Link
+        href={ROUTES.adminInvitations}
+        className="inline-flex min-h-9 items-center text-sm text-ink-soft underline underline-offset-4 hover:text-ink"
+      >
+        ← Semua undangan
+      </Link>
+      <InvitationStepNav invitationId={invitationId} current={current} />
+    </div>
   );
 }

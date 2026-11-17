@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cacheLife, cacheTag } from "next/cache";
 import Form from "next/form";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -18,14 +19,16 @@ import { CopyTextButton } from "@/components/ui/copy-text-button";
 import { FormAlert } from "@/components/ui/form-alert";
 import { formatNumber } from "@/components/ui/format";
 import { Pagination, pageCountFor } from "@/components/ui/pagination";
+import { PackageNotice } from "@/components/workspace/package-notice";
 import {
   sendingTabs,
   WorkspaceTabs,
 } from "@/components/workspace/workspace-tabs";
-import { requireProfile } from "@/composition/auth";
+import { getProfileInPrivateCache, requireAdmin } from "@/composition/auth";
 import { getConsultationChatUrl } from "@/composition/catalog";
 import { getGuestService } from "@/composition/guests";
 import { getMessagingService } from "@/composition/messaging";
+import { PRIVATE_PAGES_TAG } from "@/composition/private-pages";
 import { getProductionService } from "@/composition/production";
 import { toSiteUrl } from "@/composition/site";
 import {
@@ -35,6 +38,7 @@ import {
   sharePath,
 } from "@/config/routes";
 import { isAdmin } from "@/domain/account/profile";
+import { packageScope } from "@/domain/catalog/package-scope";
 import {
   buildGuestInvitationPath,
   buildInvitationPath,
@@ -64,41 +68,79 @@ export default function SharePage(props: Props) {
   return <Share {...props} />;
 }
 
-async function Share({ params, searchParams }: Props) {
-  const [actor, { id }, query] = await Promise.all([
-    requireProfile(),
-    params,
-    searchParams,
-  ]);
+/**
+ * Cached per session ("use cache: private") so the step link can prepare the page before
+ * the click; at most 30 seconds old, and cleared by any save.
+ */
+async function loadShare(id: string, guestFilter: GuestListFilter) {
+  "use cache: private";
+  cacheLife({ stale: 30 });
+  cacheTag(PRIVATE_PAGES_TAG);
+  const actor = await getProfileInPrivateCache();
   // Guests and sending are handled by the team.
-  if (!isAdmin(actor)) {
-    notFound();
-  }
+  if (!actor || !isAdmin(actor)) return null;
+  const [service, messaging, production] = await Promise.all([
+    getGuestService("prefetch"),
+    getMessagingService("prefetch"),
+    getProductionService("prefetch"),
+  ]);
+  const [list, templates, found, sentCount] = await Promise.all([
+    service.getGuestList(actor, id, guestFilter, undefined, {
+      withGroups: false,
+    }),
+    messaging.listTemplates(actor, id),
+    production.getWithRsvpSummary(actor, id),
+    service.countSent(actor, id),
+  ]);
+  return { list, templates, found, sentCount };
+}
+
+/** "?tamu=id1,id2": the guests ticked on the list, sent from here. */
+function guestIdsFrom(value: string | string[] | undefined): string[] {
+  return (firstSearchParam(value) ?? "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+async function Share({ params, searchParams }: Props) {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   const filter = guestFilterFrom(query);
   const page = filter.page;
   const search = filter.search;
-  const idsParam = firstSearchParam(query.tamu);
-  const ids = (idsParam ?? "")
-    .split(",")
-    .map((value) => value.trim())
-    .filter(Boolean);
+  const ids = guestIdsFrom(query.tamu);
   const guestFilter = ids.length > 0 ? { ...filter, ids } : filter;
-  const [service, messaging, production] = await Promise.all([
-    getGuestService("render"),
-    getMessagingService("render"),
-    getProductionService("render"),
-  ]);
-  const [list, templates, brief, rsvpSummary, sentCount] = await Promise.all([
-    service.getGuestList(actor, id, guestFilter),
-    messaging.listTemplates(actor, id),
-    production.get(actor, id),
-    production.getRsvpSummary(actor, id),
-    service.countSent(actor, id),
-  ]);
+  const loaded = await loadShare(id, guestFilter);
+  if (!loaded) {
+    await requireAdmin();
+    notFound();
+  }
+  const { list, templates, found, sentCount } = loaded;
+  const brief = found?.invitation ?? null;
+  const rsvpSummary = found ? { stats: found.stats } : null;
   if (!list) {
     notFound();
   }
   const { invitation } = list;
+  // Basic: the customer writes the guests and sends; the team sends on Medium and Pro.
+  if (!packageScope(invitation.featureKeys).teamGuestEntry) {
+    return (
+      <WorkspaceShell invitationId={invitation.id} current="share">
+        <h1 className="text-2xl font-bold text-ink">Kirim undangan</h1>
+        <WorkspaceTabs
+          label="Kirim dan pengingat"
+          tabs={sendingTabs(invitation.id)}
+          current={sharePath(invitation.id)}
+        />
+        <PackageNotice
+          title="Customer mengirim sendiri di paket Basic"
+          body="Di paket Basic, customer menulis daftar tamu dan mengirim undangan sendiri dari akunnya (Daftar tamu). Pengisian dan pengiriman oleh tim termasuk paket Medium dan Pro."
+          backHref={guestListPath(invitation.id)}
+          backLabel="Lihat daftar tamu"
+        />
+      </WorkspaceShell>
+    );
+  }
   const messageBase = brief
     ? messageBaseFrom(brief.briefInput).base
     : { nama_kedua_mempelai: "", tanggal: "", jam: "", lokasi: "" };

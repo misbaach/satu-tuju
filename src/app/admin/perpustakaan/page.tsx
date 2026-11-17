@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cacheLife, cacheTag } from "next/cache";
 import Form from "next/form";
 import Link from "next/link";
 import { firstSearchParam } from "@/app/_shared/search-params";
@@ -8,14 +9,16 @@ import { MiniCover } from "@/components/catalog/mini-cover";
 import { BUTTON_CLASSES } from "@/components/ui/button-styles";
 import { formatDateTime, formatNumber } from "@/components/ui/format";
 import { ChevronRightIcon, PlusIcon, SearchIcon } from "@/components/ui/icons";
-import { requireAdmin } from "@/composition/auth";
+import { getProfileInPrivateCache, requireAdmin } from "@/composition/auth";
 import { getLibraryAdminService } from "@/composition/library";
+import { PRIVATE_PAGES_TAG } from "@/composition/private-pages";
 import {
   adminLibraryItemPath,
   adminNewLibraryItemPath,
   LIBRARY_KIND_PARAM,
   ROUTES,
 } from "@/config/routes";
+import { isAdmin } from "@/domain/account/profile";
 import { AdminPageHeader, Panel } from "../admin-ui";
 import {
   KIND_LABELS,
@@ -25,7 +28,6 @@ import {
 
 export const metadata: Metadata = { title: "Perpustakaan" };
 
-/** Blocking render (see src/app/u/[slug]/page.tsx): the data is fast, a streamed fallback is not. */
 export const instant = false;
 
 type Props = PageProps<"/admin/perpustakaan">;
@@ -81,7 +83,6 @@ function StatusChips({ item }: { readonly item: LibraryItemSummary }) {
   );
 }
 
-/** Name · Kode · Urutan · Status · Diubah (header and rows share it). */
 const COMPONENT_GRID =
   "md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_70px_minmax(0,1.2fr)_minmax(0,1.2fr)_16px] md:items-center md:gap-4";
 
@@ -191,19 +192,34 @@ export default function LibraryPage({ searchParams }: Props) {
   return <Library searchParams={searchParams} />;
 }
 
+async function loadLibrary() {
+  "use cache: private";
+  cacheLife({ stale: 30 });
+  cacheTag(PRIVATE_PAGES_TAG);
+  const admin = await getProfileInPrivateCache();
+  if (!admin || !isAdmin(admin)) return null;
+  const service = await getLibraryAdminService("prefetch");
+  const [components, themes] = await Promise.all([
+    service.list(admin, "component"),
+    service.list(admin, "theme"),
+  ]);
+  return { components, themes };
+}
+
 async function Library({ searchParams }: Pick<Props, "searchParams">) {
-  const [admin, query] = await Promise.all([requireAdmin(), searchParams]);
+  const query = await searchParams;
   const kind = kindFromSearchParam(query[LIBRARY_KIND_PARAM]);
   const rawState = firstSearchParam(query.status);
   const state: StateFilter =
     rawState === "active" || rawState === "inactive" ? rawState : "all";
   const search = firstSearchParam(query.q)?.trim() || undefined;
 
-  const service = await getLibraryAdminService("render");
-  const [components, themes] = await Promise.all([
-    service.list(admin, "component"),
-    service.list(admin, "theme"),
-  ]);
+  const data = await loadLibrary();
+  if (!data) {
+    await requireAdmin();
+    return null;
+  }
+  const { components, themes } = data;
   const all = kind === "theme" ? themes : components;
   const shown = all.filter((item) => matches(item, state, search));
   const countFor = (filter: StateFilter) =>

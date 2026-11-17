@@ -60,9 +60,9 @@ select throws_ok(
 
 select throws_ok(
   $$ insert into public.order_addons (order_id, type, blast_amount, price_idr)
-     values ('20000000-0000-0000-0000-0000000000a1', 'blast_quota', 150, 0) $$,
+     values ('20000000-0000-0000-0000-0000000000a1', 'blast_quota', 120, 0) $$,
   '23514', null,
-  'blast add-ons must be a multiple of 100'
+  'blast add-ons must be a multiple of 50'
 );
 
 select matches(

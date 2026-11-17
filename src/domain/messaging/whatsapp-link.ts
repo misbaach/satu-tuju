@@ -28,17 +28,15 @@ export function buildWhatsAppChatUrl(
   return `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
 }
 
-/** For guests without a number: WhatsApp opens with the message and lets you pick the chat. */
-export function buildWhatsAppShareUrl(message: string): string {
-  return `https://wa.me/?text=${encodeURIComponent(message)}`;
-}
-
-/** Opens the guest's chat, or lets the sender pick one when there is no number. */
+/**
+ * "Kirim WA" to a guest: api.whatsapp.com/send?phone=<nomor>&text=<pesan>. Without a
+ * number the phone stays empty, and WhatsApp lets the sender pick the chat.
+ */
 export function whatsAppUrlFor(
   phoneNumber: string | null,
   message: string,
 ): string {
-  return phoneNumber
-    ? buildWhatsAppChatUrl(phoneNumber, message)
-    : buildWhatsAppShareUrl(message);
+  const phone =
+    phoneNumber && isValidPhoneNumber(phoneNumber) ? phoneNumber : "";
+  return `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(message)}`;
 }

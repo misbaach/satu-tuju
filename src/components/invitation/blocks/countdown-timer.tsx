@@ -49,7 +49,12 @@ export function CountdownTimer({ target }: { readonly target: string }) {
           key={label}
           className="rounded-xl bg-(--inv-primary) px-2 py-3 text-white"
         >
-          <span className="block text-2xl font-semibold tabular-nums">
+          {/* A new key per value replays the Full Motion flip (motion.css). */}
+          <span
+            key={value ?? "none"}
+            data-part="count"
+            className="block text-2xl font-semibold tabular-nums"
+          >
             {value ?? "–"}
           </span>
           <span className="text-xs">{label}</span>

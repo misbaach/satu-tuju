@@ -1,3 +1,4 @@
+import { assetUrl } from "@/domain/invitation/asset-url";
 import type { ImageAsset } from "@/domain/invitation/block-schemas";
 
 /**
@@ -18,7 +19,7 @@ export function StorageImage({
   return (
     // biome-ignore lint/performance/noImgElement: see component comment
     <img
-      src={`${assetBaseUrl}${image.path}`}
+      src={assetUrl(image.path, assetBaseUrl)}
       alt={image.alt}
       width={image.width}
       height={image.height}
@@ -63,7 +64,7 @@ export function ResponsiveImage({
     <picture>
       <source
         media="(min-width: 768px)"
-        srcSet={`${assetBaseUrl}${desktop.path}`}
+        srcSet={assetUrl(desktop.path, assetBaseUrl)}
         width={desktop.width}
         height={desktop.height}
       />

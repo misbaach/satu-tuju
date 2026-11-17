@@ -3,27 +3,19 @@ import type {
   AdminOverview,
   OrderView,
 } from "@/application/order/order-repository";
+import { IntentLink } from "@/components/app/intent-link";
 import {
   ORDER_STATUS_DOT,
   ORDER_STATUS_LABELS,
+  OrderStatusBadge,
 } from "@/components/order/order-status-badge";
 import { formatNumber, formatRupiah } from "@/components/ui/format";
-import { ChevronRightIcon } from "@/components/ui/icons";
-import {
-  PRODUCTION_STATUS_DOT,
-  PRODUCTION_STATUS_LABELS,
-} from "@/components/workspace/production-status-badge";
-import {
-  adminLibraryPath,
-  adminNewLibraryItemPath,
-  ROUTES,
-} from "@/config/routes";
+import { PRODUCTION_STATUS_LABELS } from "@/components/workspace/production-status-badge";
+import { adminOrderPath, ROUTES } from "@/config/routes";
 import type { ProductionStatus } from "@/domain/invitation/production";
 import { ORDER_STATUSES, type OrderStatus } from "@/domain/order/order-status";
-import { Metric, Panel } from "./admin-ui";
-import { OrderTable } from "./pesanan/order-table";
-
-const RECENT_ORDERS = 8;
+import { Metric, PANEL_LINK, Panel } from "./admin-ui";
+import { amountOf, OrderActionLink, ProofNote } from "./pesanan/order-table";
 
 /** Invitation statuses on the overview, the team's work first. */
 const PRODUCTION_ROWS: readonly ProductionStatus[] = [
@@ -33,16 +25,13 @@ const PRODUCTION_ROWS: readonly ProductionStatus[] = [
   "awaiting_brief",
 ];
 
-const SHORTCUTS = [
-  { href: adminNewLibraryItemPath("theme"), label: "Tambah tema baru" },
-  { href: adminNewLibraryItemPath("component"), label: "Tambah komponen" },
-  { href: adminLibraryPath("theme"), label: "Kelola tema" },
-  { href: ROUTES.adminNewOrder, label: "Catat pesanan manual" },
-  { href: ROUTES.gallery, label: "Lihat galeri publik" },
-] as const;
-
-const LINK_ACTION =
-  "inline-flex min-h-11 items-center text-sm font-medium text-ink underline underline-offset-4";
+const SHORT_TIME = new Intl.DateTimeFormat("id-ID", {
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Asia/Jakarta",
+});
 
 export function OverviewMetrics({
   overview,
@@ -52,17 +41,17 @@ export function OverviewMetrics({
   readonly counts: Readonly<Record<OrderStatus, number>>;
 }) {
   return (
-    <div className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
+    <div className="mb-5 grid grid-cols-2 gap-4 xl:grid-cols-4">
       <Metric
         label="Pendapatan bulan ini"
         value={formatRupiah(overview.revenueThisMonthIdr)}
-        hint="Dari pembayaran yang sudah diverifikasi"
+        hint="Dari pembayaran terverifikasi"
         tone="gold"
       />
       <Metric
         label="Pesanan bulan ini"
         value={formatNumber(overview.ordersThisMonth)}
-        hint={`${formatNumber(counts.awaiting_payment)} masih menunggu pembayaran`}
+        hint={`${formatNumber(counts.awaiting_payment)} menunggu pembayaran`}
       />
       <Metric
         label="Undangan tayang"
@@ -72,53 +61,88 @@ export function OverviewMetrics({
       <Metric
         label="Customer terdaftar"
         value={formatNumber(overview.customers)}
+        hint="Akun aktif"
       />
     </div>
   );
 }
 
-export function OverviewQueues({
+/** "Perlu tindakan": proofs to check first, then paid orders to start. */
+export function OverviewQueue({
   queue,
   pendingTotal,
-  recentOrders,
   verifyHref,
 }: {
   readonly queue: readonly OrderView[];
   readonly pendingTotal: number;
-  readonly recentOrders: readonly OrderView[];
   readonly verifyHref: string;
 }) {
   return (
-    <div className="min-w-0 space-y-5">
-      <Panel
-        title={`Perlu tindakan (${formatNumber(pendingTotal)})`}
-        actions={
-          <Link href={verifyHref} className={LINK_ACTION}>
-            Lihat semua
-          </Link>
-        }
-        flush
-      >
-        <OrderTable
-          orders={queue}
-          empty="Tidak ada yang perlu dicek. Bukti transfer baru akan muncul di sini."
-        />
-      </Panel>
-      <Panel
-        title="Pesanan terbaru"
-        actions={
-          <Link href={ROUTES.adminOrders} className={LINK_ACTION}>
-            Semua pesanan
-          </Link>
-        }
-        flush
-      >
-        <OrderTable
-          orders={recentOrders.slice(0, RECENT_ORDERS)}
-          empty="Belum ada pesanan."
-        />
-      </Panel>
-    </div>
+    <Panel
+      title={
+        <span className="inline-flex items-center gap-2">
+          Perlu tindakan
+          {pendingTotal > 0 ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-gold-soft px-2 py-0.5 text-sm font-semibold text-[#8a5a00]">
+              <span
+                aria-hidden="true"
+                className="size-1.5 rounded-full bg-current"
+              />
+              {formatNumber(pendingTotal)}
+            </span>
+          ) : null}
+        </span>
+      }
+      actions={
+        <Link href={verifyHref} className={PANEL_LINK}>
+          Lihat semua
+        </Link>
+      }
+      flush
+    >
+      {queue.length === 0 ? (
+        <p className="px-5 py-12 text-center text-sm text-ink-soft">
+          Tidak ada yang perlu dicek. Bukti transfer baru akan muncul di sini.
+        </p>
+      ) : (
+        <ul className="divide-y divide-line">
+          {queue.map((order) => (
+            <li
+              key={order.id}
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-5 py-4 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto_130px]"
+            >
+              <div className="min-w-0">
+                <IntentLink
+                  href={adminOrderPath(order.id)}
+                  className="block truncate font-semibold text-ink hover:underline hover:underline-offset-4"
+                >
+                  {order.customer.fullName || order.customer.email}
+                </IntentLink>
+                <p className="truncate font-mono text-xs whitespace-nowrap text-ink-soft">
+                  #{order.id.slice(0, 8)} ·{" "}
+                  {SHORT_TIME.format(new Date(order.createdAt))}
+                </p>
+              </div>
+              <div className="text-sm max-md:col-span-2 max-md:row-start-2">
+                <p className="text-ink">{order.package.name}</p>
+                <p className="whitespace-nowrap">
+                  <strong className="font-bold text-ink tabular-nums">
+                    {amountOf(order)}
+                  </strong>{" "}
+                  · <ProofNote order={order} />
+                </p>
+              </div>
+              <div className="max-md:col-start-2 max-md:row-start-1">
+                <OrderStatusBadge status={order.status} />
+              </div>
+              <div className="max-md:col-span-2">
+                <OrderActionLink order={order} className="w-full" />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
   );
 }
 
@@ -131,41 +155,42 @@ export function OverviewStatusPanel({
 }) {
   return (
     <Panel title={`Status pesanan · ${formatNumber(totalOrders)}`}>
-      <ul className="space-y-2.5">
-        {ORDER_STATUSES.map((status) => {
-          const count = counts[status];
-          const share = totalOrders > 0 ? (count / totalOrders) * 100 : 0;
-          return (
-            <li key={status}>
-              <Link
-                href={`${ROUTES.adminOrders}?status=${status}`}
-                className="group block"
-              >
-                <span className="flex items-center justify-between gap-2 text-sm">
-                  <span className="flex items-center gap-2 text-ink group-hover:underline group-hover:underline-offset-4">
-                    <span
-                      aria-hidden="true"
-                      className={`size-2 rounded-full ${ORDER_STATUS_DOT[status]}`}
-                    />
-                    {ORDER_STATUS_LABELS[status]}
-                  </span>
-                  <span className="font-semibold text-ink tabular-nums">
-                    {formatNumber(count)}
-                  </span>
-                </span>
+      {/* One bar split by status: the share of each at a glance. */}
+      <div aria-hidden="true" className="mb-4 flex h-2 gap-1">
+        {totalOrders === 0 ? (
+          <span className="h-full flex-1 rounded-full bg-muted" />
+        ) : (
+          ORDER_STATUSES.filter((status) => counts[status] > 0).map(
+            (status) => (
+              <span
+                key={status}
+                className={`h-full rounded-full ${ORDER_STATUS_DOT[status]}`}
+                style={{ flexGrow: counts[status] }}
+              />
+            ),
+          )
+        )}
+      </div>
+      <ul className="space-y-1">
+        {ORDER_STATUSES.map((status) => (
+          <li key={status}>
+            <Link
+              href={`${ROUTES.adminOrders}?status=${status}`}
+              className="group flex min-h-10 items-center justify-between gap-2 text-[15px]"
+            >
+              <span className="flex items-center gap-2.5 text-ink group-hover:underline group-hover:underline-offset-4">
                 <span
                   aria-hidden="true"
-                  className="mt-1 block h-2 overflow-hidden rounded-full border border-ink bg-muted"
-                >
-                  <span
-                    className={`block h-full ${ORDER_STATUS_DOT[status]}`}
-                    style={{ width: `${share}%` }}
-                  />
-                </span>
-              </Link>
-            </li>
-          );
-        })}
+                  className={`size-2 rounded-full ${ORDER_STATUS_DOT[status]}`}
+                />
+                {ORDER_STATUS_LABELS[status]}
+              </span>
+              <span className="font-semibold text-ink tabular-nums">
+                {formatNumber(counts[status])}
+              </span>
+            </Link>
+          </li>
+        ))}
       </ul>
     </Panel>
   );
@@ -180,49 +205,23 @@ export function OverviewProductionPanel({
     <Panel
       title="Pengerjaan undangan"
       actions={
-        <Link href={ROUTES.adminInvitations} className={LINK_ACTION}>
+        <Link href={ROUTES.adminInvitations} className={PANEL_LINK}>
           Buka antrean
         </Link>
       }
     >
-      <ul className="-my-1 divide-y divide-line">
+      <ul className="space-y-1">
         {PRODUCTION_ROWS.map((status) => (
           <li key={status}>
             <Link
               href={`${ROUTES.adminInvitations}?status=${status}`}
-              className="group flex min-h-11 items-center justify-between gap-2 text-sm"
+              className="group flex min-h-10 items-center justify-between gap-2 text-[15px]"
             >
-              <span className="flex items-center gap-2 text-ink group-hover:underline group-hover:underline-offset-4">
-                <span
-                  aria-hidden="true"
-                  className={`size-2 rounded-full ${PRODUCTION_STATUS_DOT[status]}`}
-                />
+              <span className="text-ink group-hover:underline group-hover:underline-offset-4">
                 {PRODUCTION_STATUS_LABELS[status]}
               </span>
               <span className="font-semibold text-ink tabular-nums">
                 {formatNumber(work[status])}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Panel>
-  );
-}
-
-export function OverviewShortcuts() {
-  return (
-    <Panel title="Pintasan">
-      <ul className="-my-1 divide-y divide-line">
-        {SHORTCUTS.map((item) => (
-          <li key={item.href}>
-            <Link
-              href={item.href}
-              className="group flex min-h-11 items-center justify-between text-sm font-medium text-ink"
-            >
-              {item.label}
-              <span className="text-ink-soft transition-transform duration-150 group-hover:translate-x-0.5">
-                <ChevronRightIcon />
               </span>
             </Link>
           </li>

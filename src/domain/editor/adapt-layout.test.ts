@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adaptLayoutToEntitlements } from "./adapt-layout";
+import { adaptLayoutToEntitlements, startWithFullMotion } from "./adapt-layout";
 import { ADMIN_ENTITLEMENTS, customerEntitlements } from "./entitlements";
 
 const photo = { path: "invitation-media/i/p.webp", width: 10, height: 10 };
@@ -9,7 +9,9 @@ const basic = customerEntitlements({
   includesPhotos: false,
   includesCountdown: false,
   includesAdvancedMedia: false,
+  includesLoveStory: false,
   maxPhotos: null,
+  includesFullMotion: false,
   hasCustomizationAddon: false,
 });
 
@@ -59,5 +61,32 @@ describe("adaptLayoutToEntitlements", () => {
   it("leaves non-layout data untouched", () => {
     expect(adaptLayoutToEntitlements(null, basic)).toBeNull();
     expect(adaptLayoutToEntitlements({}, basic)).toEqual({});
+  });
+});
+
+describe("motion", () => {
+  const fullTheme = {
+    root: { props: { motion: "full", palette: { primary: "#123456" } } },
+    content: [],
+  };
+
+  it("turns Full Motion off for packages without it", () => {
+    expect(adaptLayoutToEntitlements(fullTheme, basic)).toEqual({
+      root: { props: { motion: "standard", palette: { primary: "#123456" } } },
+      content: [],
+    });
+  });
+
+  it("keeps Full Motion for packages that include it", () => {
+    expect(
+      adaptLayoutToEntitlements(fullTheme, { ...basic, fullMotion: true }),
+    ).toEqual(fullTheme);
+  });
+
+  it("starts a Full Motion order with motion on", () => {
+    expect(startWithFullMotion({ content: [] })).toEqual({
+      root: { props: { motion: "full" } },
+      content: [],
+    });
   });
 });

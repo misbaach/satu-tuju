@@ -22,6 +22,7 @@ const invitation: ManagedInvitation = {
   ownerId: owner.id,
   publishedAt: null,
   shareMessage: null,
+  featureKeys: [],
 };
 const WISH_ID = "6f1c1d4e-3a52-4d0a-9d55-0f7e7b0c1a01";
 

@@ -14,6 +14,11 @@ const DECOR_OPTIONS = [
     title: "Ornamen Jawa (gunungan & batik)",
   },
   { value: "floral", label: "Bunga", title: "Ornamen bunga" },
+  {
+    value: "safir",
+    label: "Safir",
+    title: "Navy, bunga biru & amplop segel emas",
+  },
 ] as const;
 
 /** A template is "in use" while its colours, fonts and ornaments are unchanged. */

@@ -9,10 +9,10 @@ import {
   SupabaseInvitationEditorRepository,
 } from "@/infrastructure/supabase/supabase-editor-repositories";
 import { invitationCacheTags } from "./public-invitation";
-import { createUserClient } from "./user-client";
+import { type ClientContext, createUserClient } from "./user-client";
 
 export async function getEditorService(
-  context: "render" | "mutation",
+  context: ClientContext,
 ): Promise<InvitationEditorService> {
   const supabase = await createUserClient(context);
   return new InvitationEditorService(

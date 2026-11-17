@@ -1,6 +1,7 @@
 import "server-only";
 import type { Metadata } from "next";
 import type { PublicInvitation } from "@/application/invitation/public-invitation-service";
+import { assetUrl } from "@/domain/invitation/asset-url";
 import { env } from "@/infrastructure/env";
 import { PUBLIC_ASSET_BASE_URL } from "./assets";
 
@@ -21,7 +22,13 @@ export function invitationMetadata(invitation: PublicInvitation): Metadata {
     ? `${props.title} · ${props.dateText}`
     : `Undangan pernikahan digital dari ${SITE_NAME}.`;
   const image = props?.backgroundImage ?? props?.backgroundImageMobile;
-  const imageUrl = image ? `${PUBLIC_ASSET_BASE_URL}${image.path}` : undefined;
+  // Link previews need an absolute URL, also for images shipped in `public/`.
+  const imageUrl = image
+    ? new URL(
+        assetUrl(image.path, PUBLIC_ASSET_BASE_URL),
+        env.siteUrl,
+      ).toString()
+    : undefined;
   const url = new URL(`/u/${invitation.slug}`, env.siteUrl).toString();
 
   return {

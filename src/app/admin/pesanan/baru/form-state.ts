@@ -5,6 +5,8 @@ import type { FieldErrors } from "@/application/shared/validation";
 export interface CreateOrderFormValues {
   readonly customerEmail: string;
   readonly packageId: string;
+  /** "Harga paket final" (Medium, Pro). */
+  readonly packagePriceIdr: string;
   readonly blastAddonAmount: string;
   readonly blastAddonPriceIdr: string;
   readonly includeCustomization: boolean;
@@ -21,6 +23,7 @@ export const INITIAL_CREATE_ORDER_STATE: CreateOrderFormState = {
   values: {
     customerEmail: "",
     packageId: "",
+    packagePriceIdr: "",
     blastAddonAmount: "0",
     blastAddonPriceIdr: "0",
     includeCustomization: false,
@@ -36,6 +39,7 @@ export function readCreateOrderForm(formData: FormData): CreateOrderFormValues {
   return {
     customerEmail: text("customerEmail"),
     packageId: text("packageId"),
+    packagePriceIdr: text("packagePriceIdr").replace(/\D/g, ""),
     blastAddonAmount: text("blastAddonAmount"),
     blastAddonPriceIdr: text("blastAddonPriceIdr"),
     includeCustomization: readFormChecked(formData, "includeCustomization"),

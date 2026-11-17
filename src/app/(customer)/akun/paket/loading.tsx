@@ -5,11 +5,8 @@ import {
 
 export default function Loading() {
   return (
-    <RouteSkeleton
-      title="Paket"
-      description="Pilih paket, buat pesanan, lalu bayar."
-    >
-      <div className="grid gap-4 md:grid-cols-3">
+    <RouteSkeleton title="Pilih paket undanganmu">
+      <div className="grid gap-3 md:grid-cols-3">
         <SkeletonPanel rows={4} />
         <SkeletonPanel rows={4} />
         <SkeletonPanel rows={4} />

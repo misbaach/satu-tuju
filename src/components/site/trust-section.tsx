@@ -9,7 +9,7 @@ const POINTS = [
   },
   {
     title: "Link personal per tamu",
-    body: "Assisted & Premium: setiap tamu membuka link yang hanya berlaku untuknya dan langsung menampilkan namanya.",
+    body: "Medium & Pro: setiap tamu membuka link yang hanya berlaku untuknya dan langsung menampilkan namanya.",
   },
   {
     title: "Data tamu tetap privat",
@@ -17,7 +17,7 @@ const POINTS = [
   },
   {
     title: "Tim yang menyusun",
-    body: "Kamu cukup mengisi data dan daftar tamu; tim merapikan tampilan sampai siap tayang.",
+    body: "Kamu cukup mengirim data lewat WhatsApp; tim yang mengisi dan merapikan tampilan sampai siap tayang.",
   },
 ] as const;
 

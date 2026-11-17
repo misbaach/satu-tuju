@@ -19,7 +19,6 @@ export interface SignUpCredentials {
   readonly fullName: string;
 }
 
-/** Port for the identity provider (implemented with Supabase Auth). */
 export interface AuthGateway {
   signUpWithPassword(
     credentials: SignUpCredentials,
@@ -27,13 +26,10 @@ export interface AuthGateway {
   ): Promise<AuthResult<{ readonly needsEmailConfirmation: boolean }>>;
   signInWithPassword(email: string, password: string): Promise<AuthResult>;
   requestPasswordReset(email: string, redirectTo: string): Promise<AuthResult>;
-  /** Sets a new password for the recovery session. */
   updatePassword(password: string): Promise<AuthResult>;
-  /** Returns the provider URL the browser must be sent to. */
   getGoogleSignInUrl(redirectTo: string): Promise<AuthResult<string>>;
   exchangeCodeForSession(code: string): Promise<AuthResult>;
   signOut(): Promise<AuthResult>;
-  /** The signed-in user from the verified session token, or null when signed out. */
   getCurrentIdentity(): Promise<Identity | null>;
 }
 
@@ -41,6 +37,5 @@ export interface Identity {
   readonly id: string;
   readonly email: string;
   readonly fullName: string;
-  /** From the token's role claim; null when the token has none (claim hook not enabled). */
   readonly role: Role | null;
 }

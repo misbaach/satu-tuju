@@ -7,8 +7,8 @@ import type {
   WishEntry,
 } from "@/application/guest/wish-repository";
 import type { WishBook } from "@/application/guest/wish-service";
+import { ActionNotice } from "@/components/ui/action-notice";
 import { BUTTON_CLASSES } from "@/components/ui/button-styles";
-import { FormAlert } from "@/components/ui/form-alert";
 import { formatDateTime } from "@/components/ui/format";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Panel } from "../../admin-ui";
@@ -54,9 +54,11 @@ function WishModerationToggle({
         </SubmitButton>
       </div>
       {state.result ? (
-        <FormAlert tone={state.result.ok ? "success" : "error"}>
-          {state.result.message}
-        </FormAlert>
+        <ActionNotice
+          ok={state.result.ok}
+          message={state.result.message}
+          from={state}
+        />
       ) : null}
     </form>
   );
@@ -186,9 +188,11 @@ function WishModerationList({
         </div>
       </div>
       {result.result ? (
-        <FormAlert tone={result.result.ok ? "success" : "error"}>
-          {result.result.message}
-        </FormAlert>
+        <ActionNotice
+          ok={result.result.ok}
+          message={result.result.message}
+          from={result}
+        />
       ) : null}
       <ul className="mt-3 divide-y divide-line">
         {wishes.map((wish) => (

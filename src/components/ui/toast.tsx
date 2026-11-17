@@ -8,7 +8,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { CloseIcon } from "./icons";
+import { AlertIcon, CheckIcon, CloseIcon } from "./icons";
 
 type ToastTone = "success" | "error" | "info";
 
@@ -22,10 +22,21 @@ const ToastContext = createContext<{
   toast: (message: string, tone?: ToastTone) => void;
 } | null>(null);
 
+/** A small dark bubble; errors in red. The icon repeats the tone for a quick glance. */
 const TONE_CLASSES: Readonly<Record<ToastTone, string>> = {
-  success: "border-success text-success",
-  error: "border-danger text-danger",
-  info: "border-ink text-ink",
+  success: "bg-ink text-white",
+  error: "bg-danger text-white",
+  info: "bg-ink text-white",
+};
+
+const TONE_ICON: Readonly<Record<ToastTone, ReactNode>> = {
+  success: (
+    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-success text-white">
+      <CheckIcon size={14} />
+    </span>
+  ),
+  error: <AlertIcon size={18} />,
+  info: null,
 };
 
 /**
@@ -42,7 +53,12 @@ export function ToastProvider({ children }: { readonly children: ReactNode }) {
   const toast = useCallback(
     (message: string, tone: ToastTone = "success") => {
       const id = Date.now() + Math.random();
-      setItems((current) => [...current.slice(-2), { id, message, tone }]);
+      // The same message twice at once (an effect run twice, a double click) shows once.
+      setItems((current) =>
+        current.some((item) => item.message === message && item.tone === tone)
+          ? current
+          : [...current.slice(-2), { id, message, tone }],
+      );
       window.setTimeout(() => dismiss(id), 4000);
     },
     [dismiss],
@@ -62,14 +78,15 @@ export function ToastProvider({ children }: { readonly children: ReactNode }) {
           <div
             key={item.id}
             role={item.tone === "error" ? "alert" : "status"}
-            className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border-2 bg-surface p-3 text-sm shadow-hard ${TONE_CLASSES[item.tone]}`}
+            className={`toast-in pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl py-2 pr-2 pl-4 text-sm font-medium shadow-[0_8px_24px_rgb(24_20_17/0.22)] ${TONE_CLASSES[item.tone]}`}
           >
-            <p className="min-w-0 flex-1 leading-relaxed">{item.message}</p>
+            {TONE_ICON[item.tone]}
+            <p className="min-w-0 flex-1 leading-snug">{item.message}</p>
             <button
               type="button"
               onClick={() => dismiss(item.id)}
               aria-label="Tutup notifikasi"
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-ink-soft hover:bg-muted hover:text-ink"
+              className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/15 hover:text-white"
             >
               <CloseIcon />
             </button>
@@ -86,4 +103,9 @@ export function useToast() {
     throw new Error("useToast must be used inside <ToastProvider>.");
   }
   return value;
+}
+
+/** The same, or null outside the app shells (e.g. the public pages). */
+export function useOptionalToast() {
+  return useContext(ToastContext);
 }

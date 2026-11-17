@@ -1,195 +1,163 @@
 import type { Metadata } from "next";
+import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
-import { CustomerHelpLink } from "@/components/customer/customer-help-link";
-import { OrderRow } from "@/components/customer/order-row";
-import { OrderStatusBadge } from "@/components/order/order-status-badge";
-import { BUTTON_CLASSES } from "@/components/ui/button-styles";
-import { requireCustomer } from "@/composition/auth";
-import { getConsultationChatUrl } from "@/composition/catalog";
-import { getOrderService } from "@/composition/orders";
+import { notFound } from "next/navigation";
+import type { OwnOrderSummary } from "@/application/order/order-repository";
 import {
-  customerInvitationPath,
-  customerInvitationsPath,
-  customerOrderPath,
-  customerOrdersPath,
-  customerPackagesPath,
-  ROUTES,
-} from "@/config/routes";
+  PRIMARY_BUTTON,
+  SOFT_BUTTON,
+  SOFT_CARD,
+} from "@/components/customer/soft-ui";
+import { PlusIcon } from "@/components/ui/icons";
+import { getCustomerInPrivateCache, requireCustomer } from "@/composition/auth";
+import { getDuplicateOrderChatUrl } from "@/composition/catalog";
+import { getGuestService } from "@/composition/guests";
+import { getOrderService } from "@/composition/orders";
+import { PRIVATE_PAGES_TAG } from "@/composition/private-pages";
+import { getProductionService } from "@/composition/production";
+import { customerPackagesPath, ROUTES } from "@/config/routes";
+import {
+  InvitationCard,
+  isPaid,
+  PaymentHistory,
+  PendingOrderCard,
+} from "./_home/cards";
+import { DuplicateWarning } from "./_home/duplicate-warning";
+import { coupleTitle, loadOverview } from "./undangan/[slug]/overview";
 
-export const metadata: Metadata = { title: "Pesanan Saya" };
+export const metadata: Metadata = { title: "Undangan saya" };
 
-/** Blocking render: the loading shell carries the navigation; this page waits for its data. */
+/** Blocking render: this page waits for its data (prefetched from the menu). */
 export const instant = false;
 
-const RECENT_ORDER_COUNT = 3;
+/**
+ * Cached per session ("use cache: private") so the menu link can load it before the
+ * click; at most 30 seconds old, and cleared by any save. Null when the session is not a
+ * customer's (the page then redirects).
+ */
+async function loadHome() {
+  "use cache: private";
+  cacheLife({ stale: 30 });
+  cacheTag(PRIVATE_PAGES_TAG);
+  const customer = await getCustomerInPrivateCache();
+  if (!customer) return null;
+  const [orders, production, guests] = await Promise.all([
+    getOrderService("prefetch").then((service) =>
+      service.listOwnOrderSummaries(customer, 100),
+    ),
+    getProductionService("prefetch"),
+    getGuestService("prefetch"),
+  ]);
+  const overviews = await Promise.all(
+    orders.orders.flatMap((order) =>
+      order.invitation
+        ? [
+            loadOverview(customer, order.invitation.slug, {
+              production,
+              guests,
+            }),
+          ]
+        : [],
+    ),
+  );
+  return {
+    orders: orders.orders,
+    overviews: overviews.filter((item) => item !== null),
+  };
+}
+
+/** Waiting orders of one package, two or more: probably ordered twice by mistake. */
+function duplicatesOf(pending: readonly OwnOrderSummary[]) {
+  const byPackage = Map.groupBy(pending, (order) => order.packageName);
+  return [...byPackage]
+    .filter(([, orders]) => orders.length > 1)
+    .map(([packageName, orders]) => ({
+      packageName,
+      orderIds: orders.map((order) => order.id),
+    }));
+}
 
 export default async function CustomerHomePage() {
-  const customer = await requireCustomer();
-  const service = await getOrderService("render");
-  const orders = await service.listOwnOrderSummaries(customer);
-  const helpUrl = getConsultationChatUrl();
-  const recent = orders.orders.slice(0, RECENT_ORDER_COUNT);
-
-  const unpaid = orders.orders.find(
-    (order) => order.status === "awaiting_payment",
+  const loaded = await loadHome();
+  if (!loaded) {
+    // Not a customer's session: requireCustomer() redirects (sign-in or the admin console).
+    await requireCustomer();
+    notFound();
+  }
+  const { orders, overviews } = loaded;
+  const pending = orders.filter(
+    (order) => !order.invitation && !isPaid(order.status),
   );
-  const verifying = orders.orders.find(
-    (order) => order.status === "awaiting_verification",
+  const coupleByInvitation = new Map(
+    overviews.map((overview) => [
+      overview.invitation.id,
+      overview.invitation.brief ? coupleTitle(overview.invitation) : null,
+    ]),
   );
-  const paidInvitation = orders.orders.find(
-    (order) => order.status === "paid" && order.invitationId,
-  )?.invitationId;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="max-w-2xl space-y-1">
-          <h1 className="text-2xl font-bold text-ink">Pesanan saya</h1>
-          <p className="text-sm text-ink-soft">
-            Bayar, isi data undangan, lalu pantau progresnya di satu tempat.
-          </p>
-        </div>
-        <Link
-          href={customerInvitationsPath}
-          prefetch
-          className="inline-flex min-h-11 items-center text-sm font-medium text-ink underline underline-offset-4"
-        >
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-3xl leading-tight text-ink">
           Undangan saya
+        </h1>
+        <Link href={customerPackagesPath} prefetch className={PRIMARY_BUTTON}>
+          <PlusIcon />
+          Pesan undangan baru
         </Link>
       </div>
 
-      {unpaid ? (
-        <section className="nb-card flex flex-col gap-3 border-gold bg-gold-soft p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-          <div className="min-w-0 space-y-0.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="font-semibold text-ink">
-                Selesaikan pembayaran paket {unpaid.packageName}
-              </h2>
-              <OrderStatusBadge status={unpaid.status} />
-            </div>
-            <p className="text-sm text-ink-soft">
-              Transfer sesuai nominal, lalu unggah bukti pembayaran.
-            </p>
-          </div>
-          <Link
-            href={customerOrderPath(unpaid.id)}
-            prefetch
-            className={`${BUTTON_CLASSES.primary} shrink-0`}
-          >
-            Lihat nominal & bayar
-          </Link>
-        </section>
-      ) : verifying ? (
-        <section className="nb-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-          <div className="min-w-0 space-y-0.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="font-semibold text-ink">
-                Bukti pembayaran sedang dicek admin
-              </h2>
-              <OrderStatusBadge status={verifying.status} />
-            </div>
-            <p className="text-sm text-ink-soft">
-              Kamu tidak perlu membayar lagi. Undangan muncul setelah
-              diverifikasi.
-            </p>
-          </div>
-          <Link
-            href={customerOrderPath(verifying.id)}
-            prefetch
-            className={`${BUTTON_CLASSES.secondary} shrink-0`}
-          >
-            Cek status pembayaran
-          </Link>
-        </section>
-      ) : paidInvitation ? (
-        <section className="nb-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-          <div className="min-w-0 space-y-0.5">
-            <h2 className="font-semibold text-ink">
-              Isi data undangan & daftar tamu
-            </h2>
-            <p className="text-sm text-ink-soft">
-              Semakin lengkap datanya, semakin cepat tim menyusun undanganmu.
-            </p>
-          </div>
-          <Link
-            href={customerInvitationPath(paidInvitation)}
-            prefetch
-            className={`${BUTTON_CLASSES.primary} shrink-0`}
-          >
-            Lengkapi undangan
-          </Link>
-        </section>
+      {duplicatesOf(pending).map((group) => (
+        <DuplicateWarning
+          key={group.packageName}
+          packageName={group.packageName}
+          orderIds={group.orderIds}
+          chatUrl={getDuplicateOrderChatUrl(group.packageName, group.orderIds)}
+        />
+      ))}
+
+      {overviews.map((overview) => (
+        <InvitationCard key={overview.invitation.id} overview={overview} />
+      ))}
+
+      {pending.length > 0 ? (
+        <div className="grid gap-3 md:grid-cols-2">
+          {pending.map((order) => (
+            <PendingOrderCard key={order.id} order={order} />
+          ))}
+        </div>
       ) : null}
 
-      {recent.length > 0 ? (
-        <section aria-labelledby="riwayat-pesanan" className="space-y-3">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <h2 id="riwayat-pesanan" className="text-lg font-semibold text-ink">
-              Riwayat pesanan
-            </h2>
-            {orders.total > RECENT_ORDER_COUNT ? (
-              <Link
-                href={customerOrdersPath}
-                className="inline-flex min-h-11 items-center text-sm font-medium text-ink underline underline-offset-4"
-              >
-                Semua pesanan ({orders.total})
-              </Link>
-            ) : null}
-          </div>
-          <ul className="nb-card divide-y divide-line overflow-hidden">
-            {recent.map((order) => (
-              <OrderRow key={order.id} order={order} />
-            ))}
-          </ul>
-        </section>
-      ) : (
-        <section className="nb-card space-y-4 p-5">
-          <div className="space-y-1">
-            <h2 className="text-lg font-semibold text-ink">
-              Belum ada pesanan
-            </h2>
-            <p className="text-sm text-ink-soft">
-              Mulai dengan melihat contoh undangan, lalu pilih paket yang
-              sesuai.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
+      {orders.length === 0 ? (
+        <section className={`${SOFT_CARD} space-y-3 p-6 text-center`}>
+          <h2 className="text-lg font-bold text-ink">Belum ada undangan</h2>
+          <p className="mx-auto max-w-md text-sm text-ink-soft">
+            Pilih paket dan selesaikan pembayaran. Setelah diverifikasi, tim
+            kami yang menyusun undanganmu.
+          </p>
+          <div className="flex flex-wrap justify-center gap-2">
             <Link
               href={customerPackagesPath}
               prefetch
-              className={BUTTON_CLASSES.primary}
+              className={PRIMARY_BUTTON}
             >
-              Lihat paket & pesan
+              Lihat paket
             </Link>
-            <Link href={ROUTES.gallery} className={BUTTON_CLASSES.secondary}>
+            <Link href={ROUTES.gallery} className={SOFT_BUTTON}>
               Lihat contoh undangan
             </Link>
           </div>
         </section>
+      ) : (
+        <PaymentHistory
+          orders={orders}
+          coupleOf={(order) =>
+            order.invitation
+              ? (coupleByInvitation.get(order.invitation.id) ?? null)
+              : null
+          }
+        />
       )}
-
-      <section className="flex flex-col gap-3 rounded-xl border-2 border-dashed border-ink bg-surface p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-        <div className="space-y-0.5">
-          <h2 className="font-semibold text-ink">
-            Butuh undangan untuk acara lain?
-          </h2>
-          <p className="text-sm text-ink-soft">
-            Bandingkan paket, lalu buat pesanan baru dari akun ini.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <Link
-            href={customerPackagesPath}
-            prefetch
-            className={BUTTON_CLASSES.secondary}
-          >
-            Bandingkan paket
-          </Link>
-          {helpUrl ? (
-            <CustomerHelpLink href={helpUrl} label="Tanya admin" />
-          ) : null}
-        </div>
-      </section>
     </div>
   );
 }

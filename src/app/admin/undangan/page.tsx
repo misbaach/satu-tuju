@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cacheLife, cacheTag } from "next/cache";
 import Form from "next/form";
 import Link from "next/link";
 import {
@@ -9,6 +10,7 @@ import {
   PRODUCTION_PAGE_SIZE,
   type ProductionView,
 } from "@/application/invitation/invitation-production-service";
+import { IntentLink } from "@/components/app/intent-link";
 import { formatDateTime, formatNumber } from "@/components/ui/format";
 import { ChevronRightIcon, SearchIcon } from "@/components/ui/icons";
 import { Pagination, pageCountFor } from "@/components/ui/pagination";
@@ -18,9 +20,11 @@ import {
   ProductionStatusBadge,
 } from "@/components/workspace/production-status-badge";
 import { SavedFilters } from "@/components/workspace/saved-filters";
-import { requireAdmin } from "@/composition/auth";
+import { getProfileInPrivateCache, requireAdmin } from "@/composition/auth";
+import { PRIVATE_PAGES_TAG } from "@/composition/private-pages";
 import { getProductionService } from "@/composition/production";
 import { adminInvitationPath, ROUTES } from "@/config/routes";
+import { isAdmin } from "@/domain/account/profile";
 import {
   isProductionStatus,
   type ProductionStatus,
@@ -116,7 +120,7 @@ function InvitationTable({
             invitation.order.customer.email;
           return (
             <li key={invitation.id}>
-              <Link
+              <IntentLink
                 href={adminInvitationPath(invitation.id)}
                 aria-label={`Undangan ${title}, /${invitation.slug}, customer ${customer}, paket ${invitation.order.packageName}${invitation.order.themeCode ? `, tema ${invitation.order.themeCode}` : ""}, status ${PRODUCTION_STATUS_LABELS[invitation.status]}`}
                 className={`group flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 transition-colors duration-150 hover:bg-gold-soft ${ROW_GRID}`}
@@ -157,7 +161,7 @@ function InvitationTable({
                 <span className="text-ink-soft transition-transform duration-150 group-hover:translate-x-0.5 max-md:hidden">
                   <ChevronRightIcon />
                 </span>
-              </Link>
+              </IntentLink>
             </li>
           );
         })}
@@ -180,17 +184,22 @@ export default function AdminInvitationsPage({
   );
 }
 
-async function InvitationQueue({
-  searchParams,
-}: Pick<PageProps<"/admin/undangan">, "searchParams">) {
-  const [admin, query] = await Promise.all([requireAdmin(), searchParams]);
-  const rawStatus = firstSearchParam(query.status);
-  const status =
-    rawStatus && isProductionStatus(rawStatus) ? rawStatus : undefined;
-  const search = firstSearchParam(query.q)?.trim() || undefined;
-  const page = pageFromSearchParam(query.halaman);
-
-  const service = await getProductionService("render");
+/**
+ * Cached per session ("use cache: private") so the sidebar link can load it before the
+ * click; at most 30 seconds old, and cleared by any save. Null when the session is not an
+ * admin's (the page then redirects).
+ */
+async function loadInvitationQueue(
+  status: ProductionStatus | undefined,
+  search: string | undefined,
+  page: number,
+) {
+  "use cache: private";
+  cacheLife({ stale: 30 });
+  cacheTag(PRIVATE_PAGES_TAG);
+  const admin = await getProfileInPrivateCache();
+  if (!admin || !isAdmin(admin)) return null;
+  const service = await getProductionService("prefetch");
   const [queue, counts] = await Promise.all([
     service.list(admin, {
       ...(status ? { status } : {}),
@@ -199,6 +208,25 @@ async function InvitationQueue({
     }),
     service.countByStatus(admin),
   ]);
+  return { queue, counts };
+}
+
+async function InvitationQueue({
+  searchParams,
+}: Pick<PageProps<"/admin/undangan">, "searchParams">) {
+  const query = await searchParams;
+  const rawStatus = firstSearchParam(query.status);
+  const status =
+    rawStatus && isProductionStatus(rawStatus) ? rawStatus : undefined;
+  const search = firstSearchParam(query.q)?.trim() || undefined;
+  const page = pageFromSearchParam(query.halaman);
+
+  const data = await loadInvitationQueue(status, search, page);
+  if (!data) {
+    await requireAdmin();
+    return null;
+  }
+  const { queue, counts } = data;
   const { invitations, total } = queue;
   const totalAll = Object.values(counts).reduce((sum, value) => sum + value, 0);
   const viewParams = new URLSearchParams();

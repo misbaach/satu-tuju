@@ -47,6 +47,8 @@
 
   /* Playfair, already loaded for invitations, so marketing headings cost no extra font. */
   --font-display: var(--font-inv-serif), Georgia, serif;
+  /* Customer area UI font (Plus Jakarta Sans), loaded only by its layouts. */
+  --font-ui: var(--font-ui-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -58,6 +60,40 @@
   :focus-visible {
     outline: 2px solid var(--color-ink);
     outline-offset: 2px;
+  }
+
+  /* Tailwind v4 gives buttons the default arrow. Everything that can be pressed shows
+     the hand, and what cannot be pressed right now says so. In the base layer, so a
+     utility (cursor-grab on a drag handle, cursor-not-allowed) still wins. */
+  :is(
+      button,
+      [role="button"],
+      [role="tab"],
+      [role="menuitem"],
+      [role="option"],
+      [role="switch"],
+      summary,
+      select,
+      input:is(
+          [type="checkbox"],
+          [type="radio"],
+          [type="file"],
+          [type="color"],
+          [type="range"],
+          [type="submit"],
+          [type="button"],
+          [type="reset"]
+        ),
+      label:has(input:is([type="checkbox"], [type="radio"], [type="file"]))
+    ):not(:disabled, [aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  :is(button, select, input, [role="button"], [role="tab"]):is(
+      :disabled,
+      [aria-disabled="true"]
+    ) {
+    cursor: not-allowed;
   }
 }
 
@@ -103,6 +139,18 @@
   }
 }
 
+/* Notification bubble (toast.tsx): rises in gently. */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@utility toast-in {
+  animation: toast-in 180ms ease-out;
+}
+
 /* Top bar while navigating (navigation-progress.tsx): fades in, creeps towards the end. */
 @keyframes nav-progress {
   from {
@@ -113,6 +161,72 @@
     opacity: 1;
     transform: scaleX(0.9);
   }
+}
+
+/* Customer area (data-ui="soft"): thin warm lines instead of ink outlines and hard
+   shadows. Unlayered, so it outranks the nb-card utility on every customer page. */
+[data-ui="soft"] .nb-card {
+  border: 1px solid var(--color-line);
+  border-radius: 1.25rem;
+  box-shadow: 0 1px 2px rgb(24 20 17 / 0.04);
+}
+
+/* Admin console (data-ui="admin", see the admin mockups): the same calm look as the
+   customer area. Thin warm lines instead of ink outlines, no hard shadows, flat gold for
+   the main action. It restyles the shared controls (buttons, fields, dialogs, badges)
+   without touching them; a state that needs ink keeps it through its variant class
+   (aria-current:border-ink and the like are separate classes). Unlayered on purpose. */
+[data-ui="admin"] .nb-card {
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgb(24 20 17 / 0.04);
+}
+
+[data-ui="admin"] .nb-press,
+[data-ui="admin"] .shadow-hard-sm {
+  box-shadow: none;
+}
+
+[data-ui="admin"] .nb-press:hover:not(:disabled),
+[data-ui="admin"] .nb-press:active:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+  filter: brightness(0.97);
+}
+
+[data-ui="admin"] :is(.shadow-hard, .shadow-hard-lg) {
+  box-shadow: 0 12px 32px rgb(24 20 17 / 0.12);
+}
+
+[data-ui="admin"] .border-ink {
+  border-color: var(--color-line);
+}
+
+/* Gold actions are flat: no outline around the fill. */
+[data-ui="admin"] .bg-gold.border-ink {
+  border-color: var(--color-gold);
+}
+
+[data-ui="admin"] .border-2 {
+  border-width: 1px;
+}
+[data-ui="admin"] .border-t-2 {
+  border-top-width: 1px;
+}
+[data-ui="admin"] .border-b-2 {
+  border-bottom-width: 1px;
+}
+[data-ui="admin"] .border-l-2 {
+  border-left-width: 1px;
+}
+[data-ui="admin"] .border-r-2 {
+  border-right-width: 1px;
+}
+[data-ui="admin"] .border-x-2 {
+  border-inline-width: 1px;
+}
+[data-ui="admin"] .border-y-2 {
+  border-block-width: 1px;
 }
 
 /* Unlayered, so it outranks Tailwind utilities without !important. */

@@ -24,6 +24,7 @@ const invitation: ManagedInvitation = {
   ownerId: owner.id,
   publishedAt: null,
   shareMessage: null,
+  featureKeys: [],
 };
 
 function setup(
@@ -45,6 +46,14 @@ function setup(
     delete: vi.fn(async () => true),
     listAll: vi.fn(async () => []),
     countSent: vi.fn(async () => 0),
+    countAll: vi.fn(async () => 0),
+    countByStatus: vi.fn(async () => ({
+      new: 0,
+      sent: 0,
+      opened: 0,
+      attending: 0,
+      not_attending: 0,
+    })),
     updateMany: vi.fn(async (_id, ids) => ids.length),
     setRsvp: vi.fn(async () => true),
     setEvents: vi.fn(async () => true),
@@ -406,6 +415,7 @@ describe("GuestService on shared-link (Basic) invitations", () => {
       addedCount: 1,
       existingCount: 1,
       tooLong: [],
+      invalidPhones: [],
       truncated: false,
     });
     expect(guests.insertMany).toHaveBeenCalledWith(basic.id, [
@@ -459,5 +469,60 @@ describe("GuestService on shared-link (Basic) invitations", () => {
       await service.deleteGuests(owner, invitation.id, { ids: [GUEST_A] }),
     ).toEqual({ kind: "not_found" });
     expect(guests.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("lets only the Basic owner (and the team) import an Excel guest list", async () => {
+    const rows = [["Nama"], ["Andi"]];
+    const basicSetup = setup({}, [], basic);
+    expect(
+      await basicSetup.service.importGuestRowsForOwner(
+        owner,
+        basic.id,
+        rows,
+        null,
+      ),
+    ).toMatchObject({ kind: "imported", importedCount: 1 });
+
+    const personal = setup();
+    expect(
+      await personal.service.importGuestRowsForOwner(
+        owner,
+        invitation.id,
+        rows,
+        null,
+      ),
+    ).toEqual({ kind: "not_found" });
+    expect(personal.guests.insertMany).not.toHaveBeenCalled();
+    expect(
+      await personal.service.importGuestRowsForOwner(
+        admin,
+        invitation.id,
+        rows,
+        null,
+      ),
+    ).toMatchObject({ kind: "imported" });
+  });
+});
+
+describe("GuestService.getGuestList options", () => {
+  it("skips the groups and reads the sent count in the same round trip", async () => {
+    const { service, guests } = setup();
+    const list = await service.getGuestList(
+      admin,
+      invitation.id,
+      { page: 1 },
+      undefined,
+      { withGroups: false, withSentCount: true },
+    );
+    expect(guests.listGroups).not.toHaveBeenCalled();
+    expect(guests.countSent).toHaveBeenCalledWith(invitation.id);
+    expect(list).toMatchObject({ groups: [], sentCount: 0 });
+  });
+
+  it("reads the groups by default and leaves the count out", async () => {
+    const { service, guests } = setup();
+    const list = await service.getGuestList(admin, invitation.id, { page: 1 });
+    expect(guests.listGroups).toHaveBeenCalled();
+    expect(list).not.toHaveProperty("sentCount");
   });
 });

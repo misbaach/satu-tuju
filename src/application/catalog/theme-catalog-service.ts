@@ -18,7 +18,6 @@ const MAX_PREVIEW_GUEST_NAME_LENGTH = 60;
 export interface PackageLabel {
   readonly code: string;
   readonly name: string;
-  /** Price anchor shown on theme cards ("Mulai Rp…"). */
   readonly priceIdr: number;
 }
 
@@ -26,10 +25,11 @@ export interface ThemeSummary {
   readonly code: string;
   readonly name: string;
   readonly theme: Theme;
-  /** Title shown on the theme's cover, e.g. the sample couple's names. */
   readonly coverTitle: string;
   readonly features: LayoutFeatures;
   readonly minimumPackage: PackageLabel | null;
+  /** The theme's own cover, shown in a phone frame in the gallery. */
+  readonly cover: Block | null;
 }
 
 export interface ThemePreview extends ThemeSummary {
@@ -39,11 +39,9 @@ export interface ThemePreview extends ThemeSummary {
 export interface HomeCatalog {
   readonly themes: readonly ThemeSummary[];
   readonly offers: readonly PackageOffer[];
-  /** The first theme, ready to render as the home hero. */
   readonly hero: ThemePreview | null;
 }
 
-/** "Coba Nama Tamu": trims, caps the length, and falls back to a placeholder. */
 export function normalizePreviewGuestName(raw: string | undefined): string {
   const name = (raw ?? "").trim().slice(0, MAX_PREVIEW_GUEST_NAME_LENGTH);
   return name || PREVIEW_GUEST_NAME_PLACEHOLDER;
@@ -60,12 +58,10 @@ export class ThemeCatalogService {
     return themes.map((record) => describeTheme(record, packages).summary);
   }
 
-  /** "Bandingkan Paket": active packages in catalogue order. */
   listPackageOffers(): Promise<readonly PackageOffer[]> {
     return this.catalog.listPackages();
   }
 
-  /** Home page: summaries, offers and the hero preview from one pair of reads. */
   async getHomeCatalog(): Promise<HomeCatalog> {
     const [themes, offers] = await Promise.all([
       this.catalog.listThemes(),
@@ -102,7 +98,11 @@ function describeTheme(
     record.name,
   );
   const features = detectLayoutFeatures(blocks);
-  const minimumPackage = findMinimumPackage(features, packages);
+  const minimumPackage =
+    findMinimumPackage(
+      features,
+      packages.filter((pkg) => pkg.selfCheckout),
+    ) ?? findMinimumPackage(features, packages);
   return {
     summary: {
       code: record.code,
@@ -110,6 +110,7 @@ function describeTheme(
       theme,
       coverTitle,
       features,
+      cover: blocks.find((block) => block.type === "cover") ?? null,
       minimumPackage: minimumPackage
         ? {
             code: minimumPackage.code,

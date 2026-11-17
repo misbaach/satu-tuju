@@ -8,6 +8,7 @@ export function TextBlock({ props }: { readonly props: BlockProps<"text"> }) {
     <Section align={props.align}>
       {props.title ? <SectionTitle>{props.title}</SectionTitle> : null}
       <div
+        data-part={isQuote ? "quote" : undefined}
         className={
           isQuote
             ? "space-y-3 border-y border-(--inv-secondary)/40 py-6 inv-heading italic"

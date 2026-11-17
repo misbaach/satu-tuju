@@ -16,15 +16,17 @@ function logTiming(
   startedAt: number,
 ) {
   const url = new URL(input instanceof Request ? input.url : input.toString());
-  console.info(
-    JSON.stringify({
+  // Written straight to stdout: production builds strip console.* (next.config.ts).
+  process.stdout.write(
+    `${JSON.stringify({
       level: "info",
       event: "http.timing",
+      at: Date.now(),
       method: init?.method ?? "GET",
       path: url.pathname,
       status,
       ms: Math.round(performance.now() - startedAt),
-    }),
+    })}\n`,
   );
 }
 

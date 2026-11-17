@@ -25,7 +25,7 @@ const PRODUCTION_SELECT = `
   order:orders!invitations_order_owner_fkey (
     id, theme_code, total_blast_quota,
     customer:profiles!orders_customer_id_fkey (full_name, email),
-    package:packages!orders_package_id_fkey (name, includes_photos, includes_advanced_media, max_photos)
+    package:packages!orders_package_id_fkey (name, includes_photos, includes_advanced_media, max_photos, feature_keys)
   )
 `;
 
@@ -48,6 +48,29 @@ export class SupabaseProductionRepository
     const request = this.findUncached(id);
     this.finds.set(id, request);
     return request;
+  }
+
+  async findBySlug(slug: string): Promise<ProductionRecord | null> {
+    const { data, error } = await this.select().eq("slug", slug).maybeSingle();
+    if (error) {
+      throw failure(`memuat undangan ${slug}`, error.message, error);
+    }
+    return data ? toRecord(data) : null;
+  }
+
+  async renameSlug(id: string, slug: string): Promise<"updated" | "taken"> {
+    const { error } = await this.supabase
+      .from("invitations")
+      .update({ slug })
+      .eq("id", id);
+    if (error?.code === "23505") {
+      return "taken";
+    }
+    if (error) {
+      throw failure("mengubah link undangan", error.message, error);
+    }
+    this.finds.delete(id);
+    return "updated";
   }
 
   private async findUncached(id: string): Promise<ProductionRecord | null> {
@@ -156,16 +179,6 @@ export class SupabaseProductionRepository
     }
   }
 
-  async saveBriefAsCustomer(id: string, brief: InvitationBrief): Promise<void> {
-    const { error } = await this.supabase.rpc("save_my_invitation_brief", {
-      p_invitation_id: id,
-      p_brief: brief as unknown as Json,
-    });
-    if (error) {
-      throw failure("menyimpan data undangan", error.message, error);
-    }
-  }
-
   /** Customers whose name or email contains the text (admins can read all profiles). */
   private async findCustomerIds(text: string): Promise<string[]> {
     const { data, error } = await this.supabase
@@ -206,6 +219,7 @@ interface ProductionRow {
       includes_photos: boolean;
       includes_advanced_media: boolean;
       max_photos: number | null;
+      feature_keys: string[];
     };
   };
 }
@@ -234,6 +248,7 @@ function toRecord(row: ProductionRow): ProductionRecord {
       includesPhotos: row.order.package.includes_photos,
       includesAdvancedMedia: row.order.package.includes_advanced_media,
       maxPhotos: row.order.package.max_photos,
+      featureKeys: row.order.package.feature_keys,
       blastQuota: row.order.total_blast_quota,
       customer: {
         fullName: row.order.customer.full_name,

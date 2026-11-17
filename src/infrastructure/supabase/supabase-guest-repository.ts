@@ -6,6 +6,7 @@ import type {
   GuestPage,
   GuestPatch,
   GuestRepository,
+  GuestStatus,
   GuestView,
   ManagedInvitation,
   ManagedInvitationRepository,
@@ -111,6 +112,11 @@ export class SupabaseGuestRepository implements GuestRepository {
     if (query.ids && query.ids.length > 0) {
       request = request.in("id", [...query.ids]);
     }
+    if (query.delivery === "sent") {
+      request = request.not("invitation_sent_at", "is", null);
+    } else if (query.delivery === "unsent") {
+      request = request.is("invitation_sent_at", null);
+    }
     switch (query.status) {
       case "attending":
       case "not_attending":
@@ -177,6 +183,59 @@ export class SupabaseGuestRepository implements GuestRepository {
       throw failure("menghitung tamu terkirim", error.message, error);
     }
     return count ?? 0;
+  }
+
+  async countAll(invitationId: string): Promise<number> {
+    const { count, error } = await this.supabase
+      .from("guests")
+      .select("id", { count: "exact", head: true })
+      .eq("invitation_id", invitationId);
+    if (error) {
+      throw failure("menghitung tamu", error.message, error);
+    }
+    return count ?? 0;
+  }
+
+  async countByStatus(
+    invitationId: string,
+  ): Promise<Readonly<Record<GuestStatus, number>>> {
+    const base = () =>
+      this.supabase
+        .from("guests")
+        .select("id", { count: "exact", head: true })
+        .eq("invitation_id", invitationId);
+    // The same buckets as the list's status filter (see list()).
+    const results = await Promise.all([
+      base()
+        .is("rsvp_status", null)
+        .eq("open_count", 0)
+        .is("invitation_sent_at", null),
+      base()
+        .is("rsvp_status", null)
+        .eq("open_count", 0)
+        .not("invitation_sent_at", "is", null),
+      base().is("rsvp_status", null).gt("open_count", 0),
+      base().eq("rsvp_status", "attending"),
+      base().eq("rsvp_status", "not_attending"),
+    ]);
+    const failed = results.find((result) => result.error);
+    if (failed?.error) {
+      throw failure(
+        "menghitung status tamu",
+        failed.error.message,
+        failed.error,
+      );
+    }
+    const [fresh, sent, opened, attending, notAttending] = results.map(
+      (result) => result.count ?? 0,
+    );
+    return {
+      new: fresh ?? 0,
+      sent: sent ?? 0,
+      opened: opened ?? 0,
+      attending: attending ?? 0,
+      not_attending: notAttending ?? 0,
+    };
   }
 
   async listGroups(invitationId: string): Promise<readonly GuestGroup[]> {
@@ -422,7 +481,9 @@ export class SupabaseManagedInvitationRepository
   async findById(id: string): Promise<ManagedInvitation | null> {
     const { data, error } = await this.supabase
       .from("invitations")
-      .select("id, slug, link_mode, owner_id, published_at, share_message")
+      .select(
+        "id, slug, link_mode, owner_id, published_at, share_message, order:orders!invitations_order_owner_fkey (package:packages!orders_package_id_fkey (feature_keys))",
+      )
       .eq("id", id)
       .maybeSingle();
     if (error) {
@@ -436,6 +497,7 @@ export class SupabaseManagedInvitationRepository
           ownerId: data.owner_id,
           publishedAt: data.published_at,
           shareMessage: data.share_message,
+          featureKeys: data.order?.package?.feature_keys ?? [],
         }
       : null;
   }

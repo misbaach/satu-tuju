@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import type { ScheduleKind } from "@/application/messaging/messaging-repository";
+import { ActionNotice } from "@/components/ui/action-notice";
 import { FormAlert } from "@/components/ui/form-alert";
 import { INPUT } from "@/components/ui/form-field";
 import {
@@ -393,9 +394,11 @@ export function ScheduleBoard({
         </div>
       </div>
       {resetState.message ? (
-        <FormAlert tone={resetState.ok ? "success" : "error"}>
-          {resetState.message}
-        </FormAlert>
+        <ActionNotice
+          ok={resetState.ok}
+          message={resetState.message}
+          from={resetState}
+        />
       ) : null}
 
       {shown.length === 0 ? (

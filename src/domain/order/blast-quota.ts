@@ -1,6 +1,6 @@
 import { DomainError } from "@/domain/shared/domain-error";
 
-export const BLAST_ADDON_STEP = 100;
+export const BLAST_ADDON_STEP = 50;
 
 export class InvalidBlastAddonError extends DomainError {
   constructor(amount: number) {

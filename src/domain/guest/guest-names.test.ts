@@ -49,4 +49,28 @@ describe("parseGuestNames", () => {
     expect(parsed.names).toHaveLength(MAX_NAMES_PER_ADD);
     expect(parsed.truncated).toBe(true);
   });
+
+  it("reads a WhatsApp number written after a comma", () => {
+    const parsed = parseGuestNames(
+      [
+        "Bapak Andi Pratama, 0812-3456-7890",
+        "Andy & Zhea",
+        "Keluarga Budi, S.H.",
+        "Rina, 12",
+      ].join("\n"),
+    );
+    expect(parsed.guests).toEqual([
+      { name: "Bapak Andi Pratama", phoneNumber: "6281234567890" },
+      { name: "Andy & Zhea", phoneNumber: null },
+      { name: "Keluarga Budi, S.H.", phoneNumber: null },
+      { name: "Rina, 12", phoneNumber: null },
+    ]);
+    expect(parsed.invalidPhones).toEqual([]);
+  });
+
+  it("keeps the name when its number cannot be read", () => {
+    const parsed = parseGuestNames("Andi, 1234567");
+    expect(parsed.guests).toEqual([{ name: "Andi", phoneNumber: null }]);
+    expect(parsed.invalidPhones).toEqual(["Andi"]);
+  });
 });

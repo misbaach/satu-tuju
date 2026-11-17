@@ -27,7 +27,7 @@ const TOOL =
   "nb-press inline-flex min-h-11 items-center gap-2 rounded-lg border-2 border-ink bg-surface px-4 text-sm font-semibold text-ink";
 
 const MENU_ITEM =
-  "flex min-h-10 w-full items-center gap-2 rounded-md px-3 text-left text-sm font-semibold text-ink hover:bg-gold-soft disabled:cursor-not-allowed disabled:text-ink-soft disabled:opacity-50";
+  "flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-medium text-ink hover:bg-paper disabled:cursor-not-allowed disabled:text-ink-soft disabled:opacity-50";
 
 const MENU_ITEM_DANGER = MENU_ITEM.replace("text-ink", "text-danger");
 
@@ -40,8 +40,8 @@ export function SelectionBar({
   onClear,
 }: {
   readonly count: number;
-  /** Share page limited to these guests. */
-  readonly sendHref: string;
+  /** Share page limited to these guests; null when the team does not send (Basic). */
+  readonly sendHref: string | null;
   readonly onEdit: () => void;
   readonly onDelete: () => void;
   readonly onClear: () => void;
@@ -57,10 +57,12 @@ export function SelectionBar({
       <span className="px-2 text-sm font-semibold text-ink">
         {count} dipilih
       </span>
-      <Link href={sendHref} className={`${action} bg-gold text-ink`}>
-        <SendIcon />
-        <span className="max-sm:sr-only">Kirim WhatsApp</span>
-      </Link>
+      {sendHref ? (
+        <Link href={sendHref} className={`${action} bg-gold text-ink`}>
+          <SendIcon />
+          <span className="max-sm:sr-only">Kirim WhatsApp</span>
+        </Link>
+      ) : null}
       <button
         type="button"
         onClick={onEdit}
@@ -95,8 +97,8 @@ export function GuestToolbar({
   exportHref,
   selectedCount,
   emailCount,
-  view,
-  onView,
+  canSend,
+  canSchedule,
   onAdd,
   onImport,
   onBulkEdit,
@@ -107,8 +109,10 @@ export function GuestToolbar({
   readonly exportHref: string;
   readonly selectedCount: number;
   readonly emailCount: number;
-  readonly view: "table" | "cards" | null;
-  readonly onView: (view: "table" | "cards") => void;
+  /** The team writes and sends (Medium, Pro); Basic customers send themselves. */
+  readonly canSend: boolean;
+  /** "Smart reminder" (Pro). */
+  readonly canSchedule: boolean;
   readonly onAdd: () => void;
   readonly onImport: () => void;
   readonly onBulkEdit: () => void;
@@ -120,7 +124,9 @@ export function GuestToolbar({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 className="text-lg font-semibold text-ink">Semua tamu</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-ink">
+          Semua tamu
+        </h2>
         <p className="text-sm text-ink-soft">
           {selectedCount > 0
             ? `${selectedCount} tamu dipilih`
@@ -128,14 +134,12 @@ export function GuestToolbar({
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={onAdd} className={`${TOOL} bg-gold`}>
-          <PlusIcon />
-          Tambah
-        </button>
-        <Link href={sharePath(invitationId)} className={TOOL}>
-          <SendIcon />
-          Kirim WhatsApp
-        </Link>
+        {canSend ? (
+          <Link href={sharePath(invitationId)} className={TOOL}>
+            <SendIcon />
+            Kirim WhatsApp
+          </Link>
+        ) : null}
         <Link
           href={guestGroupsPath(invitationId)}
           aria-label="Kelola grup"
@@ -144,10 +148,12 @@ export function GuestToolbar({
           <UsersIcon />
           Grup Tamu
         </Link>
-        <Link href={messageSchedulePath(invitationId)} className={TOOL}>
-          <CalendarIcon />
-          Jadwal
-        </Link>
+        {canSchedule ? (
+          <Link href={messageSchedulePath(invitationId)} className={TOOL}>
+            <CalendarIcon />
+            Jadwal
+          </Link>
+        ) : null}
         <details className="relative">
           <summary
             className={`${TOOL} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}
@@ -155,11 +161,13 @@ export function GuestToolbar({
             Lainnya
             <ChevronDownIcon />
           </summary>
-          <div className="absolute left-0 z-30 mt-2 w-60 space-y-1 rounded-lg border-2 border-ink bg-surface p-2 shadow-hard sm:left-auto sm:right-0">
-            <Link href={sharePath(invitationId)} className={MENU_ITEM}>
-              <FileIcon />
-              Kirim undangan
-            </Link>
+          <div className="absolute left-0 z-30 mt-2 w-60 space-y-1 rounded-2xl border border-line bg-surface p-2 shadow-[0_12px_32px_rgb(24_20_17/0.14)] sm:left-auto sm:right-0">
+            {canSend ? (
+              <Link href={sharePath(invitationId)} className={MENU_ITEM}>
+                <FileIcon />
+                Kirim undangan
+              </Link>
+            ) : null}
             <button
               type="button"
               disabled={selectedCount === 0}
@@ -221,25 +229,14 @@ export function GuestToolbar({
             </button>
           </div>
         </details>
-        <fieldset className="inline-flex overflow-hidden rounded-lg border-2 border-ink">
-          <legend className="sr-only">Tampilan daftar tamu</legend>
-          <button
-            type="button"
-            onClick={() => onView("table")}
-            aria-pressed={view === "table"}
-            className="min-h-11 px-3 text-sm font-semibold text-ink aria-pressed:bg-ink aria-pressed:text-white"
-          >
-            Tabel
-          </button>
-          <button
-            type="button"
-            onClick={() => onView("cards")}
-            aria-pressed={view === "cards"}
-            className="min-h-11 border-l-2 border-ink px-3 text-sm font-semibold text-ink aria-pressed:bg-ink aria-pressed:text-white"
-          >
-            Kartu
-          </button>
-        </fieldset>
+        <button
+          type="button"
+          onClick={onAdd}
+          className="nb-press inline-flex min-h-11 items-center gap-2 rounded-lg border-2 border-ink bg-gold px-4 text-sm font-semibold text-ink"
+        >
+          <PlusIcon />
+          Tambah tamu
+        </button>
       </div>
     </div>
   );

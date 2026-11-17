@@ -1,15 +1,15 @@
 import "server-only";
 import { WishService } from "@/application/guest/wish-service";
-import { SupabaseManagedInvitationRepository } from "@/infrastructure/supabase/supabase-guest-repository";
 import { SupabaseWishRepository } from "@/infrastructure/supabase/supabase-wish-repository";
-import { createUserClient } from "./user-client";
+import { getManagedInvitationRepository } from "./managed-invitations";
+import { type ClientContext, createUserClient } from "./user-client";
 
 export async function getWishService(
-  context: "render" | "mutation",
+  context: ClientContext,
 ): Promise<WishService> {
   const supabase = await createUserClient(context);
   return new WishService(
-    new SupabaseManagedInvitationRepository(supabase),
+    await getManagedInvitationRepository(context),
     new SupabaseWishRepository(supabase),
   );
 }

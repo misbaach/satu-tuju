@@ -1,292 +1,172 @@
 import type { Metadata } from "next";
+import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { OrderView } from "@/application/order/order-repository";
-import { Avatar } from "@/components/app/avatar";
-import { OrderProgress } from "@/components/order/order-progress";
+import { IntentLink } from "@/components/app/intent-link";
 import { OrderStatusBadge } from "@/components/order/order-status-badge";
-import { OrderSummary } from "@/components/order/order-summary";
-import { BUTTON_CLASSES } from "@/components/ui/button-styles";
+import { BUTTON_CLASSES, buttonClass } from "@/components/ui/button-styles";
 import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
 import { formatDateTime, formatRupiah } from "@/components/ui/format";
-import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  ExternalIcon,
-  FileIcon,
-} from "@/components/ui/icons";
+import { ArrowRightIcon } from "@/components/ui/icons";
 import { PUBLIC_ASSET_BASE_URL } from "@/composition/assets";
-import { requireAdmin } from "@/composition/auth";
-import { getOrderProofService } from "@/composition/order-proof";
+import { getProfileInPrivateCache, requireAdmin } from "@/composition/auth";
+import { getGuestService } from "@/composition/guests";
 import { getOrderService } from "@/composition/orders";
-import {
-  adminOrderPath,
-  editorPath,
-  guestListPath,
-  ROUTES,
-} from "@/config/routes";
-import {
-  nextOrderStatuses,
-  type OrderStatus,
-} from "@/domain/order/order-status";
-import { amountDueIdr, isPdfProof } from "@/domain/order/payment";
-import { AdminPageHeader, Fact, Panel } from "../../admin-ui";
+import { PRIVATE_PAGES_TAG } from "@/composition/private-pages";
+import { getProductionService } from "@/composition/production";
+import { adminOrderPath, adminOrderProofPath, ROUTES } from "@/config/routes";
+import { isAdmin, type Profile } from "@/domain/account/profile";
+import { amountDueIdr } from "@/domain/order/payment";
+import { AdminPageHeader, Panel } from "../../admin-ui";
 import { changeOrderStatusAction } from "../actions";
 import { MusicForm } from "./music-form";
+import {
+  AfterPaidPanel,
+  CustomerPanel,
+  type InvitationWork,
+  OrderSteps,
+  PaidRow,
+  remainingSteps,
+  VerifyPanel,
+  WorkPanel,
+} from "./order-panels";
+import { VerifyActions } from "./verify-actions";
 
 export const metadata: Metadata = { title: "Detail Pesanan" };
 
 /** Blocking render (see src/app/u/[slug]/page.tsx): the data is fast, a streamed fallback is not. */
 export const instant = false;
 
-/** What each button does, phrased as the admin's action. */
-const ACTION_LABELS: Readonly<
-  Record<OrderStatus, { label: string; variant: "primary" | "secondary" }>
-> = {
-  awaiting_payment: {
-    label: "Tolak bukti, minta unggah ulang",
-    variant: "secondary",
-  },
-  awaiting_verification: {
-    label: "Tandai bukti sudah diterima",
-    variant: "secondary",
-  },
-  paid: { label: "Verifikasi pembayaran (lunas)", variant: "primary" },
-  in_progress: { label: "Mulai proses undangan", variant: "primary" },
-  completed: { label: "Tandai selesai", variant: "primary" },
-};
-
-/** The confirmation shown before an irreversible status change. */
-const ACTION_CONFIRM: Readonly<
-  Record<
-    OrderStatus,
-    { title: string; description: string; confirmLabel: string }
-  >
-> = {
-  awaiting_payment: {
-    title: "Tolak bukti transfer?",
-    description:
-      "Customer akan diminta mengunggah bukti baru. Pastikan nominal dan rekening memang tidak cocok.",
-    confirmLabel: "Tolak bukti",
-  },
-  awaiting_verification: {
-    title: "Tandai bukti sudah diterima?",
-    description:
-      "Status dilanjutkan ke pemeriksaan admin. Pastikan bukti sudah dibaca sebelum melanjutkan.",
-    confirmLabel: "Tandai diterima",
-  },
-  paid: {
-    title: "Verifikasi pembayaran sebagai lunas?",
-    description:
-      "Undangan akan dibuat dan link tamu bisa dipakai. Tindakan ini tidak bisa dibatalkan dari halaman ini.",
-    confirmLabel: "Verifikasi lunas",
-  },
-  in_progress: {
-    title: "Mulai proses undangan?",
-    description:
-      "Status berubah menjadi diproses. Tim akan menyusun undangan dari data customer.",
-    confirmLabel: "Mulai proses",
-  },
-  completed: {
-    title: "Tandai pesanan selesai?",
-    description:
-      "Pesanan ditutup. Pastikan undangan sudah tayang dan tamu sudah dikirim.",
-    confirmLabel: "Tandai selesai",
-  },
-};
-
 /** What the admin is expected to do while the order is in this status. */
-const NEXT_STEP_HINTS: Readonly<Record<OrderStatus, string>> = {
+const HINTS = {
   awaiting_payment:
-    "Menunggu pembayaran. Cocokkan bukti yang masuk lewat WhatsApp dengan nominal, lalu verifikasi.",
+    "Menunggu transfer. Kalau bukti dikirim lewat WhatsApp, cocokkan nominal dengan mutasi rekening lalu verifikasi.",
   awaiting_verification:
-    "Cocokkan nominal (termasuk kode unik) di mutasi rekening dengan bukti. Sesuai → verifikasi, undangan otomatis dibuat.",
-  paid: "Undangan sudah dibuat. Lanjut ke Kelola daftar tamu untuk mengatur tamu dan mengirim undangan.",
+    "Cocokkan nominal (termasuk kode unik) di mutasi rekening dengan bukti. Setelah diverifikasi, undangan otomatis dibuat.",
+  paid: "Undangan sudah dibuat. Mulai proses saat tim mulai mengerjakannya.",
   in_progress:
-    "Tandai selesai setelah undangan dipublikasikan dan tamu dikirim.",
+    "Tandai selesai setelah undangan dipublikasikan dan tamu dikirimi.",
   completed: "Pesanan selesai. Tidak ada tindakan lagi.",
-};
+} as const;
 
-function ProofPreview({
-  order,
-  proofUrl,
+function StatusForm({
+  orderId,
+  status,
+  children,
 }: {
-  readonly order: OrderView;
-  readonly proofUrl: string | null;
+  readonly orderId: string;
+  readonly status: string;
+  readonly children: React.ReactNode;
 }) {
-  if (!order.payment || !proofUrl) {
-    return (
-      <div className="flex min-h-56 items-center justify-center rounded-lg border-2 border-dashed border-ink-soft bg-paper p-4 text-center text-sm text-ink-soft">
-        {order.uniqueCode
-          ? "Belum ada bukti transfer."
-          : "Pesanan ini dicatat admin; bukti transfer diterima di luar aplikasi."}
-      </div>
-    );
-  }
-  if (isPdfProof(order.payment.proofPath)) {
-    return (
-      <a
-        href={proofUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex min-h-56 flex-col items-center justify-center gap-2 rounded-lg border-2 border-ink bg-paper text-sm font-semibold text-ink hover:bg-gold-soft"
-      >
-        <FileIcon />
-        Buka bukti transfer (PDF)
-      </a>
-    );
-  }
   return (
-    <a
-      href={proofUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group relative block overflow-hidden rounded-lg border-2 border-ink bg-muted"
-    >
-      {/* Signed, short-lived URL from a private bucket: not for next/image. */}
-      {/* biome-ignore lint/performance/noImgElement: see above */}
-      <img
-        src={proofUrl}
-        alt="Bukti transfer"
-        className="h-80 w-full object-contain"
-      />
-      <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-md border-2 border-ink bg-surface px-2 py-1 text-xs font-semibold text-ink">
-        Buka ukuran penuh
-        <ExternalIcon />
-      </span>
-    </a>
+    <form action={changeOrderStatusAction}>
+      <input type="hidden" name="orderId" value={orderId} />
+      <input type="hidden" name="status" value={status} />
+      {children}
+    </form>
   );
 }
 
-/** Proof and what was owed, side by side: everything needed to decide on one screen. */
-function PaymentPanel({
+function ActionBody({
   order,
-  proofUrl,
+  work,
 }: {
   readonly order: OrderView;
-  readonly proofUrl: string | null;
+  readonly work: InvitationWork | null;
 }) {
-  return (
-    <Panel title="Verifikasi pembayaran">
-      <div className="grid gap-4 md:grid-cols-2">
-        <ProofPreview order={order} proofUrl={proofUrl} />
-        <div className="space-y-3">
-          <div className="rounded-lg border-2 border-ink bg-gold-soft px-4 py-3">
-            <p className="text-sm text-ink-soft">Nominal yang harus masuk</p>
-            <p className="text-3xl font-bold text-ink tabular-nums">
-              {formatRupiah(
-                amountDueIdr(order.totalPriceIdr, order.uniqueCode),
-              )}
+  switch (order.status) {
+    case "awaiting_payment":
+    case "awaiting_verification":
+      return (
+        <VerifyActions
+          orderId={order.id}
+          amountText={formatRupiah(
+            amountDueIdr(order.totalPriceIdr, order.uniqueCode),
+          )}
+          canReject={order.status === "awaiting_verification"}
+        />
+      );
+    case "paid":
+      return (
+        <StatusForm orderId={order.id} status="in_progress">
+          <ConfirmSubmitButton
+            title="Mulai proses undangan?"
+            description="Status berubah menjadi diproses. Tim mengisi data undangan dari chat customer lalu menyusunnya."
+            confirmLabel="Mulai proses"
+          >
+            Mulai proses undangan
+          </ConfirmSubmitButton>
+        </StatusForm>
+      );
+    case "in_progress": {
+      const remaining = work ? remainingSteps(work) : [];
+      return (
+        <div className="space-y-2.5">
+          <StatusForm orderId={order.id} status="completed">
+            <ConfirmSubmitButton
+              variant="secondary"
+              // Not live yet: nothing to close. Sending is the customer's on Basic, so
+              // it is a reminder, not a lock.
+              disabled={work !== null && work.publishedAt === null}
+              title="Tandai pesanan selesai?"
+              description="Pesanan ditutup. Pastikan undangan sudah tayang dan tamu sudah dikirimi."
+              confirmLabel="Tandai selesai"
+              className={`${buttonClass("secondary", "form")} disabled:text-ink-soft`}
+            >
+              Tandai selesai
+            </ConfirmSubmitButton>
+          </StatusForm>
+          {remaining.length > 0 ? (
+            <p className="text-sm text-ink-soft">
+              Tersisa {remaining.length} langkah: {remaining.join(" dan ")}.
             </p>
-            {order.uniqueCode ? (
-              <p className="text-sm text-ink">
-                3 digit terakhir (kode unik):{" "}
-                <strong className="font-mono">
-                  {String(order.uniqueCode).padStart(3, "0")}
-                </strong>
-              </p>
-            ) : null}
-          </div>
-          <OrderSummary order={order} />
+          ) : null}
         </div>
-      </div>
-    </Panel>
-  );
+      );
+    }
+    case "completed":
+      return null;
+  }
 }
 
 function ActionPanel({
   order,
+  work,
   nextInQueue,
 }: {
   readonly order: OrderView;
+  readonly work: InvitationWork | null;
   readonly nextInQueue: OrderView | undefined;
 }) {
-  const actions = nextOrderStatuses(order.status);
   return (
-    <Panel title="Tindakan">
-      <div className="space-y-3">
-        <p className="text-sm text-ink-soft">{NEXT_STEP_HINTS[order.status]}</p>
-        {actions.length > 0 ? (
-          <div className="space-y-2">
-            {actions.map((status) => (
-              <form key={status} action={changeOrderStatusAction}>
-                <input type="hidden" name="orderId" value={order.id} />
-                <input type="hidden" name="status" value={status} />
-                <ConfirmSubmitButton
-                  variant={ACTION_LABELS[status].variant}
-                  title={ACTION_CONFIRM[status].title}
-                  description={ACTION_CONFIRM[status].description}
-                  confirmLabel={ACTION_CONFIRM[status].confirmLabel}
-                >
-                  {ACTION_LABELS[status].label}
-                </ConfirmSubmitButton>
-              </form>
-            ))}
-          </div>
-        ) : null}
-        {nextInQueue ? (
-          <Link
-            href={adminOrderPath(nextInQueue.id)}
-            className="flex items-center justify-between gap-2 rounded-lg border-2 border-dashed border-ink px-3 py-2 text-sm hover:bg-gold-soft"
-          >
-            <span className="min-w-0">
-              <span className="block text-xs text-ink-soft">
-                Berikutnya perlu dicek
-              </span>
-              <span className="block truncate font-semibold text-ink">
-                {nextInQueue.customer.fullName || nextInQueue.customer.email} ·{" "}
-                {formatRupiah(
-                  amountDueIdr(
-                    nextInQueue.totalPriceIdr,
-                    nextInQueue.uniqueCode,
-                  ),
-                )}
-              </span>
-            </span>
-            <ArrowRightIcon />
-          </Link>
-        ) : null}
-      </div>
-    </Panel>
-  );
-}
-
-function CustomerPanel({ order }: { readonly order: OrderView }) {
-  const name = order.customer.fullName || order.customer.email;
-  const events = [
-    { label: "Dicatat", at: order.createdAt },
-    { label: "Bukti dikirim", at: order.payment?.submittedAt ?? null },
-    { label: "Diverifikasi", at: order.verifiedAt },
-  ];
-  return (
-    <Panel title="Pelanggan & riwayat">
-      <div className="flex items-center gap-3">
-        <Avatar name={name} size="lg" />
-        <div className="min-w-0">
-          <p className="truncate font-semibold text-ink">{name}</p>
-          <a
-            href={`mailto:${order.customer.email}`}
-            className="block truncate text-sm text-ink-soft underline-offset-4 hover:underline"
-          >
-            {order.customer.email}
-          </a>
+    <>
+      <Panel title="Tindakan">
+        <div className="space-y-4">
+          <p className="text-[15px] text-ink-soft">{HINTS[order.status]}</p>
+          <ActionBody order={order} work={work} />
         </div>
-      </div>
-      <ol className="mt-4 space-y-2 border-t border-line pt-3">
-        {events.map((event) => (
-          <li key={event.label} className="flex items-center gap-3 text-sm">
-            <span
-              aria-hidden="true"
-              className={`size-2.5 shrink-0 rounded-full border-2 border-ink ${event.at ? "bg-ink" : "bg-surface"}`}
-            />
-            <span className="flex-1 text-ink-soft">{event.label}</span>
-            <span className="text-right font-medium text-ink">
-              {event.at ? formatDateTime(event.at) : "—"}
+      </Panel>
+      {nextInQueue ? (
+        <IntentLink
+          href={adminOrderPath(nextInQueue.id)}
+          className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-5 py-4 transition-colors hover:bg-gold-soft"
+        >
+          <span className="min-w-0">
+            <span className="block text-sm text-ink-soft">
+              Berikutnya perlu dicek
             </span>
-          </li>
-        ))}
-      </ol>
-    </Panel>
+            <span className="block truncate font-semibold text-ink">
+              {nextInQueue.customer.fullName || nextInQueue.customer.email} ·{" "}
+              {formatRupiah(
+                amountDueIdr(nextInQueue.totalPriceIdr, nextInQueue.uniqueCode),
+              )}
+            </span>
+          </span>
+          <ArrowRightIcon />
+        </IntentLink>
+      ) : null}
+    </>
   );
 }
 
@@ -296,23 +176,99 @@ export default function AdminOrderPage({
   return <OrderDetail params={params} />;
 }
 
-async function OrderDetail({
-  params,
-}: Pick<PageProps<"/admin/pesanan/[id]">, "params">) {
-  const [admin, { id }] = await Promise.all([requireAdmin(), params]);
-  const [service, proofs] = await Promise.all([
-    getOrderService("render"),
-    getOrderProofService("render"),
+/** Published state and guest numbers of the order's invitation, for "Pengerjaan". */
+async function loadWork(
+  admin: Profile,
+  order: OrderView,
+): Promise<InvitationWork | null> {
+  if (!order.invitation) return null;
+  const [production, guests] = await Promise.all([
+    getProductionService("prefetch"),
+    getGuestService("prefetch"),
   ]);
+  const id = order.invitation.id;
+  const [found, sent] = await Promise.all([
+    production.getWithGuestCount(admin, id),
+    guests.countSent(admin, id),
+  ]);
+  return {
+    id,
+    slug: order.invitation.slug,
+    publishedAt: found?.invitation.publishedAt ?? null,
+    guestCount: found?.guestCount ?? 0,
+    sentCount: sent ?? 0,
+  };
+}
+
+/**
+ * Cached per session ("use cache: private") so a row link can load the order before the
+ * click (on hover or touch, see IntentLink); at most 30 seconds old, and cleared by any
+ * save. Null when the session is not an admin's (the page then redirects).
+ */
+async function loadOrder(id: string) {
+  "use cache: private";
+  cacheLife({ stale: 30 });
+  cacheTag(PRIVATE_PAGES_TAG);
+  const admin = await getProfileInPrivateCache();
+  if (!admin || !isAdmin(admin)) return null;
+  const service = await getOrderService("prefetch");
   const [order, queue] = await Promise.all([
     service.getOrder(admin, id),
     service.listOrders(admin, { status: "awaiting_verification", page: 1 }),
   ]);
+  const work = order ? await loadWork(admin, order) : null;
+  // Signed only when the image is requested (see ./bukti/route.ts).
+  const proofUrl = order?.payment ? adminOrderProofPath(order.id) : null;
+  return { order, queue, proofUrl, work };
+}
+
+/** Once paid, under the work panel: the song and the payment line. */
+function AfterPaidExtras({
+  order,
+  work,
+  proofUrl,
+}: {
+  readonly order: OrderView;
+  readonly work: InvitationWork | null;
+  readonly proofUrl: string | null;
+}) {
+  const invitation = order.invitation;
+  return (
+    <>
+      {invitation ? (
+        <section className="rounded-2xl border border-line bg-surface px-5 py-4">
+          <MusicForm
+            invitationId={invitation.id}
+            musicUrl={
+              invitation.musicPath
+                ? `${PUBLIC_ASSET_BASE_URL}${invitation.musicPath}`
+                : null
+            }
+          />
+        </section>
+      ) : null}
+      {work ? <PaidRow order={order} proofUrl={proofUrl} /> : null}
+    </>
+  );
+}
+
+async function OrderDetail({
+  params,
+}: Pick<PageProps<"/admin/pesanan/[id]">, "params">) {
+  const { id } = await params;
+  const loaded = await loadOrder(id);
+  if (!loaded) {
+    await requireAdmin();
+    return null;
+  }
+  const { order, queue, proofUrl, work } = loaded;
   if (!order) {
     notFound();
   }
-  const proofUrl = await proofs.proofViewUrl(admin, order);
   const nextInQueue = queue.orders.find((other) => other.id !== order.id);
+  const waitingForPayment =
+    order.status === "awaiting_payment" ||
+    order.status === "awaiting_verification";
 
   return (
     <>
@@ -324,81 +280,39 @@ async function OrderDetail({
             <OrderStatusBadge status={order.status} />
           </span>
         }
-        description={`Paket ${order.package.name}${order.themeCode ? ` · Tema ${order.themeCode}` : ""} · ${order.customer.email}`}
+        description={`${order.package.name}${order.themeCode ? ` · Tema ${order.themeCode}` : ""} · ${order.customer.email}`}
         actions={
           <Link href={ROUTES.adminOrders} className={BUTTON_CLASSES.secondary}>
-            <ArrowLeftIcon />
-            Semua pesanan
+            ← Semua pesanan
           </Link>
         }
       />
 
-      <div className="mb-5">
-        <OrderProgress status={order.status} />
-      </div>
+      <OrderSteps status={order.status} />
 
-      {/* Phones: proof → actions → the rest. Large screens: actions stay on the right. */}
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start">
+      {/* Phones: the main card → actions → the rest. Wide screens: actions on the right. */}
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start">
         <div className="min-w-0 xl:col-start-1 xl:row-start-1">
-          <PaymentPanel order={order} proofUrl={proofUrl} />
+          {waitingForPayment ? (
+            <VerifyPanel order={order} proofUrl={proofUrl} />
+          ) : work ? (
+            <WorkPanel work={work} />
+          ) : (
+            <PaidRow order={order} proofUrl={proofUrl} />
+          )}
         </div>
 
         <aside className="space-y-5 xl:sticky xl:top-6 xl:col-start-2 xl:row-span-2 xl:row-start-1">
-          <ActionPanel order={order} nextInQueue={nextInQueue} />
+          <ActionPanel order={order} work={work} nextInQueue={nextInQueue} />
           <CustomerPanel order={order} />
         </aside>
 
-        <div className="min-w-0 xl:col-start-1 xl:row-start-2">
-          <div className="grid gap-5 lg:grid-cols-2">
-            <Panel title="Undangan">
-              {order.invitation ? (
-                <div className="space-y-3">
-                  <dl>
-                    <Fact label="Link">
-                      <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
-                        /u/{order.invitation.slug}
-                      </code>
-                    </Fact>
-                  </dl>
-                  <div className="flex flex-wrap gap-2">
-                    <Link
-                      href={guestListPath(order.invitation.id)}
-                      className={BUTTON_CLASSES.primary}
-                    >
-                      Kelola daftar tamu
-                    </Link>
-                    <Link
-                      href={editorPath(order.invitation.id)}
-                      className={BUTTON_CLASSES.quiet}
-                    >
-                      Buka editor
-                    </Link>
-                  </div>
-                </div>
-              ) : (
-                <p className="text-sm text-ink-soft">
-                  Undangan dibuat otomatis setelah pembayaran diverifikasi.
-                </p>
-              )}
-            </Panel>
-
-            <Panel title="Lagu undangan">
-              {order.invitation ? (
-                <MusicForm
-                  invitationId={order.invitation.id}
-                  musicUrl={
-                    order.invitation.musicPath
-                      ? `${PUBLIC_ASSET_BASE_URL}${order.invitation.musicPath}`
-                      : null
-                  }
-                />
-              ) : (
-                <p className="text-sm text-ink-soft">
-                  Lagu bisa dipasang setelah undangan dibuat.
-                </p>
-              )}
-            </Panel>
-          </div>
+        <div className="min-w-0 space-y-5 xl:col-start-1 xl:row-start-2">
+          {waitingForPayment ? (
+            <AfterPaidPanel />
+          ) : (
+            <AfterPaidExtras order={order} work={work} proofUrl={proofUrl} />
+          )}
         </div>
       </div>
     </>

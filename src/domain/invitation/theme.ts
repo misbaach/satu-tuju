@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { imageSchema } from "./block-schemas";
 import { OPENING_EFFECTS } from "./brief-limits";
+import { MOTION_LEVELS } from "./motion";
 
 export { OPENING_EFFECTS, type OpeningEffect } from "./brief-limits";
 
@@ -142,9 +143,12 @@ export const themeSchema = z.object({
     .prefault({}),
   /**
    * Ornament set drawn around the content: "javanese" (gunungan, batik parang, jasmine,
-   * dark and light sections) or "floral" (hydrangea, arch photo frames).
+   * dark and light sections), "floral" (hydrangea, arch photo frames) or "safir" (navy
+   * linen, embossed flowers, blue hydrangeas, a navy envelope with a gold wax seal).
    */
-  decor: z.enum(["none", "javanese", "floral"]).default("none"),
+  decor: z.enum(["none", "javanese", "floral", "safir"]).default("none"),
+  /** "Full Motion" packages animate the page (see domain/invitation/motion.ts). */
+  motion: z.enum(MOTION_LEVELS).default("standard"),
   /** Fixed menu at the bottom that jumps to the main sections. */
   navigation: z.boolean().default(false),
   /** "gate": guests first see a "Buka Undangan" screen (which also starts the music). */

@@ -22,7 +22,9 @@ const BASIC: PackageEntitlementSource = {
   includesPhotos: false,
   includesCountdown: false,
   includesAdvancedMedia: false,
+  includesLoveStory: false,
   maxPhotos: null,
+  includesFullMotion: false,
   hasCustomizationAddon: false,
 };
 const PREMIUM: PackageEntitlementSource = {
@@ -30,7 +32,9 @@ const PREMIUM: PackageEntitlementSource = {
   includesPhotos: true,
   includesCountdown: true,
   includesAdvancedMedia: true,
+  includesLoveStory: true,
   maxPhotos: null,
+  includesFullMotion: false,
   hasCustomizationAddon: false,
 };
 

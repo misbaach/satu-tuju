@@ -5,7 +5,20 @@ import type { OrderAddon } from "@/domain/order/order-draft";
 function addonLabel(addon: OrderAddon): string {
   return addon.type === "blast_quota"
     ? `Tambah kuota kirim WhatsApp ${formatNumber(addon.blastAmount)} tamu`
-    : `Kustomisasi undangan${addon.notes ? ` Ã¢â‚¬â€ ${addon.notes}` : ""}`;
+    : `Kustomisasi undangan${addon.notes ? ` — ${addon.notes}` : ""}`;
+}
+
+/**
+ * What the package itself cost on this order: the total without the add-ons. Differs
+ * from the list price when the admin recorded an agreed price (Medium, Pro).
+ */
+export function packagePriceOf(
+  order: Pick<OrderView, "addons" | "totalPriceIdr">,
+): number {
+  return order.addons.reduce(
+    (rest, addon) => rest - addon.priceIdr,
+    order.totalPriceIdr,
+  );
 }
 
 /** "Ringkasan Pesanan": line items and totals as recorded by the admin. */
@@ -24,7 +37,7 @@ export function OrderSummary({
     <dl className="space-y-2 text-sm">
       <div className="flex justify-between gap-4">
         <dt>Paket {order.package.name}</dt>
-        <dd className="tabular-nums">{formatRupiah(order.package.priceIdr)}</dd>
+        <dd className="tabular-nums">{formatRupiah(packagePriceOf(order))}</dd>
       </div>
       {order.addons.map((addon) => (
         <div

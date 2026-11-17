@@ -22,3 +22,27 @@ export function isValidSlug(slug: string): boolean {
     SLUG_PATTERN.test(slug)
   );
 }
+
+/** What the system names a new invitation ("undangan-1a2b3c4d5e") before the names are known. */
+const GENERATED_SLUG = /^undangan-[0-9a-f]{10}$/;
+
+export function isGeneratedSlug(slug: string): boolean {
+  return GENERATED_SLUG.test(slug);
+}
+
+/**
+ * The link named after the couple ("opie-rena"), in the order the invitation shows them,
+ * then "opie-rena-2", "opie-rena-3", ... for when the name is already taken.
+ */
+export function coupleSlugCandidates(
+  first: string,
+  second: string,
+  count = 20,
+): string[] {
+  const base = toSlug(`${first} ${second}`).slice(0, MAX_SLUG_LENGTH - 3);
+  if (!isValidSlug(base)) return [];
+  return [
+    base,
+    ...Array.from({ length: count - 1 }, (_, index) => `${base}-${index + 2}`),
+  ];
+}

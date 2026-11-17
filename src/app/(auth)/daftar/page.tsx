@@ -19,8 +19,8 @@ export default async function SignUpPage({
       <div className="space-y-1">
         <h1 className="text-xl font-semibold text-ink">Daftar akun</h1>
         <p className="text-sm text-ink-soft">
-          Buat akun untuk memesan paket, mengunggah bukti bayar, mengisi data
-          undangan, dan memantau progresnya.
+          Buat akun untuk memesan paket, mengunggah bukti bayar, dan memantau
+          progres undanganmu.
         </p>
         {returnTo?.startsWith("/akun/pesanan/baru") ? (
           <p className="text-sm text-accent">

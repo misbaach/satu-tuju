@@ -19,9 +19,14 @@ export type AppSupabaseClient = SupabaseClient<Database>;
  */
 export async function createSupabaseServerClient(options: {
   cookieWrites: "allowed" | "handled-by-proxy";
+  /**
+   * Inside a "use cache: private" function, which may run while a link is prefetched:
+   * `connection()` is not allowed there, and the cache scope already makes Date.now() safe.
+   */
+  inPrivateCache?: boolean;
 }): Promise<AppSupabaseClient> {
   // The client checks token expiry with Date.now(); keep it out of (runtime) prerendering.
-  await connection();
+  if (!options.inPrivateCache) await connection();
   const cookieStore = await cookies();
 
   return createServerClient<Database>(

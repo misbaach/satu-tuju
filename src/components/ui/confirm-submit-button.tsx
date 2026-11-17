@@ -73,6 +73,8 @@ export function ConfirmSubmitButton({
   cancelLabel = "Batal",
   variant = "primary",
   formAction,
+  className,
+  disabled = false,
 }: {
   readonly children: ReactNode;
   readonly title: string;
@@ -81,6 +83,9 @@ export function ConfirmSubmitButton({
   readonly cancelLabel?: string;
   readonly variant?: Extract<ButtonVariant, "primary" | "secondary" | "danger">;
   readonly formAction?: ComponentProps<"button">["formAction"];
+  /** Replaces the variant's look (the dialog still follows `variant`). */
+  readonly className?: string;
+  readonly disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -101,13 +106,13 @@ export function ConfirmSubmitButton({
         ref={triggerRef}
         type="submit"
         formAction={formAction}
-        disabled={pending}
+        disabled={pending || disabled}
         onClick={(event) => {
           if (open) return;
           event.preventDefault();
           setOpen(true);
         }}
-        className={buttonClass(variant, "form")}
+        className={className ?? buttonClass(variant, "form")}
       >
         {pending ? "Memproses…" : children}
       </button>

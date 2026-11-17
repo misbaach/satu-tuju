@@ -1,4 +1,5 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import { notFound } from "next/navigation";
 import {
   firstSearchParam,
@@ -13,13 +14,18 @@ import type {
   EventRsvp,
   GuestStats,
 } from "@/application/invitation/invitation-production-service";
-import { requireProfile } from "@/composition/auth";
+import { getProfileInPrivateCache, requireAdmin } from "@/composition/auth";
 import { getInvitationHelpChatUrl } from "@/composition/catalog";
 import { getGuestService } from "@/composition/guests";
 import { getMessagingService } from "@/composition/messaging";
+import { PRIVATE_PAGES_TAG } from "@/composition/private-pages";
 import { getProductionService } from "@/composition/production";
 import { toSiteUrl } from "@/composition/site";
 import { isAdmin, type Profile } from "@/domain/account/profile";
+import {
+  type PackageScope,
+  packageScope,
+} from "@/domain/catalog/package-scope";
 import { isGuestCategory } from "@/domain/guest/guest-rules";
 import { formatBriefDate } from "@/domain/invitation/apply-brief";
 import {
@@ -50,6 +56,8 @@ export interface GuestBookData {
   };
   /** "Upgrade paket": chats with the admin about this invitation. */
   readonly helpUrl: string | null;
+  /** What the package includes (price list): sending, reminders, WA quota. */
+  readonly scope: PackageScope;
 }
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -80,25 +88,52 @@ export async function loadGuestBook(
   filter: GuestListFilter,
   options: { readonly groupId?: string } = {},
 ): Promise<GuestBookData> {
-  const actor = await requireProfile();
+  const data = await loadGuestBookCached(
+    invitationId,
+    filter,
+    options.groupId ?? null,
+  );
+  if (data === "not_admin") {
+    // Signed out or a customer: requireAdmin() redirects; anything else is not found.
+    await requireAdmin();
+    notFound();
+  }
+  if (data === "missing") {
+    notFound();
+  }
+  return data;
+}
+
+/**
+ * Cached per session ("use cache: private") so a tab or step link can prepare the page
+ * before the click; at most 30 seconds old, and cleared by any save.
+ */
+async function loadGuestBookCached(
+  invitationId: string,
+  filter: GuestListFilter,
+  groupId: string | null,
+): Promise<GuestBookData | "not_admin" | "missing"> {
+  "use cache: private";
+  cacheLife({ stale: 30 });
+  cacheTag(PRIVATE_PAGES_TAG);
+  const actor = await getProfileInPrivateCache();
   // Guests and sending are handled by the team.
-  if (!isAdmin(actor)) {
-    notFound();
-  }
+  if (!actor || !isAdmin(actor)) return "not_admin";
   const [guests, production, messaging] = await Promise.all([
-    getGuestService("render"),
-    getProductionService("render"),
-    getMessagingService("render"),
+    getGuestService("prefetch"),
+    getProductionService("prefetch"),
+    getMessagingService("prefetch"),
   ]);
-  const [list, invitation, templates, summary] = await Promise.all([
-    guests.getGuestList(actor, invitationId, filter, options.groupId),
-    production.get(actor, invitationId),
+  const [list, found, templates] = await Promise.all([
+    guests.getGuestList(actor, invitationId, filter, groupId ?? undefined, {
+      withStatusCounts: true,
+    }),
+    production.getWithRsvpSummary(actor, invitationId),
     messaging.listTemplates(actor, invitationId),
-    production.getRsvpSummary(actor, invitationId),
   ]);
-  if (!list || !invitation || !summary) {
-    notFound();
-  }
+  if (!list || !found) return "missing";
+  const { invitation } = found;
+  const summary = { stats: found.stats, events: found.events };
   const events = invitation.briefInput.events
     .filter((event) => event.title.trim() && !event.private)
     .map((event) => ({
@@ -149,6 +184,7 @@ export async function loadGuestBook(
       packageName: invitation.order.packageName,
       blastQuota: invitation.order.blastQuota,
     },
+    scope: packageScope(invitation.order.featureKeys),
     helpUrl: getInvitationHelpChatUrl(
       toSiteUrl(`${INVITATION_PATH_PREFIX}/${managed.slug}`),
     ),
