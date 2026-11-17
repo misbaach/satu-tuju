@@ -336,9 +336,6 @@ isOneToOne: false
 "save_invitation_brief":
 { Args: { "p_brief": Json,"p_invitation_id": string }; Returns: undefined
                            },
-"save_my_invitation_brief":
-{ Args: { "p_brief": Json,"p_invitation_id": string }; Returns: undefined
-                           },
 "set_invitation_music":
 { Args: { "p_invitation_id": string,"p_music_path"?: string }; Returns: undefined
                            },

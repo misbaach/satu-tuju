@@ -10,6 +10,7 @@ Panduan ini membawa aplikasi dari laptop ke internet dengan biaya Rp 0:
 | Email login/reset | Brevo Free (SMTP) | 300 email/hari |
 | Backup & cegah jeda | GitHub Actions | Sudah disiapkan di `.github/workflows/` |
 | Pantau situs mati | UptimeRobot Free | Email saat situs tidak bisa dibuka |
+| Laporan error | Sentry Developer (gratis) | 5.000 error/bulan, email saat ada error baru |
 
 Urutan langkah **penting**: Supabase harus siap (termasuk katalog paket & tema) sebelum
 Netlify build pertama, karena halaman paket dan contoh dibuat saat build dari data Supabase.
@@ -80,8 +81,8 @@ Di terminal, dari folder proyek:
 ```bash
 pnpm exec supabase login                               # membuka browser, izinkan
 pnpm exec supabase link --project-ref <project-ref>    # masukkan password database
-pnpm exec supabase db push --dry-run                   # lihat daftar migrasi (44 file)
-pnpm exec supabase db push                             # jalankan
+pnpm exec supabase db push --dry-run --remote          # lihat daftar migrasi
+pnpm exec supabase db push --remote                    # jalankan (jawab y saat ditanya)
 ```
 
 > `supabase/seed.sql` sengaja kosong (tidak ada akun atau data demo), jadi `--include-seed`
@@ -173,6 +174,7 @@ configuration → Environment variables). Isi:
 | `AUTH_GOOGLE_ENABLED` | `false` |
 | `ADMIN_WHATSAPP_NUMBER` | nomor WA admin, format `62812xxxx` |
 | `PAYMENT_ACCOUNTS` | `[{"bank":"BCA","number":"<no rekening>","holder":"<nama>"}]` |
+| `SENTRY_DSN` | opsional, lihat Langkah 8 (laporan error) |
 
 `NODE_VERSION`, `PNPM_FLAGS` sudah ada di `netlify.toml`.
 
@@ -287,8 +289,22 @@ Pakai HP (data seluler) dan laptop:
 1. https://uptimerobot.com → daftar → **New monitor**:
    - Type: HTTP(s), URL: `https://satutuju.netlify.app`, interval 5 menit
    - Alert: email kamu
-2. Supabase → **Reports/Usage**: cek sebulan sekali (database, storage, egress).
-3. Netlify → **Usage & billing**: cek tiap minggu di bulan-bulan awal.
+2. **Laporan error (Sentry, gratis)**: setiap error di server dan di browser tamu/customer
+   dikirim ke Sentry, yang mengelompokkannya dan mengirim email saat ada error baru.
+   - https://sentry.io/signup → pilih paket **Developer** (gratis, 5.000 error/bulan).
+   - **Create project** → platform **Next.js** → nama `satutuju`. Abaikan langkah pasang
+     SDK: aplikasi mengirim sendiri lewat API Sentry, tanpa SDK.
+   - Project Settings → **Client Keys (DSN)** → salin DSN (`https://...@o....ingest.sentry.io/...`).
+   - Netlify → Environment variables → tambah `SENTRY_DSN` = DSN tadi → **Deploy** ulang.
+   - Project Settings → **Security & Privacy**: nyalakan **Prevent Storing of IP Addresses**.
+     Aplikasi sudah tidak mengirim IP, cookie, token link tamu, email, maupun nomor HP;
+     ini lapisan kedua.
+   - Error muncul di Sentry → **Issues**. Halaman 404 (link salah) bukan error dan tidak
+     dilaporkan. Tag `digest` sama dengan "Kode kesalahan" yang dilihat customer.
+   - Tanpa `SENTRY_DSN`, error tetap tercatat di Netlify → **Logs → Functions** (cari
+     `server.request_error` atau `browser.error`), hanya tanpa email peringatan.
+3. Supabase → **Reports/Usage**: cek sebulan sekali (database, storage, egress).
+4. Netlify → **Usage & billing**: cek tiap minggu di bulan-bulan awal.
 
 ---
 
@@ -300,7 +316,7 @@ git checkout -b fitur-x        # kerja di branch lain
 pnpm check && pnpm build
 git commit -am "..."
 git checkout main && git merge fitur-x
-pnpm exec supabase db push     # HANYA bila ada file baru di supabase/migrations
+pnpm exec supabase db push --remote   # HANYA bila ada file baru di supabase/migrations
 git push                       # memicu 1 deploy Netlify
 ```
 

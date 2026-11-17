@@ -18,7 +18,7 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
-    "db:types": "supabase gen types typescript --local --schema public > src/infrastructure/supabase/database.types.ts"
+    "db:types": "supabase gen types typescript --schema public > src/infrastructure/supabase/database.types.ts"
   },
   "engines": {
     "node": "^24"
@@ -50,7 +50,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "dependency-cruiser": "^18.7.0",
-    "supabase": "^2.122.0",
+    "supabase": "^3.2.0",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^5.0.5"
