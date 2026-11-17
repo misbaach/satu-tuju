@@ -214,7 +214,9 @@ async function loadSchedule(id: string, kind: ScheduleKind) {
     service.getScheduleBook(actor, id, kind),
     production.get(actor, id),
   ]);
-  return { book, invitationView };
+  // "Now" (which reminders are due) is read here, inside the cache: outside it, the
+  // prefetch would see a changing clock and could not prepare the page ahead of the click.
+  return { book, invitationView, now: Date.now() };
 }
 
 /** Title and the "Kirim & pengingat" tabs, with or without the schedule below. */
@@ -243,7 +245,7 @@ async function Schedule({ params, searchParams }: Props) {
     await requireAdmin();
     notFound();
   }
-  const { book, invitationView } = loaded;
+  const { book, invitationView, now } = loaded;
   if (!book) {
     notFound();
   }
@@ -279,7 +281,7 @@ async function Schedule({ params, searchParams }: Props) {
       toSiteUrl(
         buildGuestInvitationPath(invitation.slug, invitation.linkMode, guest),
       ),
-    now: Date.now(),
+    now,
   });
   const sent = rows.filter((row) => row.status === "sent").length;
 

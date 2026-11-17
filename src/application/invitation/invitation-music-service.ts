@@ -18,6 +18,15 @@ export interface MusicStorage {
     invitationId: string,
     contentType: string,
   ): Promise<MusicUploadTarget>;
+  /**
+   * Deletes this invitation's song files except `keepPath` (the one in use, or none):
+   * the replaced song, and uploads that were never attached. Best effort: a failure is
+   * logged, never thrown, since the invitation itself is already right.
+   */
+  removeUnusedFiles(
+    invitationId: string,
+    keepPath: string | null,
+  ): Promise<void>;
 }
 
 export interface InvitationMusicRepository {
@@ -74,11 +83,13 @@ export class InvitationMusicService {
       return false;
     }
     await this.invitations.setMusic(invitationId, path);
+    await this.storage.removeUnusedFiles(invitationId, path);
     return true;
   }
 
   async remove(actor: Profile, invitationId: string): Promise<void> {
     assertAdmin(actor, "menghapus lagu undangan");
     await this.invitations.setMusic(invitationId, null);
+    await this.storage.removeUnusedFiles(invitationId, null);
   }
 }

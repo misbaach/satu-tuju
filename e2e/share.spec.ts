@@ -101,33 +101,46 @@ test("the message can start from a template and is saved", async ({ page }) => {
   await expect(page.getByText(/Tambahkan \{\{link_undangan\}\}/)).toBeVisible();
 });
 
-test("an admin adds background music that guests can play", async ({
+test("an admin adds background music that guests can play, replaces and removes it", async ({
   page,
 }) => {
   const { id, orderId, slug } = world.invitations.basic;
   const order = `/admin/pesanan/${orderId}`;
+  const song = (name: string) => ({
+    name,
+    mimeType: "audio/mpeg",
+    buffer: Buffer.from(`ID3 ${name}`),
+  });
+  const songUrl = new RegExp(`/invitation-audio/${id}/[0-9a-f-]+\\.mp3$`);
   await page.goto(order);
   const music = page.locator("section", {
     has: page.getByRole("heading", { name: "Lagu undangan" }),
   });
+  const audio = music.locator("audio");
 
-  const songInput = music.getByLabel("Unggah lagu");
+  const songInput = music.locator('input[type="file"]');
   await expect(songInput).toBeEnabled();
-  await songInput.setInputFiles({
-    name: "lagu.mp3",
-    mimeType: "audio/mpeg",
-    buffer: Buffer.from("ID3 demo audio"),
-  });
-  await expect(music.locator("audio")).toHaveAttribute(
-    "src",
-    new RegExp(`/invitation-audio/${id}/[0-9a-f-]+\\.mp3$`),
-  );
+  await songInput.setInputFiles(song("lagu-1.mp3"));
+  await expect(audio).toHaveAttribute("src", songUrl);
+  const first = await audio.getAttribute("src");
 
   await page.goto(`/u/${slug}`);
   await expect(page.getByRole("button", { name: "Putar musik" })).toBeVisible();
 
+  // "Ganti lagu": only the new file stays in storage.
   await page.goto(order);
+  await expect(music.getByText("Ganti lagu")).toBeVisible();
+  await songInput.setInputFiles(song("lagu-2.mp3"));
+  await expect(audio).not.toHaveAttribute("src", first ?? "");
+  await expect(audio).toHaveAttribute("src", songUrl);
+  const second = (await audio.getAttribute("src")) ?? "";
+  await expect
+    .poll(() => world.musicFiles(id))
+    .toEqual([second.split("/").at(-1)]);
+
+  // "Hapus": the song and its file are gone.
   await music.getByRole("button", { name: "Hapus", exact: true }).click();
   await page.getByRole("button", { name: "Hapus lagu" }).click();
   await expect(music.getByText(/Belum ada lagu\./)).toBeVisible();
+  await expect.poll(() => world.musicFiles(id)).toEqual([]);
 });
