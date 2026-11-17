@@ -6,7 +6,7 @@ import type { ScheduleKind } from "@/application/messaging/messaging-repository"
 import type { MessagingOutcome } from "@/application/messaging/messaging-service";
 import { requireProfile } from "@/composition/auth";
 import { getMessagingService } from "@/composition/messaging";
-import { INVITATION_NOT_FOUND_MESSAGE } from "../invitation-messages";
+import { NOT_FOUND, refusedState, savedState } from "./action-results";
 import type { GuestActionState } from "./form-state";
 
 function readJson(formData: FormData, name: string): unknown {
@@ -24,21 +24,11 @@ function toState(
 ): GuestActionState {
   switch (outcome.kind) {
     case "saved":
-      refresh();
-      return {
-        ok: true,
-        message: saved(outcome.count),
-        savedCount: (previous.savedCount ?? 0) + 1,
-      };
+      return savedState(previous, saved(outcome.count));
     case "invalid":
-      return {
-        ok: false,
-        message: outcome.message,
-        ...(outcome.fieldErrors ? { fieldErrors: outcome.fieldErrors } : {}),
-        savedCount: previous.savedCount ?? 0,
-      };
+      return refusedState(previous, outcome.message, outcome.fieldErrors);
     case "not_found":
-      return { ok: false, message: INVITATION_NOT_FOUND_MESSAGE };
+      return NOT_FOUND;
   }
 }
 

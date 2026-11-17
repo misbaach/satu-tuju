@@ -53,19 +53,25 @@ function cell(value: string): string {
   return /[",;\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
 }
 
+/** Saves a file the page made or holds, through a temporary link. */
+function downloadBlob(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 /** "Download contoh": the columns the import reads, with three example guests. */
 function downloadTemplate() {
   const csv = [TEMPLATE_HEADER, ...TEMPLATE_ROWS]
     .map((row) => row.map(cell).join(","))
     .join("\r\n");
-  const url = URL.createObjectURL(
+  downloadBlob(
     new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" }),
+    "contoh-import-tamu.csv",
   );
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "contoh-import-tamu.csv";
-  link.click();
-  URL.revokeObjectURL(url);
 }
 
 /** First sheet of an .xlsx, or a .csv; every cell as text. */
@@ -353,7 +359,7 @@ interface ChosenFile {
  * "Import Daftar tamu": choose an .xlsx or .csv, check it under "Tinjau Tamu", then
  * "Proses tamu". Guests without a group in the file join `groupName` (on a group's page).
  */
-export type ImportAction = (
+type ImportAction = (
   previous: ImportState,
   formData: FormData,
 ) => Promise<ImportState>;
@@ -392,15 +398,6 @@ export function ImportDialog({
         "File tidak terbaca. Gunakan .xlsx atau .csv seperti file contoh.",
       );
     }
-  }
-
-  function downloadOriginal(chosen: File) {
-    const url = URL.createObjectURL(chosen);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = chosen.name;
-    link.click();
-    URL.revokeObjectURL(url);
   }
 
   const { result } = state;
@@ -462,7 +459,7 @@ export function ImportDialog({
           fileName={file.name}
           fileSize={file.size}
           modifiedAt={file.lastModified}
-          onDownload={() => downloadOriginal(file.original)}
+          onDownload={() => downloadBlob(file.original, file.original.name)}
           rows={file.rows}
         />
       </form>

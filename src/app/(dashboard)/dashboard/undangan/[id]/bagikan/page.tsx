@@ -53,7 +53,7 @@ import {
   messageBaseFrom,
 } from "@/domain/messaging/message-values";
 import { WorkspaceShell } from "../../../_shell/workspace-shell";
-import { guestFilterFrom } from "../tamu/guest-book-data";
+import { guestFilterFrom } from "../tamu/guest-filter-url";
 import { markInvitationsSentAction } from "../tamu/send-actions";
 import { saveShareMessageAction } from "./actions";
 

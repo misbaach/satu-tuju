@@ -5,7 +5,8 @@ import {
   WorkspaceTabs,
 } from "@/components/workspace/workspace-tabs";
 import { guestListPath } from "@/config/routes";
-import { guestFilterFrom, loadGuestBook } from "./guest-book-data";
+import { loadGuestBook } from "./guest-book-data";
+import { guestFilterFrom } from "./guest-filter-url";
 import { GuestListPanel } from "./guest-list-panel";
 import { GuestStatsCards } from "./guest-stats";
 

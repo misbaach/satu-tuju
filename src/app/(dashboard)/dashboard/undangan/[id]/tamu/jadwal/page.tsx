@@ -278,13 +278,16 @@ async function Schedule({ params, searchParams }: Props) {
   const now = Date.now();
 
   const rows: ScheduleRow[] = book.guests.map((guest) => {
+    const identity = {
+      guestId: guest.id,
+      sortCode: guest.sortCode,
+      name: guest.name,
+      phoneNumber: guest.phoneNumber,
+    };
     const schedule = book.schedules.get(guest.id);
     if (!schedule) {
       return {
-        guestId: guest.id,
-        sortCode: guest.sortCode,
-        name: guest.name,
-        phoneNumber: guest.phoneNumber,
+        ...identity,
         status: "none",
         label: null,
         templateTitle: null,
@@ -303,10 +306,7 @@ async function Schedule({ params, searchParams }: Props) {
       buildGuestInvitationPath(invitation.slug, invitation.linkMode, guest),
     );
     return {
-      guestId: guest.id,
-      sortCode: guest.sortCode,
-      name: guest.name,
-      phoneNumber: guest.phoneNumber,
+      ...identity,
       status: schedule.sentAt
         ? "sent"
         : due && due.getTime() <= now

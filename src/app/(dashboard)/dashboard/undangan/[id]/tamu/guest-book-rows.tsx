@@ -39,11 +39,7 @@ function StatusBadge({ guest }: { readonly guest: GuestView }) {
   );
 }
 
-function Tick({
-  guest,
-  checked,
-  onCheck,
-}: Omit<RowProps, "message" | "link" | "onOpen">) {
+function Tick({ guest, checked, onCheck }: Omit<RowProps, "link" | "onOpen">) {
   return (
     <label className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center">
       <input

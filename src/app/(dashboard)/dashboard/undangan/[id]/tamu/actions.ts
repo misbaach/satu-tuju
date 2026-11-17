@@ -8,6 +8,7 @@ import { requireProfile } from "@/composition/auth";
 import { getGuestService } from "@/composition/guests";
 import { guestGroupsPath } from "@/config/routes";
 import { INVITATION_NOT_FOUND_MESSAGE } from "../invitation-messages";
+import { NOT_FOUND, refusedState, savedState } from "./action-results";
 import type { GuestActionState, ImportState } from "./form-state";
 
 /** Fields of "Tambah Tamu" / "Detail Tamu" → Informasi. */
@@ -31,11 +32,6 @@ function readJson(formData: FormData, name: string): unknown {
     return null;
   }
 }
-
-const NOT_FOUND: GuestActionState = {
-  ok: false,
-  message: INVITATION_NOT_FOUND_MESSAGE,
-};
 
 function toState(
   outcome: GuestChangeOutcome,
@@ -71,19 +67,13 @@ export async function saveGuestAction(
     : await service.addGuest(actor, invitationId, readGuest(formData));
   switch (outcome.kind) {
     case "saved":
-      refresh();
-      return {
-        ok: true,
-        message: "Tamu tersimpan.",
-        savedCount: (previous.savedCount ?? 0) + 1,
-      };
+      return savedState(previous, "Tamu tersimpan.");
     case "invalid":
-      return {
-        ok: false,
-        message: "Periksa isian yang ditandai.",
-        fieldErrors: outcome.fieldErrors,
-        savedCount: previous.savedCount ?? 0,
-      };
+      return refusedState(
+        previous,
+        "Periksa isian yang ditandai.",
+        outcome.fieldErrors,
+      );
     case "not_found":
       return NOT_FOUND;
   }
@@ -219,19 +209,13 @@ export async function saveGroupAction(
   );
   switch (outcome.kind) {
     case "saved":
-      refresh();
-      return {
-        ok: true,
-        message: "Grup tersimpan.",
-        savedCount: (previous.savedCount ?? 0) + 1,
-      };
+      return savedState(previous, "Grup tersimpan.");
     case "invalid":
-      return {
-        ok: false,
-        message: "Periksa isian yang ditandai.",
-        fieldErrors: outcome.fieldErrors,
-        savedCount: previous.savedCount ?? 0,
-      };
+      return refusedState(
+        previous,
+        "Periksa isian yang ditandai.",
+        outcome.fieldErrors,
+      );
     case "not_found":
       return NOT_FOUND;
   }
