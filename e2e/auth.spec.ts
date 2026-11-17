@@ -1,11 +1,23 @@
 import { expect, test } from "@playwright/test";
-import { DEMO_ACCOUNTS, signIn, uniqueSuffix } from "./helpers";
+import { createWorld, type World } from "./fixtures";
+import { signIn, uniqueSuffix } from "./helpers";
+
+// Accounts registered here are tracked by the world and removed with it.
+let world: World;
+
+test.beforeAll(async () => {
+  world = await createWorld();
+});
+
+test.afterAll(async () => {
+  await world?.cleanup();
+});
 
 test("a prospective customer can register and lands in the account area", async ({
   page,
 }) => {
   const password = "rahasia123";
-  const email = `calon-${uniqueSuffix()}@example.com`;
+  const email = `calon-${uniqueSuffix()}@e2e.test`;
 
   await page.goto("/daftar");
   await expect(
@@ -18,8 +30,9 @@ test("a prospective customer can register and lands in the account area", async 
   await page.getByRole("button", { name: "Daftar" }).click();
 
   await expect(page).toHaveURL(/\/akun$/);
+  await world.track(email);
   await expect(
-    page.getByRole("heading", { name: "Pesanan saya" }),
+    page.getByRole("heading", { name: "Undangan saya" }),
   ).toBeVisible();
 });
 
@@ -28,7 +41,7 @@ test("registration checks the repeated password", async ({ page }) => {
   await page.getByLabel("Nama lengkap").fill("Calon Customer");
   await page
     .getByRole("textbox", { name: "Email" })
-    .fill(`salah-${uniqueSuffix()}@example.com`);
+    .fill(`salah-${uniqueSuffix()}@e2e.test`);
   await page.getByLabel("Password", { exact: true }).fill("rahasia123");
   await page.getByLabel("Ulangi password").fill("beda-password");
   await page.getByRole("button", { name: "Daftar" }).click();
@@ -38,19 +51,19 @@ test("registration checks the repeated password", async ({ page }) => {
 });
 
 test("admin signs in to the console and can sign out", async ({ page }) => {
-  await signIn(page, DEMO_ACCOUNTS.admin);
+  await signIn(page, world.admin);
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole("heading", { name: "Ringkasan" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Keluar" }).first().click();
+  // On phones the console's sidebar, with "Keluar", sits behind "Buka menu".
+  await page.getByRole("button", { name: "Buka menu" }).click();
+  await page.getByRole("button", { name: "Keluar" }).click();
   await expect(page).toHaveURL(/\/masuk$/);
 });
 
 test("wrong password shows an error and keeps the email", async ({ page }) => {
   await page.goto("/masuk");
-  await page
-    .getByRole("textbox", { name: "Email" })
-    .fill(DEMO_ACCOUNTS.admin.email);
+  await page.getByRole("textbox", { name: "Email" }).fill(world.admin.email);
   await page
     .getByLabel("Password")
     .filter({ visible: true })
@@ -59,7 +72,7 @@ test("wrong password shows an error and keeps the email", async ({ page }) => {
 
   await expect(page.getByText("Email atau password salah.")).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Email" })).toHaveValue(
-    DEMO_ACCOUNTS.admin.email,
+    world.admin.email,
   );
 });
 

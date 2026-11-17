@@ -1,14 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-/**
- * Demo accounts of the old seed. The seed is empty now; specs that still use these wait to
- * be rewritten with their own data (see fixtures.ts).
- */
-export const DEMO_ACCOUNTS = {
-  admin: { email: "admin@contoh.local", password: "password123" },
-  customer: { email: "customer@contoh.local", password: "password123" },
-} as const;
-
+/** Accounts come from createWorld() (fixtures.ts); the seed has none. */
 export async function signIn(
   page: Page,
   account: { readonly email: string; readonly password: string },

@@ -3,7 +3,11 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { invitationBriefSchema } from "@/domain/invitation/brief";
 import { EMPTY_BRIEF } from "@/domain/invitation/brief-limits";
 import { MUSIC_BUCKET } from "@/domain/invitation/music";
+import { PAYMENT_PROOF_BUCKET } from "@/domain/order/payment";
 import { uniqueSuffix } from "./helpers";
+
+/** Photos uploaded in the editor: `invitation-media/<invitation id>/…`. */
+const MEDIA_BUCKET = "invitation-media";
 
 /**
  * Test data for the end-to-end specs. The seed is empty on purpose (no demo accounts or
@@ -29,6 +33,8 @@ export interface World {
   readonly admin: Account;
   readonly customer: Account;
   readonly invitations: Readonly<Record<PackageCode, Invitation>>;
+  /** An account made through the app ("Daftar"): removed with the rest, if it exists. */
+  readonly track: (email: string) => Promise<void>;
   /** The song files stored for an invitation (bucket `invitation-audio`). */
   readonly musicFiles: (invitationId: string) => Promise<readonly string[]>;
   /** Deletes everything this world made. */
@@ -184,53 +190,81 @@ async function publishedInvitation(
   return { id: invitation.id, orderId, slug };
 }
 
-/** Removes the accounts and everything they own (invitations, orders, guests…). */
+/** Deletes every file in one folder of a bucket (no folder reads as no files). */
+async function emptyFolder(
+  service: SupabaseClient,
+  bucket: string,
+  folder: string,
+): Promise<void> {
+  const files =
+    check(
+      await service.storage.from(bucket).list(folder),
+      `mencari file ${bucket}`,
+    ) ?? [];
+  if (files.length === 0) return;
+  check(
+    await service.storage
+      .from(bucket)
+      .remove(files.map((file) => `${folder}/${file.name}`)),
+    `menghapus file ${bucket}`,
+  );
+}
+
+/**
+ * Removes the accounts and everything they made: orders (with their payment proofs),
+ * invitations (guests, wishes, templates… follow by cascade; photos and songs are removed
+ * from storage), and library items. Accounts go last: orders still pointing at them
+ * would block it.
+ */
 async function removeAccounts(
   service: SupabaseClient,
   accounts: readonly Account[],
 ): Promise<void> {
-  const ownerIds = accounts.map((account) => account.id);
+  if (accounts.length === 0) return;
+  const ids = accounts.map((account) => account.id).join(",");
+  const orders = check(
+    await service
+      .from("orders")
+      .select("id")
+      .or(
+        `customer_id.in.(${ids}),created_by.in.(${ids}),verified_by.in.(${ids})`,
+      ),
+    "mencari pesanan",
+  ).map((row) => row.id);
   const invitations = check(
-    await service.from("invitations").select("id").in("owner_id", ownerIds),
+    await service
+      .from("invitations")
+      .select("id")
+      .or(
+        `owner_id.in.(${ids})${orders.length > 0 ? `,order_id.in.(${orders.join(",")})` : ""}`,
+      ),
     "mencari undangan",
-  );
-  const ids = invitations.map((row) => row.id);
-  for (const table of [
-    "scheduled_messages",
-    "blast_logs",
-    "guest_wishes",
-    "guests",
-    "guest_groups",
-    "message_templates",
-  ]) {
-    check(
-      await service.from(table).delete().in("invitation_id", ids),
-      `menghapus ${table}`,
-    );
+  ).map((row) => row.id);
+
+  for (const id of invitations) {
+    await emptyFolder(service, MEDIA_BUCKET, id);
+    await emptyFolder(service, MUSIC_BUCKET, id);
   }
-  // Songs a failed test may have left behind.
-  for (const id of ids) {
-    // Storage types its list loosely: no folder yet reads as no songs.
-    const songs =
-      check(
-        await service.storage.from(MUSIC_BUCKET).list(id),
-        "mencari lagu",
-      ) ?? [];
-    if (songs.length === 0) continue;
-    check(
-      await service.storage
-        .from(MUSIC_BUCKET)
-        .remove(songs.map((song) => `${id}/${song.name}`)),
-      "menghapus lagu",
-    );
+  for (const id of orders) {
+    await emptyFolder(service, PAYMENT_PROOF_BUCKET, id);
   }
   check(
-    await service.from("invitations").delete().in("id", ids),
+    await service.from("invitations").delete().in("id", invitations),
     "menghapus undangan",
   );
   check(
-    await service.from("orders").delete().in("customer_id", ownerIds),
+    await service.from("orders").delete().in("id", orders),
     "menghapus pesanan",
+  );
+  check(
+    await service
+      .from("library_items")
+      .delete()
+      .in(
+        "created_by",
+        accounts.map((account) => account.id),
+      ),
+    "menghapus item perpustakaan",
   );
   for (const account of accounts) {
     check(
@@ -248,6 +282,17 @@ export async function createWorld(): Promise<World> {
   });
   const made: Account[] = [];
   const cleanup = () => removeAccounts(service, made);
+  const track = async (email: string) => {
+    const profile = check(
+      await service
+        .from("profiles")
+        .select("id")
+        .eq("email", email)
+        .maybeSingle(),
+      "mencari akun",
+    );
+    if (profile) made.push({ id: profile.id, email, password: "" });
+  };
   const musicFiles = async (invitationId: string) =>
     (
       check(
@@ -302,7 +347,7 @@ export async function createWorld(): Promise<World> {
         theme.layout_template,
       ),
     };
-    return { admin, customer, invitations, musicFiles, cleanup };
+    return { admin, customer, invitations, track, musicFiles, cleanup };
   } catch (error) {
     await cleanup();
     throw error;

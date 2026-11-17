@@ -47,11 +47,6 @@ jobs:
             echo "ADMIN_WHATSAPP_NUMBER=6281234567890"
           } > .env.local
       - run: pnpm exec playwright install --with-deps chromium
-      # The seed is empty (no demo accounts or invitations): these specs need no data or
-      # make their own (e2e/fixtures.ts, keys read from `supabase status`). The other
-      # specs still use the old demo accounts and wait to be rewritten the same way.
-      - run: >-
-          pnpm test:e2e
-          e2e/gallery.spec.ts e2e/motion.spec.ts e2e/theme-safir.spec.ts
-          e2e/guests.spec.ts e2e/sending.spec.ts e2e/share.spec.ts
-          e2e/messaging.spec.ts e2e/self-send.spec.ts
+      # The seed is empty (no demo accounts or invitations): every spec needs no data or
+      # makes its own (e2e/fixtures.ts, keys read from `supabase status`) and removes it.
+      - run: pnpm test:e2e
