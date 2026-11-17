@@ -49,9 +49,9 @@ Isi di bawah memakai contoh nama situs `satutuju`, sehingga alamatnya
    git push -u origin main
    ```
 
-3. Buka tab **Actions** di repo. Workflow `CI` langsung berjalan. Catatan: beberapa tes
-   e2e lama masih gagal (lihat bagian "Masalah yang sudah diketahui"), jadi CI bisa merah;
-   itu tidak menghalangi deploy Netlify.
+3. Buka tab **Actions** di repo. Workflow `CI` langsung berjalan. CI hanya menjalankan
+   spek e2e yang sudah membuat datanya sendiri (lihat bagian "Masalah yang sudah
+   diketahui"). Hasil CI tidak menghalangi deploy Netlify.
 
 ---
 
@@ -338,7 +338,8 @@ sender Brevo.
 
 ## Masalah yang sudah diketahui
 
-- Sekitar 23 tes e2e lama gagal karena teks tombol sudah berubah; CI job `integration` akan
-  merah sampai tes diperbarui. Tidak memengaruhi aplikasi.
+- Enam spek e2e lama (`admin-brief`, `auth`, `customer-flow`, `editor`, `library`,
+  `orders`) masih memakai akun demo yang sudah dihapus, jadi belum dijalankan di CI sampai
+  ditulis ulang dengan `e2e/fixtures.ts`. Tidak memengaruhi aplikasi.
 - Next.js 16 di Netlify: Netlify menyatakan Cache Components dan Server Actions didukung
   penuh, tapi aplikasi ini belum pernah dideploy ke sana. Langkah 7 wajib dijalankan.

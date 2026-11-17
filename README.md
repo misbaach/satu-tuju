@@ -139,7 +139,7 @@ lunas ─► tim isi data customer (/admin/undangan/<id>) ─► tim menyusun (+
 
 **Tidak ada data demo atau data uji.** `seed.sql` kosong; database baru hanya berisi paket dan tema Safir dari migrasi. Daftar akun sendiri di aplikasi lalu jadikan admin (lihat bagian Database). Tema baru ditambahkan lewat migrasi saat dirancang.
 
-**Tes e2e** (`pnpm test:e2e`) masih memakai akun dan undangan demo lama (`admin@contoh.local`, `/u/contoh-basic`, …) yang sudah dihapus, jadi sebagian besar tidak bisa jalan sampai ditulis ulang agar membuat datanya sendiri. Yang tetap jalan: galeri, motion, dan tema Safir.
+**Tes e2e** (`pnpm test:e2e`) membuat datanya sendiri lewat [e2e/fixtures.ts](e2e/fixtures.ts): setiap file spek membuat admin, customer, serta undangan Basic dan Pro bertema Safir, lalu menghapus semuanya lagi (kunci service role dibaca dari `supabase status`). Sudah memakai pola ini: tamu, kirim undangan, bagikan, template & jadwal, dan kirim sendiri (Basic); ditambah galeri, motion, dan tema Safir yang tidak butuh data. Spek lain (`admin-brief`, `auth`, `customer-flow`, `editor`, `library`, `orders`) masih memakai akun demo lama yang sudah dihapus dan belum dijalankan di CI sampai ditulis ulang dengan pola yang sama.
 
 ### Database
 
