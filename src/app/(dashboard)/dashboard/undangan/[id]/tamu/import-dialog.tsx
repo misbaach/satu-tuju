@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { BUTTON_CLASSES } from "@/components/ui/button-styles";
 import { FormAlert } from "@/components/ui/form-alert";
 import {
@@ -29,29 +29,16 @@ import {
   IMPORT_PROBLEM_LABELS,
   IMPORT_TRUNCATED_MESSAGE,
 } from "./guest-messages";
+import {
+  formatBytes,
+  TEMPLATE_HEADER,
+  TEMPLATE_ROWS,
+  templateCsv,
+} from "./import-template";
 
 const PRIMARY = `${BUTTON_CLASSES.primary} cursor-pointer`;
 
 const SECONDARY = BUTTON_CLASSES.secondary;
-
-const TEMPLATE_HEADER = [
-  "Nomor urut",
-  "Nama",
-  "Deskripsi",
-  "Kategori",
-  "Email",
-  "Nomor WhatsApp",
-  "Grup",
-];
-const TEMPLATE_ROWS = [
-  ["B1", "Laila", "Teman SMA", "VVIP", "laila@gmail.com", "082198765432", ""],
-  ["B2", "Sari", "", "VIP", "", "081312345678", "Keluarga"],
-  ["B3", "Budi", "", "Regular", "", "", ""],
-];
-
-function cell(value: string): string {
-  return /[",;\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
-}
 
 /** Saves a file the page made or holds, through a temporary link. */
 function downloadBlob(blob: Blob, fileName: string) {
@@ -63,13 +50,10 @@ function downloadBlob(blob: Blob, fileName: string) {
   URL.revokeObjectURL(url);
 }
 
-/** "Download contoh": the columns the import reads, with three example guests. */
+/** "Unduh contoh": the columns the import reads, with three example guests. */
 function downloadTemplate() {
-  const csv = [TEMPLATE_HEADER, ...TEMPLATE_ROWS]
-    .map((row) => row.map(cell).join(","))
-    .join("\r\n");
   downloadBlob(
-    new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" }),
+    new Blob([templateCsv()], { type: "text/csv;charset=utf-8" }),
     "contoh-import-tamu.csv",
   );
 }
@@ -87,25 +71,22 @@ async function readRows(file: File): Promise<string[][]> {
   );
 }
 
-function formatBytes(bytes: number): string {
-  return bytes < 1024 * 1024
-    ? `${(bytes / 1024).toFixed(2)} KB`
-    : `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
+/** Skipped rows listed one by one; the rest as "…dan n baris lain". */
+const ISSUES_SHOWN = 20;
 
 function IssueList({ issues }: { readonly issues: readonly ImportIssue[] }) {
   if (issues.length === 0) return null;
   return (
     <ul className="space-y-1 text-sm text-danger">
-      {issues.slice(0, 20).map((issue) => (
+      {issues.slice(0, ISSUES_SHOWN).map((issue) => (
         <li key={`${issue.line}-${issue.problem}`}>
           Baris {issue.line}: {IMPORT_PROBLEM_LABELS[issue.problem]} —{" "}
           <span className="text-ink-soft">{issue.text}</span>
         </li>
       ))}
-      {issues.length > 20 ? (
+      {issues.length > ISSUES_SHOWN ? (
         <li className="text-ink-soft">
-          …dan {formatNumber(issues.length - 20)} baris lain
+          …dan {formatNumber(issues.length - ISSUES_SHOWN)} baris lain
         </li>
       ) : null}
     </ul>
@@ -172,16 +153,10 @@ function SpreadsheetPreview() {
 
 /** "Tinjau Tamu": what will be imported, before "Proses tamu". */
 function Review({
-  fileName,
-  fileSize,
-  modifiedAt,
-  onDownload,
+  file,
   rows,
 }: {
-  readonly fileName: string;
-  readonly fileSize: number;
-  readonly modifiedAt: number;
-  readonly onDownload: () => void;
+  readonly file: File;
   readonly rows: readonly (readonly string[])[];
 }) {
   const parsed = parseGuestRows(rows);
@@ -194,13 +169,13 @@ function Review({
               <FileIcon />
             </span>
             <div className="min-w-0">
-              <p className="truncate font-semibold text-ink">{fileName}</p>
+              <p className="truncate font-semibold text-ink">{file.name}</p>
               <p className="text-sm text-ink-soft">
-                {formatBytes(fileSize)} ·{" "}
-                {formatDateTime(new Date(modifiedAt).toISOString())} ·{" "}
+                {formatBytes(file.size)} ·{" "}
+                {formatDateTime(new Date(file.lastModified).toISOString())} ·{" "}
                 <button
                   type="button"
-                  onClick={onDownload}
+                  onClick={() => downloadBlob(file, file.name)}
                   className="text-ink-soft underline underline-offset-2 hover:text-ink"
                 >
                   Download
@@ -348,22 +323,72 @@ function ChooseFile({
 }
 
 interface ChosenFile {
-  readonly name: string;
-  readonly size: number;
-  readonly lastModified: number;
   readonly original: File;
   readonly rows: string[][];
 }
 
-/**
- * "Import Daftar tamu": choose an .xlsx or .csv, check it under "Tinjau Tamu", then
- * "Proses tamu". Guests without a group in the file join `groupName` (on a group's page).
- */
+type ImportResultData = NonNullable<ImportState["result"]>;
+
+/** The review form, submitted by "Proses tamu" in the dialog's footer. */
+const IMPORT_FORM_ID = "import-guests";
+
+function importedText(count: number, groupName: string): string {
+  return `${formatNumber(count)} tamu berhasil diimpor${groupName ? ` ke grup ${groupName}` : ""}.`;
+}
+
+/** "Tinjau Tamu" inside the form that sends the rows. */
+function ReviewForm({
+  invitationId,
+  groupName,
+  file,
+  action,
+}: {
+  readonly invitationId: string;
+  readonly groupName: string;
+  readonly file: ChosenFile;
+  readonly action: (formData: FormData) => void;
+}) {
+  return (
+    <form id={IMPORT_FORM_ID} action={action}>
+      <input type="hidden" name="invitationId" value={invitationId} />
+      <input type="hidden" name="groupName" value={groupName} />
+      <input type="hidden" name="rows" value={JSON.stringify(file.rows)} />
+      <Review file={file.original} rows={file.rows} />
+    </form>
+  );
+}
+
+/** After "Proses tamu": the count (when there is no bubble for it) and skipped rows. */
+function ImportResult({
+  result,
+  groupName,
+}: {
+  readonly result: ImportResultData;
+  readonly groupName: string;
+}) {
+  const notify = useOptionalToast();
+  // The count went out as a bubble; the dialog stays only to show skipped rows.
+  return (
+    <div className="space-y-3">
+      {notify ? null : (
+        <FormAlert tone="success">
+          {importedText(result.importedCount, groupName)}
+        </FormAlert>
+      )}
+      <IssueList issues={result.issues} />
+    </div>
+  );
+}
+
 type ImportAction = (
   previous: ImportState,
   formData: FormData,
 ) => Promise<ImportState>;
 
+/**
+ * "Impor daftar tamu": choose an .xlsx or .csv, check it under "Tinjau Tamu", then
+ * "Proses tamu". Guests without a group in the file join `groupName` (on a group's page).
+ */
 export function ImportDialog({
   invitationId,
   groupName = "",
@@ -386,13 +411,7 @@ export function ImportDialog({
   async function choose(chosen: File) {
     setReadError(null);
     try {
-      setFile({
-        name: chosen.name,
-        size: chosen.size,
-        lastModified: chosen.lastModified,
-        original: chosen,
-        rows: await readRows(chosen),
-      });
+      setFile({ original: chosen, rows: await readRows(chosen) });
     } catch {
       setReadError(
         "File tidak terbaca. Gunakan .xlsx atau .csv seperti file contoh.",
@@ -402,14 +421,12 @@ export function ImportDialog({
 
   const { result } = state;
   const notify = useOptionalToast();
-  const importedText = (count: number) =>
-    `${formatNumber(count)} tamu berhasil diimpor${groupName ? ` ke grup ${groupName}` : ""}.`;
 
   // The count appears as a bubble; with nothing skipped there is nothing left to show.
   // biome-ignore lint/correctness/useExhaustiveDependencies: once per import result
   useEffect(() => {
     if (!result || !notify) return;
-    notify.toast(importedText(result.importedCount));
+    notify.toast(importedText(result.importedCount, groupName));
     if (result.issues.length === 0) onClose();
   }, [result]);
 
@@ -426,7 +443,7 @@ export function ImportDialog({
       </button>
       <button
         type="submit"
-        form="import-guests"
+        form={IMPORT_FORM_ID}
         disabled={pending}
         className={PRIMARY}
       >
@@ -436,42 +453,21 @@ export function ImportDialog({
     </div>
   ) : undefined;
 
-  let body: ReactNode;
-  if (result) {
-    // The count went out as a bubble; the dialog stays only to show skipped rows.
-    body = (
-      <div className="space-y-3">
-        {notify ? null : (
-          <FormAlert tone="success">
-            {importedText(result.importedCount)}
-          </FormAlert>
-        )}
-        <IssueList issues={result.issues} />
-      </div>
-    );
-  } else if (file) {
-    body = (
-      <form id="import-guests" action={formAction}>
-        <input type="hidden" name="invitationId" value={invitationId} />
-        <input type="hidden" name="groupName" value={groupName} />
-        <input type="hidden" name="rows" value={JSON.stringify(file.rows)} />
-        <Review
-          fileName={file.name}
-          fileSize={file.size}
-          modifiedAt={file.lastModified}
-          onDownload={() => downloadBlob(file.original, file.original.name)}
-          rows={file.rows}
-        />
-      </form>
-    );
-  } else {
-    body = (
-      <ChooseFile
-        groupName={groupName}
-        onChoose={(chosen) => void choose(chosen)}
-      />
-    );
-  }
+  const body = result ? (
+    <ImportResult result={result} groupName={groupName} />
+  ) : file ? (
+    <ReviewForm
+      invitationId={invitationId}
+      groupName={groupName}
+      file={file}
+      action={formAction}
+    />
+  ) : (
+    <ChooseFile
+      groupName={groupName}
+      onChoose={(chosen) => void choose(chosen)}
+    />
+  );
 
   return (
     <Modal
