@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { after } from "next/server";
+import { cache } from "react";
 import type { InvitationGuestRecord } from "@/application/invitation/public-invitation-repository";
 import {
   type GuestResponseOutcome,
@@ -47,13 +48,15 @@ export async function getPublishedInvitation(
   return invitation;
 }
 
-/** Never cached: the token is a secret and must not end up in a cache key. */
-export function getGuest(
-  slug: string,
-  accessToken: string,
-): Promise<InvitationGuestRecord | null> {
-  return createService().getGuest(slug, accessToken);
-}
+/**
+ * Never in a shared cache: the token is a secret and must not end up in a cache key.
+ * `cache()` only remembers it for the current request, so the page and its metadata
+ * check the guest with one query.
+ */
+export const getGuest = cache(
+  (slug: string, accessToken: string): Promise<InvitationGuestRecord | null> =>
+    createService().getGuest(slug, accessToken),
+);
 
 /** "Ucapan & Doa" shown on the page; expired whenever a guest sends one. */
 export async function listWishes(

@@ -17,9 +17,14 @@ import { submitRsvpAction, submitWishAction } from "./actions";
 export async function generateMetadata({
   params,
 }: PageProps<"/u/[slug]/[token]">): Promise<Metadata> {
-  const { slug } = await params;
-  const invitation = await getPublishedInvitation(slug);
-  return invitation
+  const { slug, token } = await params;
+  const [invitation, guest] = await Promise.all([
+    getPublishedInvitation(slug),
+    getGuest(slug, token),
+  ]);
+  // Same rule as the page: a wrong token (or a shared-link invitation) shows nothing,
+  // not even the couple's names in the title or a link preview.
+  return invitation && !opensWithoutGuestToken(invitation.linkMode) && guest
     ? invitationMetadata(invitation)
     : { title: "Undangan tidak ditemukan" };
 }
