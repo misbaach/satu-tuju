@@ -38,16 +38,6 @@ export function RouteSkeleton({
   );
 }
 
-export function SkeletonLine({ wide = false }: { readonly wide?: boolean }) {
-  return (
-    <span
-      className={`block h-3.5 animate-pulse rounded bg-muted ${
-        wide ? "w-full" : "w-1/2"
-      }`}
-    />
-  );
-}
-
 export function SkeletonPanel({
   rows = 3,
   className = "",

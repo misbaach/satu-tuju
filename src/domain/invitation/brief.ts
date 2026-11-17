@@ -248,40 +248,6 @@ export const invitationBriefSchema = z.object({
 
 export type InvitationBrief = z.output<typeof invitationBriefSchema>;
 
-/** "Informasi Mempelai" on its own: the couple, saved without the rest of the data. */
-export const briefCoupleSchema = invitationBriefSchema.pick({
-  groom: true,
-  bride: true,
-  couple: true,
-});
-export type BriefCouple = z.output<typeof briefCoupleSchema>;
-
-/** "Galeri Foto & Video" on its own. */
-export const briefGallerySchema = invitationBriefSchema.pick({
-  gallery: true,
-  photos: true,
-  videos: true,
-});
-
-/** "Ucapan Pernikahan" on its own. */
-export const briefWishesSchema = invitationBriefSchema.pick({ wishes: true });
-
-/** "Settingan Cover" on its own. */
-export const briefCoverSchema = invitationBriefSchema.pick({ cover: true });
-
-/** "Settingan Cover Pembuka" on its own. */
-export const briefOpeningSchema = invitationBriefSchema.pick({ opening: true });
-
-/** "Pengaturan RSVP" on its own. */
-export const briefRsvpSchema = invitationBriefSchema.pick({ rsvp: true });
-
-/** "Informasi Acara" on its own: the days and their events. */
-export const briefEventsSchema = invitationBriefSchema.pick({
-  eventsSection: true,
-  events: true,
-  days: true,
-});
-
 type PhotoOwner = Partial<
   Pick<
     InvitationBrief,
