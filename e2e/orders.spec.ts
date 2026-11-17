@@ -71,6 +71,8 @@ test("admin records an order and verification opens the guest list", async ({
     page.getByText("Tambah 100 penerima WhatsApp").first(),
   ).toBeVisible();
   await expect(page.getByText("Kustomisasi undangan").first()).toBeVisible();
+  // The agreed customization is shown, so the team knows what to build.
+  await expect(page.getByText("Aksen warna emas")).toBeVisible();
 
   // Ticking that the amount is in the bank statement is the confirmation.
   await page

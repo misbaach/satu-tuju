@@ -221,7 +221,15 @@ export function VerifyPanel({
                 key={addonLabel(addon)}
                 className="flex justify-between gap-4"
               >
-                <dt className="text-ink-soft">{addonLabel(addon)}</dt>
+                <dt className="min-w-0 text-ink-soft">
+                  {addonLabel(addon)}
+                  {/* What was agreed with the customer, so the team builds it. */}
+                  {addon.type === "customization" && addon.notes ? (
+                    <span className="block text-sm whitespace-pre-line text-ink">
+                      {addon.notes}
+                    </span>
+                  ) : null}
+                </dt>
                 <dd className="text-ink tabular-nums">
                   {formatRupiah(addon.priceIdr)}
                 </dd>
