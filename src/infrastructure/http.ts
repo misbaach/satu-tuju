@@ -2,6 +2,14 @@
 export const REQUEST_TIMEOUTS_MS = {
   /** Anonymous guest pages: fail fast and show the error page. */
   publicRead: 5_000,
+  /**
+   * Signed-in page data read inside "use cache: private" loaders, which also run when a
+   * link is prefetched. Next.js fails a cache fill after 54 s, and the loaders make up to
+   * 4 calls one after another (measured on the guest page): 4 × 10 s stays under it,
+   * while 15 s let a slow database trip that limit. 5 s was too tight: on a busy local
+   * stack single reads took up to 7 s (p99 0.6 s).
+   */
+  privateRead: 10_000,
   /** Signed-in actions (sign-up hashing, imports): waiting beats failing half-way. */
   userAction: 15_000,
 } as const;

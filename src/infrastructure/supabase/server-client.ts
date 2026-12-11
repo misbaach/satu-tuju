@@ -34,7 +34,11 @@ export async function createSupabaseServerClient(options: {
     env.supabasePublishableKey,
     {
       global: {
-        fetch: createFetchWithTimeout(REQUEST_TIMEOUTS_MS.userAction),
+        fetch: createFetchWithTimeout(
+          options.inPrivateCache
+            ? REQUEST_TIMEOUTS_MS.privateRead
+            : REQUEST_TIMEOUTS_MS.userAction,
+        ),
       },
       cookies: {
         getAll: () => cookieStore.getAll(),
