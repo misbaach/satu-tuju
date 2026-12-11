@@ -50,13 +50,13 @@ function ProgressBar() {
     <div
       role="progressbar"
       aria-label="Memuat halaman"
-      className="fixed inset-x-0 top-0 z-50 h-1 origin-left animate-[nav-progress_8s_cubic-bezier(0.1,0.7,0.2,1)_forwards] border-b border-ink bg-gold opacity-0 [animation-delay:120ms]"
+      className="fixed inset-x-0 top-0 z-50 h-1 origin-left animate-[nav-progress_8s_cubic-bezier(0.1,0.7,0.2,1)_forwards] border-b border-ink bg-brand opacity-0 [animation-delay:120ms]"
     />
   );
 }
 
 /**
- * Thin gold bar while the next page is on its way. It appears only after 120 ms, so fast
+ * Thin pink bar while the next page is on its way. It appears only after 120 ms, so fast
  * navigations show nothing, and it never delays the page itself (unlike a loading.tsx
  * fallback, which React keeps on screen for at least ~300 ms).
  */

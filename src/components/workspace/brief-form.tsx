@@ -177,7 +177,7 @@ export function BriefForm({
 
         {draft.restored && draft.dirty ? (
           <p
-            className="rounded-xl bg-gold-soft/70 px-4 py-2.5 text-sm text-[#5c4300]"
+            className="rounded-xl bg-brand-soft/70 px-4 py-2.5 text-sm text-brand-ink"
             aria-live="polite"
           >
             Draf dari perangkat ini dipulihkan. Tekan Simpan agar tersimpan.

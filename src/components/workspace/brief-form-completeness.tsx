@@ -68,7 +68,7 @@ function RequiredBadge({
 }) {
   if (count && count.missing > 0) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-[#8a5a00]">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-brand-ink">
         <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
         {count.missing} wajib{long ? " belum terisi" : ""}
       </span>
@@ -149,7 +149,7 @@ export function CompletenessPanel({
         className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"
       >
         <div
-          className="h-full rounded-full bg-gold transition-[width] duration-300"
+          className="h-full rounded-full bg-brand transition-[width] duration-300"
           style={{ width: `${percent}%` }}
         />
       </div>

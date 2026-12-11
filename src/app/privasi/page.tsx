@@ -8,7 +8,7 @@ import { ROUTES } from "@/config/routes";
 export const metadata: Metadata = {
   title: "Kebijakan Privasi",
   description:
-    "Data apa yang disimpan Undangan Digital Kita dan siapa yang bisa mengaksesnya.",
+    "Data apa yang disimpan Satutuju dan siapa yang bisa mengaksesnya.",
 };
 
 export default function PrivacyPage() {

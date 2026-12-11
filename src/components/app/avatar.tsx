@@ -19,7 +19,7 @@ export function Avatar({
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex shrink-0 items-center justify-center rounded-full border-2 border-ink bg-gold-soft font-semibold text-ink ${size === "lg" ? "size-11 text-sm" : "size-9 text-xs"}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full border-2 border-ink bg-brand-soft font-semibold text-ink ${size === "lg" ? "size-11 text-sm" : "size-9 text-xs"}`}
     >
       {initialsOf(name) || "?"}
     </span>

@@ -52,7 +52,7 @@ export function InvitationStepNav({
               href={teamStepHref(step, invitationId)}
               prefetch
               aria-current={step === current ? "step" : undefined}
-              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-transparent px-3 text-sm whitespace-nowrap text-ink-soft transition-colors duration-150 hover:bg-surface hover:text-ink aria-[current=step]:border-gold aria-[current=step]:bg-gold-soft aria-[current=step]:font-semibold aria-[current=step]:text-ink"
+              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-transparent px-3 text-sm whitespace-nowrap text-ink-soft transition-colors duration-150 hover:bg-surface hover:text-ink aria-[current=step]:border-brand aria-[current=step]:bg-brand-soft aria-[current=step]:font-semibold aria-[current=step]:text-ink"
             >
               <span
                 aria-hidden="true"

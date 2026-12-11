@@ -123,7 +123,7 @@ function InvitationTable({
               <IntentLink
                 href={adminInvitationPath(invitation.id)}
                 aria-label={`Undangan ${title}, /${invitation.slug}, customer ${customer}, paket ${invitation.order.packageName}${invitation.order.themeCode ? `, tema ${invitation.order.themeCode}` : ""}, status ${PRODUCTION_STATUS_LABELS[invitation.status]}`}
-                className={`group flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 transition-colors duration-150 hover:bg-gold-soft ${ROW_GRID}`}
+                className={`group flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 transition-colors duration-150 hover:bg-brand-soft ${ROW_GRID}`}
               >
                 <span className="min-w-0 flex-1 max-md:order-1">
                   <span className="block truncate text-sm font-semibold text-ink">
@@ -252,7 +252,7 @@ async function InvitationQueue({
                 key={tab ?? "all"}
                 href={listHref(tab, search)}
                 aria-current={tab === status ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center gap-2 rounded-lg border-2 px-3 text-sm font-medium transition-colors duration-150 aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-white ${urgent ? "border-ink bg-gold-soft text-ink hover:bg-gold" : "border-transparent text-ink-soft hover:border-ink hover:bg-surface hover:text-ink"}`}
+                className={`inline-flex min-h-11 items-center gap-2 rounded-lg border-2 px-3 text-sm font-medium transition-colors duration-150 aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-white ${urgent ? "border-ink bg-brand-soft text-ink hover:bg-brand" : "border-transparent text-ink-soft hover:border-ink hover:bg-surface hover:text-ink"}`}
               >
                 {tab ? (
                   <span

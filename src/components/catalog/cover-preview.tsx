@@ -27,7 +27,7 @@ export function CoverPreview({
 }) {
   if (variant === "card") {
     return (
-      <div className="mx-auto w-fit rounded-[22px] border-2 border-ink bg-ink p-1 shadow-[5px_5px_0_0_var(--color-gold)]">
+      <div className="mx-auto w-fit rounded-[22px] border-2 border-ink bg-ink p-1 shadow-[5px_5px_0_0_var(--color-brand)]">
         <div className="relative h-[426px] w-[210px] overflow-hidden rounded-[18px]">
           <div
             style={themeStyle(theme)}
@@ -41,7 +41,7 @@ export function CoverPreview({
     );
   }
   return (
-    <div className="mx-auto w-full max-w-[300px] rounded-[28px] border-2 border-ink bg-ink p-2 shadow-[6px_6px_0_0_var(--color-gold)]">
+    <div className="mx-auto w-full max-w-[300px] rounded-[28px] border-2 border-ink bg-ink p-2 shadow-[6px_6px_0_0_var(--color-brand)]">
       <div
         style={themeStyle(theme)}
         data-decor={theme.decor}

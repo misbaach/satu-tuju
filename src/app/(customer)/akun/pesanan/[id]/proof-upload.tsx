@@ -62,7 +62,7 @@ export function ProofUpload({
           <span className="min-w-0 truncate">
             {fileName ?? "Pilih file bukti transfer"}
           </span>
-          <span className="shrink-0 rounded-md border-2 border-ink bg-gold-soft px-3 py-1.5 text-xs">
+          <span className="shrink-0 rounded-md border-2 border-ink bg-brand-soft px-3 py-1.5 text-xs">
             Pilih file
           </span>
           <input

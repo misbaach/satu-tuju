@@ -54,7 +54,7 @@ async function GuestGroup({ params, searchParams }: Props) {
       <section className="nb-card space-y-5 p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex min-w-0 gap-3">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-gold text-ink shadow-hard-sm">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-brand text-ink shadow-hard-sm">
               <UsersIcon size={24} />
             </span>
             <div className="min-w-0 space-y-1">

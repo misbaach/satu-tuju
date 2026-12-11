@@ -66,7 +66,7 @@ export function OrderProgress({
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-muted">
           <span
-            className="block h-full bg-gold"
+            className="block h-full bg-brand"
             style={{
               width: `${((currentIndex + 1) / ORDER_STATUSES.length) * 100}%`,
             }}

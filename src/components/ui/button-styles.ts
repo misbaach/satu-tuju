@@ -8,8 +8,8 @@ const SIZES = {
 } as const;
 
 const VARIANTS = {
-  /** The one main action per screen: gold, outlined, hard shadow. */
-  primary: "nb-press border-2 border-ink bg-gold text-ink",
+  /** The one main action per screen: pink with ink text, outlined, hard shadow. */
+  primary: "nb-press border-2 border-ink bg-brand text-ink",
   secondary: "nb-press border-2 border-ink bg-surface text-ink",
   quiet: "text-ink transition-colors duration-150 hover:bg-muted",
   /** Irreversible actions: destructive fill, still outlined. */

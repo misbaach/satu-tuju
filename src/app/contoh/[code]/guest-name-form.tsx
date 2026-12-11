@@ -46,7 +46,7 @@ export function GuestNameForm({
       />
       <button
         type="submit"
-        className="min-h-11 rounded-lg nb-press border-2 border-ink bg-gold px-4 text-sm font-semibold text-ink"
+        className="min-h-11 rounded-lg nb-press border-2 border-ink bg-brand px-4 text-sm font-semibold text-ink"
       >
         Coba nama
       </button>

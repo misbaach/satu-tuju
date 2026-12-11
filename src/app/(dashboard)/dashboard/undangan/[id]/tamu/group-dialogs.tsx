@@ -247,7 +247,7 @@ function PaxStepper({
         aria-label="Kurangi jumlah maksimal orang"
         disabled={value <= 1}
         onClick={() => onChange(Math.max(1, value - 1))}
-        className="min-h-11 w-12 text-lg font-bold text-ink hover:bg-gold-soft disabled:opacity-40"
+        className="min-h-11 w-12 text-lg font-bold text-ink hover:bg-brand-soft disabled:opacity-40"
       >
         −
       </button>
@@ -262,7 +262,7 @@ function PaxStepper({
         aria-label="Tambah jumlah maksimal orang"
         disabled={value >= 10}
         onClick={() => onChange(Math.min(10, value + 1))}
-        className="min-h-11 w-12 border-l-2 border-ink bg-gold text-lg font-bold text-ink hover:bg-gold-soft disabled:opacity-40"
+        className="min-h-11 w-12 border-l-2 border-ink bg-brand text-lg font-bold text-ink hover:bg-brand-soft disabled:opacity-40"
       >
         +
       </button>
@@ -386,7 +386,7 @@ function GroupTabs({
           role="tab"
           aria-selected={tab === item.value}
           onClick={() => onTab(item.value)}
-          className="-mb-0.5 min-h-10 border-b-4 border-transparent px-1 text-sm font-semibold text-ink-soft aria-selected:border-gold aria-selected:text-ink"
+          className="-mb-0.5 min-h-10 border-b-4 border-transparent px-1 text-sm font-semibold text-ink-soft aria-selected:border-brand aria-selected:text-ink"
         >
           {item.label}
         </button>

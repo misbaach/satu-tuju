@@ -13,6 +13,7 @@ import {
 import { CloseIcon, MenuIcon, SearchIcon } from "@/components/ui/icons";
 import { ToastProvider } from "@/components/ui/toast";
 import { useFocusTrap } from "@/components/ui/use-focus-trap";
+import { BrandLogo } from "./brand-logo";
 import { NavigationProgress } from "./navigation-progress";
 
 function Brand({
@@ -27,11 +28,9 @@ function Brand({
       href={homeHref}
       className="inline-flex min-w-0 flex-col items-start gap-1.5 text-ink"
     >
-      <span className="font-display text-xl leading-tight lg:text-[22px]">
-        Undangan Digital Kita
-      </span>
+      <BrandLogo className="h-14 w-auto" />
       {area ? (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-2.5 py-0.5 text-xs font-semibold text-[#7a5200]">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand-ink">
           <span
             aria-hidden="true"
             className="size-1.5 rounded-full bg-current"
@@ -58,7 +57,7 @@ function ShellSearch({
   return (
     <search className="block">
       <form action={action}>
-        <label className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-ink-soft focus-within:border-ink focus-within:ring-2 focus-within:ring-gold/40">
+        <label className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-ink-soft focus-within:border-ink focus-within:ring-2 focus-within:ring-brand/40">
           <SearchIcon />
           <span className="sr-only">Cari pesanan atau undangan</span>
           <input
@@ -220,11 +219,11 @@ export function SidebarShell({
             <div className="page-shell flex h-14 items-center justify-between gap-3">
               <Link
                 href={homeHref}
-                className="inline-flex min-h-11 items-center gap-2 font-display text-lg text-ink"
+                className="inline-flex min-h-11 items-center gap-2 text-ink"
               >
-                Undangan Kita
+                <BrandLogo className="h-10 w-auto" />
                 {area ? (
-                  <span className="rounded-full bg-gold-soft px-2 py-0.5 font-ui text-xs font-semibold text-[#7a5200]">
+                  <span className="rounded-full bg-brand-soft px-2 py-0.5 font-ui text-xs font-semibold text-brand-ink">
                     {area}
                   </span>
                 ) : null}

@@ -51,7 +51,7 @@ export function Dropdown({
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-controls={panelId}
-        className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150 hover:bg-paper ${active ? "border-ink bg-gold-soft text-ink" : "border-line bg-surface text-ink"}`}
+        className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150 hover:bg-paper ${active ? "border-ink bg-brand-soft text-ink" : "border-line bg-surface text-ink"}`}
       >
         {label}
         <ChevronDownIcon />

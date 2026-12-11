@@ -24,7 +24,7 @@ export function SlugForm({
       <label htmlFor="invitation-slug" className="sr-only">
         Link undangan
       </label>
-      <div className="flex items-center gap-1 rounded-xl border border-line bg-surface py-1 pr-1 pl-3 focus-within:border-ink focus-within:ring-2 focus-within:ring-gold/40">
+      <div className="flex items-center gap-1 rounded-xl border border-line bg-surface py-1 pr-1 pl-3 focus-within:border-ink focus-within:ring-2 focus-within:ring-brand/40">
         <span
           title={linkPrefix}
           className="shrink-0 font-mono text-sm text-ink-soft"
@@ -40,7 +40,7 @@ export function SlugForm({
         <button
           type="submit"
           disabled={pending}
-          className="min-h-9 shrink-0 rounded-lg bg-gold px-3 text-sm font-semibold whitespace-nowrap text-ink disabled:opacity-60"
+          className="min-h-9 shrink-0 rounded-lg bg-brand px-3 text-sm font-semibold whitespace-nowrap text-ink disabled:opacity-60"
         >
           {pending ? "Menyimpan…" : "Simpan link"}
         </button>

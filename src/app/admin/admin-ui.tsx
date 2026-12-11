@@ -98,11 +98,11 @@ export function Metric({
   readonly label: string;
   readonly value: ReactNode;
   readonly hint?: ReactNode;
-  readonly tone?: "plain" | "gold";
+  readonly tone?: "plain" | "brand";
 }) {
   return (
     <div
-      className={`rounded-2xl border px-5 py-4 ${tone === "gold" ? "border-gold/70 bg-gold-soft" : "border-line bg-surface"}`}
+      className={`rounded-2xl border px-5 py-4 ${tone === "brand" ? "border-brand/70 bg-brand-soft" : "border-line bg-surface"}`}
     >
       <p className="text-sm text-ink-soft">{label}</p>
       <p className="mt-1 text-3xl font-bold tracking-tight text-ink tabular-nums">

@@ -37,7 +37,7 @@ function StepCircle({
 }) {
   const tone = {
     done: "bg-ink text-white",
-    current: "border border-gold bg-gold text-ink",
+    current: "border border-brand bg-brand text-ink",
     todo: "border border-dashed border-ink-soft text-ink-soft",
   }[state];
   return (
@@ -73,7 +73,7 @@ export function OrderSteps({ status }: { readonly status: OrderStatus }) {
           {ORDER_STATUSES.map((step, index) => (
             <span
               key={step}
-              className={`h-1.5 flex-1 rounded-full ${stateOf(index) === "done" ? "bg-ink" : stateOf(index) === "current" ? "bg-gold" : "bg-muted"}`}
+              className={`h-1.5 flex-1 rounded-full ${stateOf(index) === "done" ? "bg-ink" : stateOf(index) === "current" ? "bg-brand" : "bg-muted"}`}
             />
           ))}
         </div>
@@ -195,7 +195,7 @@ export function VerifyPanel({
       <div className="grid gap-5 md:grid-cols-2">
         <ProofBox order={order} proofUrl={proofUrl} />
         <div className="space-y-4">
-          <div className="rounded-2xl border border-gold/70 bg-gold-soft px-5 py-4">
+          <div className="rounded-2xl border border-brand/70 bg-brand-soft px-5 py-4">
             <p className="text-sm text-ink-soft">Nominal yang harus masuk</p>
             <p className="text-3xl font-bold tracking-tight text-ink tabular-nums">
               {formatRupiah(amount)}

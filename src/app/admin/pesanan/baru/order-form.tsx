@@ -93,7 +93,7 @@ function previewOrder(
 const CARD = "rounded-2xl border border-line bg-surface p-5 sm:p-6";
 const LABEL = "block text-[15px] font-semibold text-ink";
 const INPUT =
-  "mt-2 block min-h-12 w-full rounded-xl border border-line bg-surface px-4 text-[15px] text-ink outline-none placeholder:text-ink-soft focus:border-ink focus:ring-2 focus:ring-gold/40 read-only:bg-paper aria-invalid:border-danger disabled:bg-paper disabled:text-ink-soft";
+  "mt-2 block min-h-12 w-full rounded-xl border border-line bg-surface px-4 text-[15px] text-ink outline-none placeholder:text-ink-soft focus:border-ink focus:ring-2 focus:ring-brand/40 read-only:bg-paper aria-invalid:border-danger disabled:bg-paper disabled:text-ink-soft";
 
 function FieldError({ children }: { readonly children?: ReactNode }) {
   return children ? (
@@ -121,7 +121,7 @@ function PackageCards({
           {items.map((pkg) => (
             <label
               key={pkg.id}
-              className={`flex cursor-pointer items-center gap-4 rounded-2xl border px-4 py-3.5 transition-colors ${selectedId === pkg.id ? "border-gold bg-gold-soft/60" : "border-line hover:bg-paper"}`}
+              className={`flex cursor-pointer items-center gap-4 rounded-2xl border px-4 py-3.5 transition-colors ${selectedId === pkg.id ? "border-brand bg-brand-soft/60" : "border-line hover:bg-paper"}`}
             >
               <input
                 type="radio"

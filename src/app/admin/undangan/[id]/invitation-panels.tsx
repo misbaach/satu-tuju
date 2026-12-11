@@ -97,7 +97,7 @@ export function GuestsPanel({
         </Row>
       </dl>
       {pending > 0 ? (
-        <p className="mt-3 rounded-xl bg-gold-soft/70 px-3 py-2 text-sm text-[#5c4300]">
+        <p className="mt-3 rounded-xl bg-brand-soft/70 px-3 py-2 text-sm text-brand-ink">
           Customer mengirim {formatNumber(pending)} baris nama tamu.{" "}
           <Link
             href={guestListPath(invitation.id)}

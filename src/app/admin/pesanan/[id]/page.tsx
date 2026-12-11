@@ -150,7 +150,7 @@ function ActionPanel({
       {nextInQueue ? (
         <IntentLink
           href={adminOrderPath(nextInQueue.id)}
-          className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-5 py-4 transition-colors hover:bg-gold-soft"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-5 py-4 transition-colors hover:bg-brand-soft"
         >
           <span className="min-w-0">
             <span className="block text-sm text-ink-soft">

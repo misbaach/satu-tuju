@@ -143,7 +143,7 @@ function ColorRowControl({
         popoverTarget={popoverId}
         onClick={(event) => place(event.currentTarget)}
         aria-label={`Atur warna ${row.label}`}
-        className="inline-flex min-h-9 items-center gap-2 rounded-full border-2 border-ink bg-surface py-1 pr-3 pl-1.5 hover:bg-gold-soft"
+        className="inline-flex min-h-9 items-center gap-2 rounded-full border-2 border-ink bg-surface py-1 pr-3 pl-1.5 hover:bg-brand-soft"
       >
         <span aria-hidden="true" className="flex -space-x-1.5">
           {row.colors.map(({ key }) => (

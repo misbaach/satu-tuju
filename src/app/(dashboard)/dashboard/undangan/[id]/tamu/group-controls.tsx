@@ -25,7 +25,7 @@ export function AddGroupCard({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex size-full min-h-48 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-ink bg-surface font-semibold text-ink hover:bg-gold-soft"
+        className="flex size-full min-h-48 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-ink bg-surface font-semibold text-ink hover:bg-brand-soft"
       >
         <PlusIcon />
         Tambah grup tamu

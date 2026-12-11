@@ -74,7 +74,7 @@ export default async function GalleryPage() {
               >
                 <span
                   aria-hidden="true"
-                  className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-ink bg-gold text-sm font-bold text-ink"
+                  className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-ink bg-brand text-sm font-bold text-ink"
                 >
                   {index + 1}
                 </span>

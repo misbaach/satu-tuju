@@ -39,7 +39,7 @@ export function CopyIconButton({
       aria-label={label}
       title={copied ? "Tersalin" : label}
       onClick={copy}
-      className="inline-flex size-11 items-center justify-center rounded-md border-2 border-ink bg-surface text-ink hover:bg-gold-soft"
+      className="inline-flex size-11 items-center justify-center rounded-md border-2 border-ink bg-surface text-ink hover:bg-brand-soft"
     >
       <span aria-live="polite" className="text-xs font-bold">
         {copied ? (

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BrandLogo } from "@/components/app/brand-logo";
 import { SOFT_CARD } from "@/components/customer/soft-ui";
 import { OrderSummary } from "@/components/order/order-summary";
 import {
@@ -69,10 +70,8 @@ export default async function ReceiptPage({ params }: Props) {
         className={`${SOFT_CARD} space-y-5 p-6 print:border-0 print:p-0`}
       >
         <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4">
-          <div>
-            <p className="font-display text-xl text-ink">
-              Undangan Digital Kita
-            </p>
+          <div className="space-y-1">
+            <BrandLogo className="h-12 w-auto" />
             <p className="text-xs text-ink-soft">Undangan pernikahan digital</p>
           </div>
           <div className="text-right">

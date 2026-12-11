@@ -22,7 +22,7 @@ import { PRIMARY_BUTTON, SOFT_BUTTON } from "./soft-ui";
 export type InvitationTab = "summary" | "guests" | "responses";
 
 const STATUS_TONE: Readonly<Record<ProductionStatus, string>> = {
-  awaiting_brief: "bg-gold-soft text-[#8a5a00]",
+  awaiting_brief: "bg-brand-soft text-brand-ink",
   in_production: "bg-status-warn-soft text-[#8a5a00]",
   revision_requested: "bg-status-move-soft text-[#5b3fb3]",
   awaiting_approval: "bg-status-info-soft text-info",
@@ -191,7 +191,7 @@ export function InvitationHeader({
                 href={tab.href}
                 prefetch
                 aria-current={tab.key === current ? "page" : undefined}
-                className="inline-flex min-h-11 items-center gap-2 border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap text-ink-soft transition-colors hover:text-ink aria-[current=page]:border-gold aria-[current=page]:font-semibold aria-[current=page]:text-ink sm:px-4 sm:text-[15px]"
+                className="inline-flex min-h-11 items-center gap-2 border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap text-ink-soft transition-colors hover:text-ink aria-[current=page]:border-brand aria-[current=page]:font-semibold aria-[current=page]:text-ink sm:px-4 sm:text-[15px]"
               >
                 {tab.label}
                 {"count" in tab ? (

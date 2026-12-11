@@ -165,7 +165,7 @@ function Review({
       <div className="rounded-xl border-2 border-ink bg-surface p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex min-w-0 gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-gold-soft text-ink">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-brand-soft text-ink">
               <FileIcon />
             </span>
             <div className="min-w-0">

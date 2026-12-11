@@ -127,12 +127,12 @@ function Filters({
             type="search"
             defaultValue={filter.search}
             placeholder="Cari nama, nomor undangan, WhatsApp"
-            className="min-h-11 w-full rounded-xl border border-line bg-surface pr-3 pl-10 text-[15px] text-ink outline-none placeholder:text-ink-soft focus:border-ink focus:ring-2 focus:ring-gold/40"
+            className="min-h-11 w-full rounded-xl border border-line bg-surface pr-3 pl-10 text-[15px] text-ink outline-none placeholder:text-ink-soft focus:border-ink focus:ring-2 focus:ring-brand/40"
           />
         </div>
         <details className="group relative">
           <summary
-            className={`inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl border px-4 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden ${extra > 0 ? "border-ink bg-gold-soft" : "border-line bg-surface hover:bg-paper"}`}
+            className={`inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl border px-4 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden ${extra > 0 ? "border-ink bg-brand-soft" : "border-line bg-surface hover:bg-paper"}`}
           >
             Filter
             {extra > 0 ? ` (${extra})` : ""}

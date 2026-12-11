@@ -110,7 +110,7 @@ function ComponentTable({
             <Link
               href={adminLibraryItemPath(item.id)}
               aria-label={`${item.name}, kode ${item.code}, ${item.isActive ? "aktif" : "nonaktif"}${item.problem ? `, masalah ${PROBLEM_LABELS[item.problem]}` : ""}`}
-              className={`group flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 transition-colors duration-150 hover:bg-gold-soft ${COMPONENT_GRID}`}
+              className={`group flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 transition-colors duration-150 hover:bg-brand-soft ${COMPONENT_GRID}`}
             >
               <span className="min-w-0 flex-1 basis-full md:basis-auto">
                 <span className="block truncate text-sm font-semibold text-ink">
@@ -269,7 +269,7 @@ async function Library({ searchParams }: Pick<Props, "searchParams">) {
                 key={option}
                 href={libraryHref({ kind, state: option, search })}
                 aria-current={option === state ? "page" : undefined}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border-2 border-transparent px-3 text-sm text-ink-soft hover:border-ink hover:text-ink aria-[current=page]:border-ink aria-[current=page]:bg-gold aria-[current=page]:font-semibold aria-[current=page]:text-ink"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border-2 border-transparent px-3 text-sm text-ink-soft hover:border-ink hover:text-ink aria-[current=page]:border-ink aria-[current=page]:bg-brand aria-[current=page]:font-semibold aria-[current=page]:text-ink"
               >
                 {STATE_FILTERS[option]}
                 <span className="text-xs tabular-nums">

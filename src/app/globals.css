@@ -2,24 +2,27 @@
 
 /*
  * Vendor UI tokens — light neobrutalism, see design-system/undangan-digital-kita/MASTER.md.
- * Cream paper, ink outlines, small hard shadows, gold for the one main action.
+ * Blush paper, ink outlines, small hard shadows, pink for the one main action.
  * Invitations use their own theme variables (--inv-*), never these.
  */
 @theme {
-  --color-paper: #faf6ee;
+  --color-paper: #fff7f8;
   --color-surface: #ffffff;
-  --color-muted: #f2e9db;
+  --color-muted: #fdecef;
   --color-ink: #181411;
   --color-ink-soft: #5b534a;
   /* Dividers inside a card; outlines of cards and controls are ink. */
-  --color-line: #e6dbc9;
+  --color-line: #f5d5dd;
   --color-line-strong: #181411;
-  /* Gold fill for the main action and highlights; ink text on it is 10:1. */
-  --color-gold: #f0c24c;
-  --color-gold-soft: #fbeec6;
-  /* Terracotta for prices and small accents: 7:1 on white. */
-  --color-accent: #7a3f24;
-  --color-accent-soft: #f8e7dd;
+  /* Brand pinks. Ink text reads on all three (11:1, 8:1, 6:1); white text does not. */
+  --color-brand: #f491a9; /* the one main action, progress */
+  --color-brand-soft: #f9b9c6; /* important cards, badges, highlights */
+  --color-brand-strong: #e26f8a; /* focus rings, borders, chart marks */
+  /* Rose text on white and on brand-soft (7:1 and 5.9:1), for badge and banner text. */
+  --color-brand-ink: #7d2340;
+  /* Deep rose for prices and small accents: 7:1 on white. */
+  --color-accent: #9e2f4c;
+  --color-accent-soft: #fde8ed;
   --color-success: #0f766e;
   --color-danger: #b42318;
   /* Deep teal marks trust, privacy, and "safe" information. */
@@ -172,7 +175,7 @@
 }
 
 /* Admin console (data-ui="admin", see the admin mockups): the same calm look as the
-   customer area. Thin warm lines instead of ink outlines, no hard shadows, flat gold for
+   customer area. Thin warm lines instead of ink outlines, no hard shadows, flat pink for
    the main action. It restyles the shared controls (buttons, fields, dialogs, badges)
    without touching them; a state that needs ink keeps it through its variant class
    (aria-current:border-ink and the like are separate classes). Unlayered on purpose. */
@@ -202,9 +205,9 @@
   border-color: var(--color-line);
 }
 
-/* Gold actions are flat: no outline around the fill. */
-[data-ui="admin"] .bg-gold.border-ink {
-  border-color: var(--color-gold);
+/* Brand actions are flat: no outline around the fill. */
+[data-ui="admin"] .bg-brand.border-ink {
+  border-color: var(--color-brand);
 }
 
 [data-ui="admin"] .border-2 {
@@ -244,4 +247,4 @@
   }
 }
 
-/* Palette: warm ivory, espresso ink, amber primary, terracotta accent, teal trust. */
+/* Palette: blush paper, espresso ink, pink primary, deep rose accent, teal trust. */

@@ -131,7 +131,7 @@ function proofFrom(value: string | undefined): OrderProofFilter | undefined {
 }
 
 const FILTER_LINK =
-  "flex min-h-10 items-center rounded-lg px-2 text-sm text-ink hover:bg-paper aria-[current=true]:bg-gold-soft aria-[current=true]:font-semibold";
+  "flex min-h-10 items-center rounded-lg px-2 text-sm text-ink hover:bg-paper aria-[current=true]:bg-brand-soft aria-[current=true]:font-semibold";
 
 const PROOF_OPTIONS = [
   { value: undefined, label: "Semua" },
@@ -212,7 +212,7 @@ function SearchBox({ filter }: { readonly filter: ListFilter }) {
           value={filter.proof === "with" ? "ada" : "belum"}
         />
       ) : null}
-      <label className="flex min-h-11 items-center gap-2.5 rounded-xl border border-line bg-surface px-3.5 text-ink-soft focus-within:border-ink focus-within:ring-2 focus-within:ring-gold/40">
+      <label className="flex min-h-11 items-center gap-2.5 rounded-xl border border-line bg-surface px-3.5 text-ink-soft focus-within:border-ink focus-within:ring-2 focus-within:ring-brand/40">
         <SearchIcon />
         <span className="sr-only">Cari nama atau email customer</span>
         <input

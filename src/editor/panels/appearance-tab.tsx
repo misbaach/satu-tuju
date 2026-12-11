@@ -21,7 +21,7 @@ function Choice({
   readonly disabled?: boolean;
 }) {
   return (
-    <label className="block cursor-pointer rounded-lg border-2 border-line px-4 py-3 hover:border-ink has-checked:border-ink has-checked:bg-gold-soft has-disabled:cursor-not-allowed has-disabled:opacity-60 has-disabled:hover:border-line">
+    <label className="block cursor-pointer rounded-lg border-2 border-line px-4 py-3 hover:border-ink has-checked:border-ink has-checked:bg-brand-soft has-disabled:cursor-not-allowed has-disabled:opacity-60 has-disabled:hover:border-line">
       <span className="flex items-center gap-2 text-sm font-medium text-ink">
         <input
           type="radio"

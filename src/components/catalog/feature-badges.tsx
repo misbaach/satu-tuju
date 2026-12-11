@@ -20,7 +20,7 @@ export function FeatureBadges({
     <ul className="flex flex-wrap gap-1.5 text-xs">
       {minimumPackage ? (
         <li
-          className="rounded-full border-2 border-ink bg-gold px-2.5 py-0.5 font-semibold text-ink"
+          className="rounded-full border-2 border-ink bg-brand px-2.5 py-0.5 font-semibold text-ink"
           aria-label={`Mulai ${formatRupiah(minimumPackage.priceIdr)} untuk paket ${minimumPackage.name}`}
         >
           Mulai {formatRupiah(minimumPackage.priceIdr)}

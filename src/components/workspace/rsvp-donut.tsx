@@ -12,7 +12,7 @@ import { formatNumber } from "@/components/ui/format";
  */
 const ATTENDING = "#2563eb";
 const NOT_ATTENDING = "#ea580c";
-const TRACK = "#e5dccb";
+const TRACK = "#f5d5dd";
 
 const STROKE = 14;
 

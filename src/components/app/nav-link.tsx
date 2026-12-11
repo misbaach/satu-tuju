@@ -6,10 +6,10 @@ import type { ReactNode } from "react";
 
 const VARIANT_CLASSES = {
   /** Horizontal bars: a soft pill marks the current section. */
-  tab: "relative inline-flex min-h-10 shrink-0 items-center rounded-full border border-transparent px-3 text-sm font-medium text-ink-soft transition-colors duration-150 hover:bg-muted hover:text-ink aria-[current=page]:border-ink aria-[current=page]:bg-gold-soft aria-[current=page]:text-ink aria-[current=page]:shadow-hard-sm sm:px-3.5",
-  /** Admin sidebar (see the mockups): the current section is a soft gold row. */
+  tab: "relative inline-flex min-h-10 shrink-0 items-center rounded-full border border-transparent px-3 text-sm font-medium text-ink-soft transition-colors duration-150 hover:bg-muted hover:text-ink aria-[current=page]:border-ink aria-[current=page]:bg-brand-soft aria-[current=page]:text-ink aria-[current=page]:shadow-hard-sm sm:px-3.5",
+  /** Admin sidebar (see the mockups): the current section is a soft pink row. */
   sidebar:
-    "flex min-h-11 shrink-0 items-center gap-3 rounded-xl px-3 text-[15px] font-medium text-ink-soft transition-colors duration-150 hover:bg-paper hover:text-ink aria-[current=page]:bg-gold-soft aria-[current=page]:font-semibold aria-[current=page]:text-ink",
+    "flex min-h-11 shrink-0 items-center gap-3 rounded-xl px-3 text-[15px] font-medium text-ink-soft transition-colors duration-150 hover:bg-paper hover:text-ink aria-[current=page]:bg-brand-soft aria-[current=page]:font-semibold aria-[current=page]:text-ink",
 } as const;
 
 /**

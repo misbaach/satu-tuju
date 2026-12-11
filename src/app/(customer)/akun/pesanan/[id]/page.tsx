@@ -191,7 +191,7 @@ function PaymentSection({
               <StepNumber number={1} />
               Transfer nominal
             </h3>
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-ink bg-gold-soft p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-ink bg-brand-soft p-4">
               <div>
                 <p className="text-sm text-ink-soft">Nominal transfer</p>
                 <p className="text-2xl font-bold text-ink tabular-nums">
@@ -307,7 +307,7 @@ function NextStep({
 }) {
   if (order.status === "awaiting_payment") {
     return (
-      <section className="nb-card border-gold bg-gold-soft p-4">
+      <section className="nb-card border-brand bg-brand-soft p-4">
         <h2 className="text-lg font-semibold text-ink">
           Transfer {formatRupiah(amount)}, lalu unggah bukti
         </h2>

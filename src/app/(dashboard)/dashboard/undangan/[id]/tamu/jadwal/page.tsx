@@ -72,7 +72,7 @@ function ReminderDonut({
         cy="50"
         r={DONUT_RADIUS}
         fill="none"
-        stroke="#e7ddcf"
+        stroke="#f5d5dd"
         strokeWidth={DONUT_STROKE}
       />
       {length > 0 ? (
@@ -81,7 +81,7 @@ function ReminderDonut({
           cy="50"
           r={DONUT_RADIUS}
           fill="none"
-          stroke="#f2cd7a"
+          stroke="#f491a9"
           strokeWidth={DONUT_STROKE}
           strokeLinecap="round"
           strokeDasharray={`${length} ${DONUT_CIRCUMFERENCE - length}`}
@@ -130,11 +130,11 @@ function ReminderStats({
           <ReminderDonut reminded={reminded} total={total} />
           <dl className="min-w-40 flex-1">
             {[
-              { label: "Terkirim", value: reminded, swatch: "#f2cd7a" },
+              { label: "Terkirim", value: reminded, swatch: "#f491a9" },
               {
                 label: "Belum terkirim",
                 value: notReminded,
-                swatch: "#e7ddcf",
+                swatch: "#f5d5dd",
               },
             ].map((row) => (
               <div
@@ -305,7 +305,7 @@ async function Schedule({ params, searchParams }: Props) {
             key={tab.kind}
             href={messageSchedulePath(id, tab.kind)}
             aria-current={tab.kind === kind ? "page" : undefined}
-            className="-mb-0.5 min-h-11 border-b-4 border-transparent px-5 py-3 text-ink-soft aria-[current=page]:border-gold aria-[current=page]:text-ink"
+            className="-mb-0.5 min-h-11 border-b-4 border-transparent px-5 py-3 text-ink-soft aria-[current=page]:border-brand aria-[current=page]:text-ink"
           >
             {tab.label}
           </Link>
