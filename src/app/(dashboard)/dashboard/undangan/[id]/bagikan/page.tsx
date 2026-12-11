@@ -531,7 +531,7 @@ const SEND_STEPS = [
 function SendGuide({ invitationId }: { readonly invitationId: string }) {
   return (
     <section className="nb-card overflow-hidden">
-      <div className="border-b-2 border-ink bg-teal-soft px-4 py-3">
+      <div className="border-b-2 border-ink bg-brand-soft px-4 py-3">
         <h2 className="font-semibold text-ink">Alur pengiriman</h2>
         <p className="text-sm text-ink-soft">
           Empat langkah yang sama setiap kali mengirim undangan.{" "}
@@ -546,7 +546,7 @@ function SendGuide({ invitationId }: { readonly invitationId: string }) {
       <ol className="grid gap-px bg-line sm:grid-cols-4">
         {SEND_STEPS.map((step, index) => (
           <li key={step.title} className="bg-surface p-4">
-            <p className="text-xs font-semibold tracking-wide text-teal uppercase">
+            <p className="text-xs font-semibold tracking-wide text-brand-ink uppercase">
               Langkah {index + 1}
             </p>
             <p className="font-semibold text-ink">{step.title}</p>

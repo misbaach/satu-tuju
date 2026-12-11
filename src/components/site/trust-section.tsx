@@ -31,7 +31,7 @@ export function TrustSection() {
       aria-labelledby="trust-heading"
       className="nb-card overflow-hidden"
     >
-      <div className="border-b-2 border-ink bg-teal-soft px-5 py-4">
+      <div className="border-b-2 border-ink bg-brand-soft px-5 py-4">
         <h2
           id="trust-heading"
           className="font-display text-xl text-ink sm:text-2xl"
@@ -46,7 +46,7 @@ export function TrustSection() {
       <ul className="grid gap-px bg-line sm:grid-cols-2">
         {POINTS.map((point) => (
           <li key={point.title} className="flex gap-3 bg-surface p-5">
-            <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md border-2 border-ink bg-teal text-white">
+            <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md border-2 border-ink bg-brand-strong text-ink">
               <CheckIcon />
             </span>
             <div className="min-w-0 space-y-1">

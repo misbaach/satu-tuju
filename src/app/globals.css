@@ -25,9 +25,6 @@
   --color-accent-soft: #fde8ed;
   --color-success: #0f766e;
   --color-danger: #b42318;
-  /* Deep teal marks trust, privacy, and "safe" information. */
-  --color-teal: #1e5b4f;
-  --color-teal-soft: #e4f0eb;
   --color-info: #0b6fa4;
   --color-info-soft: #e3f2fa;
 
@@ -247,4 +244,4 @@
   }
 }
 
-/* Palette: blush paper, espresso ink, pink primary, deep rose accent, teal trust. */
+/* Palette: blush paper, espresso ink, pink primary, deep rose accent. */
