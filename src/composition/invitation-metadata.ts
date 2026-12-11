@@ -5,7 +5,7 @@ import { assetUrl } from "@/domain/invitation/asset-url";
 import { env } from "@/infrastructure/env";
 import { PUBLIC_ASSET_BASE_URL } from "./assets";
 
-const SITE_NAME = "Undangan Digital Kita";
+const SITE_NAME = "Satutuju";
 
 /**
  * WhatsApp is the main way invitations are shared, so the preview must carry the couple's

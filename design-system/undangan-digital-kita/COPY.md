@@ -1,4 +1,4 @@
-# Copy & Terminology — Undangan Digital Kita
+# Copy & Terminology — Satutuju
 
 Sumber kebenaran untuk label, tombol, status, dan pesan di aplikasi vendor.
 Tujuannya **Jakob's Law**: pengguna memakai istilah yang sama dengan aplikasi lain
@@ -18,6 +18,7 @@ Tujuannya **Jakob's Law**: pengguna memakai istilah yang sama dengan aplikasi la
 
 | Konsep | Pakai | Jangan pakai |
 |---|---|---|
+| Nama produk | **Satutuju** (satu kata, huruf S besar saja) | Undangan Digital Kita, SatuTuju, Satu Tuju |
 | Kanal | **WhatsApp** | Whatsapp, Whatssapp, WA |
 | Kirim ke banyak tamu | **Kirim WhatsApp** (per tamu) / **Pengiriman massal WhatsApp** | blast, sebar |
 | Kuota | **Kuota kirim WhatsApp** | kuota blast, kuota WA |

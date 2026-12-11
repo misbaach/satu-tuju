@@ -40,8 +40,8 @@ export function DuplicateWarning({
   const count = orderIds.length === 2 ? "Dua" : String(orderIds.length);
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-gold/70 bg-gold-soft/70 px-4 py-2.5">
-      <span className="text-[#8a5a00]">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-brand/70 bg-brand-soft/70 px-4 py-2.5">
+      <span className="text-brand-ink">
         <AlertIcon size={18} />
       </span>
       <p className="min-w-0 flex-[1_1_15rem] text-sm text-ink">

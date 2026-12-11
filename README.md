@@ -1,4 +1,4 @@
-# Undangan Digital Kita
+# Satutuju
 
 Website jasa undangan digital. Kebutuhan lengkap ada di [undangan-digital-kita-PRD.md](undangan-digital-kita-PRD.md).
 
@@ -209,7 +209,7 @@ Konvensi: identifier kode dalam bahasa Inggris, teks yang tampil ke pengguna dal
 
 Aturan desain (warna, tipografi, flow) ada di [design-system/undangan-digital-kita/MASTER.md](design-system/undangan-digital-kita/MASTER.md). Ringkasnya:
 
-- Gaya **neobrutalism ringan**: krem, garis tinta 2 px, bayangan keras kecil, satu aksi utama emas. Pakai token di [src/app/globals.css](src/app/globals.css) (`bg-paper`, `text-ink`, `bg-gold`, `shadow-hard`, …) dan utility `nb-card` / `nb-press`; tombol dari `components/ui/button-styles.ts` atau `SubmitButton`. Jangan pakai `rose-*`, `stone-*`, atau hex mentah di UI aplikasi. Komponen undangan (`src/components/invitation`) memakai warna tema masing-masing.
+- Gaya **neobrutalism ringan**: latar blush, garis tinta 2 px, bayangan keras kecil, satu aksi utama pink (teks di atas pink selalu tinta). Pakai token di [src/app/globals.css](src/app/globals.css) (`bg-paper`, `text-ink`, `bg-brand`, `shadow-hard`, …) dan utility `nb-card` / `nb-press`; tombol dari `components/ui/button-styles.ts` atau `SubmitButton`. Jangan pakai `rose-*`, `stone-*`, atau hex mentah di UI aplikasi. Komponen undangan (`src/components/invitation`) memakai warna tema masing-masing.
 - Beranda, `/contoh`, dan `/paket` memakai `SiteHeader`/`SiteFooter` (`src/components/site`). Hero beranda merender cover tema pertama di galeri, bukan gambar statis.
 - Ruang kerja tim (editor, tamu, bagikan) memakai `InvitationStepNav`: Data customer · Editor · Daftar tamu · Kirim ke tamu. Customer tidak punya dashboard.
 
@@ -225,7 +225,7 @@ Aturan desain (warna, tipografi, flow) ada di [design-system/undangan-digital-ki
 
 ## Performa
 
-- **Tanpa fallback streaming untuk data cepat.** React 19 menahan fallback `<Suspense>` (termasuk `loading.tsx`) minimal ~300 ms, walau datanya sudah siap — diukur: dashboard→daftar tamu naik dari ~160 ms ke ~470 ms. Halaman yang datanya cepat (undangan, dashboard, admin) memakai `export const instant = false` dan `await` langsung. Umpan balik saat klik diberikan **bar progres emas** (`components/app/navigation-progress.tsx`) di area admin/customer; halaman publik tidak memuatnya agar tetap ringan.
+- **Tanpa fallback streaming untuk data cepat.** React 19 menahan fallback `<Suspense>` (termasuk `loading.tsx`) minimal ~300 ms, walau datanya sudah siap — diukur: dashboard→daftar tamu naik dari ~160 ms ke ~470 ms. Halaman yang datanya cepat (undangan, dashboard, admin) memakai `export const instant = false` dan `await` langsung. Umpan balik saat klik diberikan **bar progres pink** (`components/app/navigation-progress.tsx`) di area admin/customer; halaman publik tidak memuatnya agar tetap ringan.
 - **Editor dimuat lebih dulu.** Halaman `/admin/undangan/<id>` mengambil chunk editor (Puck) saat browser senggang (`PrefetchEditor`), sehingga membuka editor pertama kali turun dari ~4,2 s ke ~0,5–1 s.
 - **Zod tidak boleh masuk ke JavaScript browser** (±30 KB terkompresi). Komponen `"use client"` hanya boleh mengimpor modul domain tanpa skema Zod, mis. `guest/guest-rsvp.ts` (bukan `guest-response.ts`) dan `messaging/share-message.ts` (skemanya di `share-message-input.ts`). Editor pengecualian: memang butuh validasi.
 - **Preload editor hanya di layar ≥ 768 px dan tanpa Data Saver**, karena editor alat untuk laptop dan kuota HP tidak gratis.
@@ -245,7 +245,7 @@ Aturan desain (warna, tipografi, flow) ada di [design-system/undangan-digital-ki
 - **Setelah menyimpan, halaman yang sudah dimuat lebih dulu ikut dibuang.** `refresh()` saja tidak cukup: entri cache tetap dipakai. Semua loader private memakai `cacheTag(PRIVATE_PAGES_TAG)`. Setiap tulis lewat `createUserClient("mutation")` (dan login/logout) memanggil `updateTag`, lihat [private-pages.ts](src/composition/private-pages.ts).
 - **Detail admin dimuat saat ada niat klik.** Baris tabel pesanan/undangan memakai `IntentLink` ([intent-link.tsx](src/components/app/intent-link.tsx)): data halaman detail diambil saat kursor diarahkan, disentuh, atau difokus. Halaman detail memakai loader `"use cache: private"`. Tidak semua baris di-prefetch, supaya tidak ada satu request server per baris.
 - **Bagian berat menyusul satu frame.** `DeferredRender` ([deferred-render.tsx](src/components/app/deferred-render.tsx)) menunda form Data undangan (admin) serta kartu dan tabel Daftar tamu (customer) saat navigasi di dalam aplikasi. Header dan tab langsung berpindah, isi berat menyusul. Pada muat pertama semuanya langsung dirender (HTML server lengkap).
-- **Tanpa `loading.tsx` di halaman yang sudah di-prefetch** (`/admin`, `/akun/undangan` dan turunannya). Saat file JS halaman baru dimuat, skeleton ikut tampil dan React menahannya minimal ~300 ms. Umpan balik klik cukup dari bar progres emas.
+- **Tanpa `loading.tsx` di halaman yang sudah di-prefetch** (`/admin`, `/akun/undangan` dan turunannya). Saat file JS halaman baru dimuat, skeleton ikut tampil dan React menahannya minimal ~300 ms. Umpan balik klik cukup dari bar progres pink.
 - **Login langsung ke area yang benar:** admin ke `/admin`, customer ke `/akun`, tanpa singgah di area customer.
 - **Cara ukur yang benar:** jangan memakai `expect().toBeVisible()` untuk mengukur waktu, karena interval polling-nya (0/100/250/500 ms) membuat angka terlihat 2–3× lebih lambat. Ukur di dalam browser dari event klik sampai frame pertama yang menampilkan tujuan. Hasil (build production, latensi tambahan 250 ms, median 3 kali): menu admin 45–63 ms, detail pesanan 52 ms, detail undangan 96 ms, menu customer 26–48 ms, daftar undangan → Ringkasan 102 ms, tab Daftar tamu 60–86 ms (header & tab; tabel ~150 ms), filter 40 ms, Buat daftar tamu 22 ms.
 - **Jam dibaca di dalam cache.** `new Date()`/`Date.now()` setelah fungsi private cache membuat prefetch gagal ("unstable value"); hitung di dalam fungsinya lalu kirim lewat props (`month`, `now`).

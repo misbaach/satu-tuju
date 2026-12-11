@@ -27,7 +27,7 @@ export default function InvitationError({
         <button
           type="button"
           onClick={reset}
-          className="min-h-11 rounded-lg nb-press border-2 border-ink bg-gold px-6 font-semibold text-ink"
+          className="min-h-11 rounded-lg nb-press border-2 border-ink bg-brand px-6 font-semibold text-ink"
         >
           Coba lagi
         </button>

@@ -42,7 +42,7 @@ function BlockIcon({ type }: { readonly type: BlockType | undefined }) {
   return (
     <span
       aria-hidden="true"
-      className="flex size-8 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-gold-soft text-ink"
+      className="flex size-8 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-brand-soft text-ink"
     >
       <svg
         aria-hidden="true"
@@ -79,7 +79,7 @@ function VisibilitySwitch({
       aria-label={`Tampilkan ${label}`}
       title={visible ? "Tampil" : "Disembunyikan"}
       onClick={() => onChange(!visible)}
-      className="group relative inline-flex h-11 w-16 shrink-0 items-center rounded-full border-2 border-ink bg-muted transition-colors aria-checked:bg-gold"
+      className="group relative inline-flex h-11 w-16 shrink-0 items-center rounded-full border-2 border-ink bg-muted transition-colors aria-checked:bg-brand"
     >
       <span className="sr-only">{visible ? "On" : "Off"}</span>
       <span
@@ -187,7 +187,7 @@ function SectionRow({
     <li
       data-index={index}
       {...drag}
-      className={`overflow-hidden rounded-lg border-2 bg-surface ${isOpen ? "border-ink shadow-hard-sm" : "border-line"} ${isDropTarget ? "ring-2 ring-gold" : ""} ${isVisible ? "" : "opacity-60"}`}
+      className={`overflow-hidden rounded-lg border-2 bg-surface ${isOpen ? "border-ink shadow-hard-sm" : "border-line"} ${isDropTarget ? "ring-2 ring-brand" : ""} ${isVisible ? "" : "opacity-60"}`}
     >
       <div className="flex items-center gap-2 py-1.5 pr-2 pl-1.5">
         {canArrange ? (

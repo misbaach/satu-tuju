@@ -211,7 +211,7 @@ function AskSent({
   readonly onAnswer: (sent: boolean) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-lg bg-gold-soft/70 px-3 py-2 text-sm text-[#5c4300] col-span-2 md:col-span-4">
+    <div className="flex flex-wrap items-center gap-2 rounded-lg bg-brand-soft/70 px-3 py-2 text-sm text-brand-ink col-span-2 md:col-span-4">
       <span className="font-semibold">Sudah terkirim ke {name}?</span>
       <button
         type="button"
@@ -443,7 +443,7 @@ export function GuestTable({
           className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"
         >
           <div
-            className="h-full rounded-full bg-gold transition-[width] duration-300"
+            className="h-full rounded-full bg-brand transition-[width] duration-300"
             style={{ width: `${percent}%` }}
           />
         </div>
@@ -457,15 +457,15 @@ export function GuestTable({
       />
 
       {blockedReason ? (
-        <p className="mx-4 mb-3 rounded-lg bg-gold-soft/70 px-3 py-2 text-sm text-[#5c4300] sm:mx-5">
+        <p className="mx-4 mb-3 rounded-lg bg-brand-soft/70 px-3 py-2 text-sm text-brand-ink sm:mx-5">
           {blockedReason}
         </p>
       ) : null}
 
       {next ? (
-        <div className="mx-4 mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-gold/60 bg-gold-soft/50 px-3 py-2 sm:mx-5">
+        <div className="mx-4 mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-brand/60 bg-brand-soft/50 px-3 py-2 sm:mx-5">
           <p className="min-w-0 flex-[1_1_15rem] text-sm text-ink">
-            <span className="text-xs font-bold tracking-wider text-[#7a5200] uppercase">
+            <span className="text-xs font-bold tracking-wider text-brand-ink uppercase">
               Kirim berikutnya:
             </span>{" "}
             <strong className="font-semibold">{next.name}</strong>

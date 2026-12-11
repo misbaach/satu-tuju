@@ -37,7 +37,7 @@ async function GuestGroups({ params, searchParams }: Props) {
     <>
       <div className="space-y-4">
         <div className="flex items-center gap-3">
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-gold text-ink shadow-hard-sm">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-brand text-ink shadow-hard-sm">
             <UsersIcon size={24} />
           </span>
           <div className="min-w-0">
@@ -90,7 +90,7 @@ async function GuestGroups({ params, searchParams }: Props) {
                   }}
                 />
               </div>
-              <div className="border-t-2 border-ink bg-gold-soft px-5 py-3">
+              <div className="border-t-2 border-ink bg-brand-soft px-5 py-3">
                 <p className="font-semibold text-ink">{group.name}</p>
                 <p className="text-sm text-ink-soft">
                   {formatNumber(group.guestCount)} tamu

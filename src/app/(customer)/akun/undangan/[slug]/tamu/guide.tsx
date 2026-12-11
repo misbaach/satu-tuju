@@ -133,7 +133,7 @@ export function SenderGuide() {
               {STEPS.map((step, index) => (
                 <li key={step.title} className="rounded-xl bg-paper p-4">
                   <p className="flex items-center gap-2.5 font-bold text-ink">
-                    <span className="grid size-7 shrink-0 place-items-center rounded-full border-2 border-ink bg-gold text-xs">
+                    <span className="grid size-7 shrink-0 place-items-center rounded-full border-2 border-ink bg-brand text-xs">
                       {index + 1}
                     </span>
                     {step.title}
@@ -147,12 +147,12 @@ export function SenderGuide() {
                 </li>
               ))}
             </ol>
-            <div className="rounded-xl border border-gold/60 bg-gold-soft/60 p-4">
-              <p className="flex items-center gap-2 font-bold text-[#6b4a00]">
+            <div className="rounded-xl border border-brand/60 bg-brand-soft/60 p-4">
+              <p className="flex items-center gap-2 font-bold text-brand-ink">
                 <AlertIcon size={18} />
                 Catatan penting
               </p>
-              <ul className="mt-2 grid list-disc gap-x-8 gap-y-1.5 pl-5 text-sm text-[#5c4300] md:grid-cols-2">
+              <ul className="mt-2 grid list-disc gap-x-8 gap-y-1.5 pl-5 text-sm text-brand-ink md:grid-cols-2">
                 {NOTES.map((note, index) => (
                   // biome-ignore lint/suspicious/noArrayIndexKey: fixed copy, never reordered
                   <li key={index}>{note}</li>

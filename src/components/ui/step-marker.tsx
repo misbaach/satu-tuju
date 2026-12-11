@@ -1,12 +1,12 @@
 import { CheckIcon } from "./icons";
 
-/** "suggested" is the gold ring for the step the user should do next. */
+/** "suggested" is the pink ring for the step the user should do next. */
 export type StepMarkerState = "done" | "current" | "suggested" | "todo";
 
 const CIRCLE_CLASSES: Readonly<Record<StepMarkerState, string>> = {
   done: "border-2 border-ink bg-ink text-white",
   current: "border-2 border-ink bg-surface text-ink shadow-hard-sm",
-  suggested: "border-2 border-ink bg-gold text-ink shadow-hard-sm",
+  suggested: "border-2 border-ink bg-brand text-ink shadow-hard-sm",
   todo: "border-2 border-dashed border-ink-soft bg-surface text-ink-soft",
 };
 

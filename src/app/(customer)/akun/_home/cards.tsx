@@ -168,7 +168,7 @@ export function PendingOrderCard({
               Undangan baru
             </h2>
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-semibold ${verifying ? "bg-status-info-soft text-info" : "bg-gold-soft text-[#8a5a00]"}`}
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-semibold ${verifying ? "bg-status-info-soft text-info" : "bg-brand-soft text-brand-ink"}`}
             >
               <span
                 aria-hidden="true"
@@ -200,7 +200,7 @@ export function PendingOrderCard({
           <li key={label} aria-current={index === step ? "step" : undefined}>
             <span
               aria-hidden="true"
-              className={`block h-1.5 rounded-full ${index < step ? "bg-ink" : index === step ? "bg-gold" : "bg-muted"}`}
+              className={`block h-1.5 rounded-full ${index < step ? "bg-ink" : index === step ? "bg-brand" : "bg-muted"}`}
             />
             <span
               className={`mt-1 block truncate text-xs ${index <= step ? "font-semibold text-ink" : "text-ink-soft"}`}

@@ -117,7 +117,7 @@ function SettingsDialog({
             type="submit"
             form={formId}
             disabled={pending}
-            className={`${BUTTON} bg-gold`}
+            className={`${BUTTON} bg-brand`}
           >
             Simpan
           </button>
@@ -174,7 +174,7 @@ function SettingsDialog({
                 type="button"
                 aria-label="Tambah hari"
                 onClick={() => setDays(Math.min(30, days + 1))}
-                className="size-11 rounded-r-lg border-2 border-ink bg-gold text-lg font-bold"
+                className="size-11 rounded-r-lg border-2 border-ink bg-brand text-lg font-bold"
               >
                 +
               </button>
@@ -281,7 +281,7 @@ function Row({
               href={whatsAppUrl(row)}
               target="_blank"
               rel="noopener noreferrer"
-              className="nb-press inline-flex min-h-9 items-center rounded-md border-2 border-ink bg-gold px-3 text-xs font-semibold whitespace-nowrap text-ink"
+              className="nb-press inline-flex min-h-9 items-center rounded-md border-2 border-ink bg-brand px-3 text-xs font-semibold whitespace-nowrap text-ink"
             >
               Buka WA
             </a>
@@ -361,7 +361,7 @@ export function ScheduleBoard({
         <button
           type="button"
           onClick={() => setSettings(true)}
-          className={`${BUTTON} bg-gold`}
+          className={`${BUTTON} bg-brand`}
         >
           Pengaturan
         </button>

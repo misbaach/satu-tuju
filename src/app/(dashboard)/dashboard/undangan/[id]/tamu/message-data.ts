@@ -52,6 +52,6 @@ async function loadMessageDataCached(
     actor,
     base,
     event,
-    sender: `${base.nama_kedua_mempelai} · Undangan Digital Kita`,
+    sender: `${base.nama_kedua_mempelai} · Satutuju`,
   };
 }

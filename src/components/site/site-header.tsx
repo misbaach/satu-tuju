@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/app/brand-logo";
 import { MenuIcon } from "@/components/ui/icons";
 import { ROUTES } from "@/config/routes";
 
@@ -14,12 +15,9 @@ export function SiteHeader() {
       <div className="page-shell flex h-16 items-center justify-between gap-4">
         <Link
           href={ROUTES.home}
-          className="inline-flex min-h-11 min-w-0 items-center"
+          className="inline-flex min-h-11 shrink-0 items-center"
         >
-          <span className="truncate font-display text-base text-ink sm:text-lg">
-            <span className="sm:hidden">Undangan Kita</span>
-            <span className="hidden sm:inline">Undangan Digital Kita</span>
-          </span>
+          <BrandLogo className="h-11 w-auto" />
         </Link>
         <nav aria-label="Utama" className="flex items-center gap-1 text-sm">
           <Link

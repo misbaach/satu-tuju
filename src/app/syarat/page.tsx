@@ -7,8 +7,7 @@ import { ROUTES } from "@/config/routes";
 
 export const metadata: Metadata = {
   title: "Syarat Layanan",
-  description:
-    "Ketentuan penggunaan layanan undangan digital Undangan Digital Kita.",
+  description: "Ketentuan penggunaan layanan undangan digital Satutuju.",
 };
 
 export default function TermsPage() {
@@ -33,9 +32,9 @@ export default function TermsPage() {
           <section className="space-y-2">
             <h2 className="text-lg font-semibold">Layanan</h2>
             <p className="text-sm text-ink-soft">
-              Undangan Digital Kita membantu membuat, menayangkan, dan mengirim
-              undangan pernikahan digital. Tampilan undangan disusun oleh tim
-              berdasarkan data dan daftar tamu yang kamu kirim.
+              Satutuju membantu membuat, menayangkan, dan mengirim undangan
+              pernikahan digital. Tampilan undangan disusun oleh tim berdasarkan
+              data dan daftar tamu yang kamu kirim.
             </p>
           </section>
 

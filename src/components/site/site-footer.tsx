@@ -18,7 +18,7 @@ export function SiteFooter({
     <footer className="border-t-2 border-ink">
       <div className="page-shell flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-8 text-sm text-ink-soft">
         <p>
-          © <CopyrightYear /> Undangan Digital Kita
+          © <CopyrightYear /> Satutuju
         </p>
         <nav
           aria-label="Kaki halaman"

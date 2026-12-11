@@ -22,7 +22,7 @@ export function ForgotPasswordForm() {
         <FormAlert tone="success">{FORGOT_PASSWORD_SENT_MESSAGE}</FormAlert>
         <Link
           href={ROUTES.signIn}
-          className="flex min-h-11 w-full items-center justify-center rounded-lg border-2 border-ink bg-gold px-4 py-2.5 text-base font-semibold text-ink"
+          className="flex min-h-11 w-full items-center justify-center rounded-lg border-2 border-ink bg-brand px-4 py-2.5 text-base font-semibold text-ink"
         >
           Kembali ke halaman masuk
         </Link>

@@ -121,7 +121,7 @@ async function SearchBodies({ q }: { readonly q: string }) {
               <li key={order.id}>
                 <IntentLink
                   href={adminOrderPath(order.id)}
-                  className="flex flex-wrap items-center justify-between gap-2 py-3 hover:bg-gold-soft"
+                  className="flex flex-wrap items-center justify-between gap-2 py-3 hover:bg-brand-soft"
                 >
                   <span className="min-w-0">
                     <span className="block truncate font-semibold text-ink">
@@ -163,7 +163,7 @@ async function SearchBodies({ q }: { readonly q: string }) {
               <li key={invitation.id}>
                 <IntentLink
                   href={adminInvitationPath(invitation.id)}
-                  className="flex flex-wrap items-center justify-between gap-2 py-3 hover:bg-gold-soft"
+                  className="flex flex-wrap items-center justify-between gap-2 py-3 hover:bg-brand-soft"
                 >
                   <span className="min-w-0">
                     <span className="block truncate font-semibold text-ink">
@@ -198,7 +198,7 @@ function QuickLink({
   return (
     <Link
       href={href}
-      className="nb-card block space-y-1 p-5 hover:bg-gold-soft"
+      className="nb-card block space-y-1 p-5 hover:bg-brand-soft"
     >
       <span className="block font-semibold text-ink">{title}</span>
       <span className="block text-sm text-ink-soft">{body}</span>

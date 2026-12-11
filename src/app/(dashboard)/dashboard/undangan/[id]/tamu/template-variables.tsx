@@ -23,7 +23,7 @@ export function TemplateVariables({
             type="button"
             title={MESSAGE_VARIABLE_LABELS[variable]}
             onClick={() => onInsert(`{{${variable}}}`)}
-            className="rounded-full border border-ink bg-paper px-2.5 py-1 font-mono text-xs text-ink hover:bg-gold-soft"
+            className="rounded-full border border-ink bg-paper px-2.5 py-1 font-mono text-xs text-ink hover:bg-brand-soft"
           >
             {`{{${variable}}}`}
           </button>

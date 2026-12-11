@@ -29,11 +29,11 @@ export function PackageTierCard({
   return (
     <li
       className={`relative flex flex-col nb-card p-5 sm:p-6 ${
-        featured ? "ring-2 ring-gold" : ""
+        featured ? "ring-2 ring-brand" : ""
       }`}
     >
       {featured ? (
-        <span className="absolute -top-3 left-5 rounded-full border-2 border-ink bg-gold px-3 py-0.5 text-xs font-semibold text-ink">
+        <span className="absolute -top-3 left-5 rounded-full border-2 border-ink bg-brand px-3 py-0.5 text-xs font-semibold text-ink">
           Paling lengkap
         </span>
       ) : null}

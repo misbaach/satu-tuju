@@ -10,8 +10,8 @@ import "@/components/invitation/typography.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Undangan Digital Kita",
-    template: "%s · Undangan Digital Kita",
+    default: "Satutuju",
+    template: "%s · Satutuju",
   },
   description: "Jasa pembuatan undangan digital siap pakai.",
 };

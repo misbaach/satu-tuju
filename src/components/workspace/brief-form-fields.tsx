@@ -92,7 +92,7 @@ export function SlotFold({
   /** What is filled in so far; empty shows "Belum diisi" and no remove button. */
   readonly name: string;
   readonly open: boolean;
-  /** Gold border while open (events). */
+  /** Pink border while open (events). */
   readonly highlight?: boolean;
   readonly remove: { readonly name: string; readonly label: string };
   readonly children: ReactNode;
@@ -101,7 +101,7 @@ export function SlotFold({
     <details
       open={open}
       className={`group rounded-2xl border border-line${
-        highlight ? " open:border-gold/70 open:bg-gold-soft/30" : ""
+        highlight ? " open:border-brand/70 open:bg-brand-soft/30" : ""
       }`}
     >
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-[15px] font-semibold text-ink [&::-webkit-details-marker]:hidden">

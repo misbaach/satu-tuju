@@ -20,7 +20,7 @@ function CategoryMark({ guest }: { readonly guest: GuestView }) {
   return (
     <span
       title={GUEST_CATEGORY_LABELS[guest.category]}
-      className="ml-1.5 rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-[#7a5200]"
+      className="ml-1.5 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand-ink"
     >
       {GUEST_CATEGORY_LABELS[guest.category]}
     </span>

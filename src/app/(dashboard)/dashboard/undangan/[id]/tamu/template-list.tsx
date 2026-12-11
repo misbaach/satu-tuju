@@ -15,7 +15,7 @@ import type { TemplateDraft } from "./template-draft";
 import { TemplateEditor } from "./template-editor";
 
 const SMALL =
-  "inline-flex min-h-9 items-center gap-1.5 rounded-md border-2 border-ink bg-surface px-3 text-sm font-semibold text-ink hover:bg-gold-soft";
+  "inline-flex min-h-9 items-center gap-1.5 rounded-md border-2 border-ink bg-surface px-3 text-sm font-semibold text-ink hover:bg-brand-soft";
 
 function Card({
   title,

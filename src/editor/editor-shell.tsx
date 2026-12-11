@@ -108,7 +108,7 @@ function SaveState({ dirty }: { readonly dirty: boolean }) {
   const [label, tone] = chrome.isPending
     ? ["Menyimpan…", "bg-muted text-ink-soft"]
     : dirty
-      ? ["Belum disimpan", "bg-gold-soft text-[#8a5a00]"]
+      ? ["Belum disimpan", "bg-brand-soft text-brand-ink"]
       : [`Draf tersimpan · ${shortcut}`, "bg-status-ok-pale text-success"];
   return (
     <span
@@ -204,7 +204,7 @@ function DeviceSwitch({
             type="button"
             aria-pressed={option.label === device.label}
             onClick={() => onChange(option)}
-            className="inline-flex min-h-9 items-center rounded-lg px-3.5 text-sm text-ink hover:bg-paper aria-pressed:bg-gold aria-pressed:font-semibold"
+            className="inline-flex min-h-9 items-center rounded-lg px-3.5 text-sm text-ink hover:bg-paper aria-pressed:bg-brand aria-pressed:font-semibold"
           >
             {option.label}
           </button>

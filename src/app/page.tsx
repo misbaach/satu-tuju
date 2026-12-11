@@ -32,7 +32,7 @@ const STEPS = [
 ] as const;
 
 const PRIMARY_LINK =
-  "inline-flex min-h-11 items-center justify-center rounded-lg nb-press border-2 border-ink bg-gold px-6 font-semibold text-ink";
+  "inline-flex min-h-11 items-center justify-center rounded-lg nb-press border-2 border-ink bg-brand px-6 font-semibold text-ink";
 const SECTION_TITLE = "font-display text-2xl text-ink sm:text-3xl";
 
 export default async function HomePage() {
@@ -49,7 +49,7 @@ export default async function HomePage() {
           <div className="max-w-xl space-y-6">
             <h1 className="font-display text-[32px] leading-tight text-ink sm:text-[44px]">
               Undangan digital yang dibuka dengan{" "}
-              <mark className="rounded-md bg-gold px-1.5 text-ink box-decoration-clone">
+              <mark className="rounded-md bg-brand px-1.5 text-ink box-decoration-clone">
                 nama tamunya.
               </mark>
             </h1>
@@ -96,7 +96,7 @@ export default async function HomePage() {
           <ol className="grid gap-8 md:grid-cols-3">
             {STEPS.map((step, index) => (
               <li key={step.title} className="nb-card space-y-2 p-5">
-                <p className="inline-flex size-8 items-center justify-center rounded-full border-2 border-ink bg-gold text-sm font-bold text-ink">
+                <p className="inline-flex size-8 items-center justify-center rounded-full border-2 border-ink bg-brand text-sm font-bold text-ink">
                   {index + 1}
                 </p>
                 <h3 className="font-semibold text-ink">{step.title}</h3>

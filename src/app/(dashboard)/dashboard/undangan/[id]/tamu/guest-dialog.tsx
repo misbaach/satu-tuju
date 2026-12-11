@@ -48,7 +48,7 @@ export function CategoryChoice({
         {[...GUEST_CATEGORIES].reverse().map((category) => (
           <label
             key={category}
-            className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border-2 border-ink bg-surface px-3 text-sm text-ink has-checked:bg-gold-soft has-checked:font-semibold"
+            className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border-2 border-ink bg-surface px-3 text-sm text-ink has-checked:bg-brand-soft has-checked:font-semibold"
           >
             <input
               type="radio"
@@ -208,7 +208,7 @@ function RsvpForm({
             {RSVP_CHOICES.map((choice) => (
               <label
                 key={choice.value}
-                className="relative flex min-h-12 cursor-pointer items-center justify-center rounded-lg border-2 border-ink bg-surface px-2 text-center text-sm text-ink has-checked:bg-gold has-checked:font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
+                className="relative flex min-h-12 cursor-pointer items-center justify-center rounded-lg border-2 border-ink bg-surface px-2 text-center text-sm text-ink has-checked:bg-brand has-checked:font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
               >
                 <input
                   type="radio"
@@ -479,7 +479,7 @@ export function GuestDialog({
               role="tab"
               aria-selected={tab === item.value}
               onClick={() => setTab(item.value)}
-              className="-mb-0.5 min-h-10 border-b-4 border-transparent px-1 text-sm font-semibold text-ink-soft aria-selected:border-gold aria-selected:text-ink"
+              className="-mb-0.5 min-h-10 border-b-4 border-transparent px-1 text-sm font-semibold text-ink-soft aria-selected:border-brand aria-selected:text-ink"
             >
               {item.label}
             </button>

@@ -41,7 +41,7 @@ function Bar({
       className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"
     >
       <div
-        className="h-full rounded-full bg-gold"
+        className="h-full rounded-full bg-brand"
         style={{ width: `${percent}%` }}
       />
     </div>
@@ -150,7 +150,7 @@ function StepRow({
     state === "done"
       ? "bg-ink text-white"
       : state === "current"
-        ? "border-2 border-ink bg-gold text-ink"
+        ? "border-2 border-ink bg-brand text-ink"
         : "border-2 border-dashed border-ink/25 text-ink-soft";
   return (
     <li
@@ -214,7 +214,7 @@ export function ProgressSteps({
         >
           {dataAt ? null : (
             <>
-              <ul className="grid gap-x-5 gap-y-1.5 rounded-xl bg-gold-soft/70 px-4 py-3 text-sm text-ink sm:grid-cols-2">
+              <ul className="grid gap-x-5 gap-y-1.5 rounded-xl bg-brand-soft/70 px-4 py-3 text-sm text-ink sm:grid-cols-2">
                 {checklist.map((item) => (
                   <li key={item} className="flex items-start gap-2">
                     <span
@@ -429,7 +429,7 @@ export function StatusCard({
     <details className={`group ${SOFT_CARD}`}>
       <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
         <span
-          className={`grid size-9 shrink-0 place-items-center rounded-full ${liveAt ? "bg-status-ok-pale text-success" : "bg-gold-soft text-[#8a5a00]"}`}
+          className={`grid size-9 shrink-0 place-items-center rounded-full ${liveAt ? "bg-status-ok-pale text-success" : "bg-brand-soft text-brand-ink"}`}
         >
           <CheckIcon size={16} />
         </span>
@@ -467,7 +467,7 @@ export function LinksCard({ basic }: { readonly basic: boolean }) {
       {basic ? (
         <>
           <div className="flex gap-3">
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-gold-soft text-[#8a5a00]">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand-ink">
               <ChatIcon size={16} />
             </span>
             <p className="text-sm text-ink-soft">

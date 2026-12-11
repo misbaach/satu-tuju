@@ -169,7 +169,7 @@ export function FontPicker({
               onSave(picked);
               close();
             }}
-            className="min-h-11 rounded-lg nb-press border-2 border-ink bg-gold px-4 text-sm font-semibold text-ink"
+            className="min-h-11 rounded-lg nb-press border-2 border-ink bg-brand px-4 text-sm font-semibold text-ink"
           >
             Simpan
           </button>

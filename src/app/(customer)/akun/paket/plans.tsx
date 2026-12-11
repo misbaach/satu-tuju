@@ -110,7 +110,7 @@ export function PlanCard({
             Paket kamu
           </span>
         ) : featured ? (
-          <span className="rounded-full border-2 border-ink bg-gold px-2.5 py-0.5 text-xs font-bold text-ink">
+          <span className="rounded-full border-2 border-ink bg-brand px-2.5 py-0.5 text-xs font-bold text-ink">
             Rekomendasi
           </span>
         ) : null}

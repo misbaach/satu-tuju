@@ -58,7 +58,7 @@ export function SelectionBar({
         {count} dipilih
       </span>
       {sendHref ? (
-        <Link href={sendHref} className={`${action} bg-gold text-ink`}>
+        <Link href={sendHref} className={`${action} bg-brand text-ink`}>
           <SendIcon />
           <span className="max-sm:sr-only">Kirim WhatsApp</span>
         </Link>
@@ -232,7 +232,7 @@ export function GuestToolbar({
         <button
           type="button"
           onClick={onAdd}
-          className="nb-press inline-flex min-h-11 items-center gap-2 rounded-lg border-2 border-ink bg-gold px-4 text-sm font-semibold text-ink"
+          className="nb-press inline-flex min-h-11 items-center gap-2 rounded-lg border-2 border-ink bg-brand px-4 text-sm font-semibold text-ink"
         >
           <PlusIcon />
           Tambah tamu

@@ -101,7 +101,7 @@ async function ThemePreview({
            * invitation (opening screen, music button, menu) are placed in; the inner box
            * scrolls, and stays still while the opening screen is up.
            */}
-          <div className="lg:relative lg:h-[min(52rem,calc(100dvh-4rem))] lg:w-[24.5rem] lg:transform-[translateZ(0)] lg:overflow-hidden lg:rounded-[2.75rem] lg:border-[0.75rem] lg:border-ink lg:bg-ink lg:shadow-[10px_10px_0_0_var(--color-gold)]">
+          <div className="lg:relative lg:h-[min(52rem,calc(100dvh-4rem))] lg:w-[24.5rem] lg:transform-[translateZ(0)] lg:overflow-hidden lg:rounded-[2.75rem] lg:border-[0.75rem] lg:border-ink lg:bg-ink lg:shadow-[10px_10px_0_0_var(--color-brand)]">
             <div className="lg:h-full lg:overflow-y-auto lg:overscroll-contain lg:rounded-[2rem] lg:[--inv-cover-height:min(50.5rem,calc(100dvh-5.5rem))] lg:has-[[data-part=opening]]:overflow-hidden">
               <InvitationView
                 // A new key replays the opening screen when switching versions or trying a
@@ -345,7 +345,7 @@ function MotionSwitch({
               scroll={false}
               aria-label={option.label}
               aria-current={option.full === fullMotion ? "page" : undefined}
-              className={`flex min-h-11 flex-col items-center justify-center rounded-lg text-center text-ink-soft hover:text-ink aria-[current=page]:bg-gold aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_0_0_0_2px_var(--color-ink)] ${compact ? "px-2.5" : "px-2 py-1"}`}
+              className={`flex min-h-11 flex-col items-center justify-center rounded-lg text-center text-ink-soft hover:text-ink aria-[current=page]:bg-brand aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_0_0_0_2px_var(--color-ink)] ${compact ? "px-2.5" : "px-2 py-1"}`}
             >
               <span className="text-sm font-semibold whitespace-nowrap">
                 {compact ? option.short : option.label}

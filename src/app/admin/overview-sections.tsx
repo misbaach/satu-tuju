@@ -46,7 +46,7 @@ export function OverviewMetrics({
         label="Pendapatan bulan ini"
         value={formatRupiah(overview.revenueThisMonthIdr)}
         hint="Dari pembayaran terverifikasi"
-        tone="gold"
+        tone="brand"
       />
       <Metric
         label="Pesanan bulan ini"
@@ -83,7 +83,7 @@ export function OverviewQueue({
         <span className="inline-flex items-center gap-2">
           Perlu tindakan
           {pendingTotal > 0 ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-gold-soft px-2 py-0.5 text-sm font-semibold text-[#8a5a00]">
+            <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-sm font-semibold text-brand-ink">
               <span
                 aria-hidden="true"
                 className="size-1.5 rounded-full bg-current"

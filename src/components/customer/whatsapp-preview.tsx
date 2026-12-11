@@ -102,7 +102,7 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
       nodes.push(
         <mark
           key={key}
-          className="rounded bg-gold-soft px-1 font-medium text-[#8a5a00]"
+          className="rounded bg-brand-soft px-1 font-medium text-brand-ink"
         >
           {match[2]}
         </mark>,

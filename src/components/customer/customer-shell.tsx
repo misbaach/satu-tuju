@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { initialsOf } from "@/components/app/avatar";
+import { BrandLogo } from "@/components/app/brand-logo";
 import { NavigationProgress } from "@/components/app/navigation-progress";
 import {
   ChatIcon,
@@ -32,7 +33,7 @@ const NAV = [
 ] as const;
 
 const NAV_LINK =
-  "inline-flex min-h-10 items-center rounded-xl px-4 text-[15px] font-medium text-ink-soft transition-colors hover:bg-paper hover:text-ink aria-[current=page]:bg-gold-soft aria-[current=page]:font-semibold aria-[current=page]:text-ink";
+  "inline-flex min-h-10 items-center rounded-xl px-4 text-[15px] font-medium text-ink-soft transition-colors hover:bg-paper hover:text-ink aria-[current=page]:bg-brand-soft aria-[current=page]:font-semibold aria-[current=page]:text-ink";
 
 /** Who is signed in, with "Keluar", behind one button (top right). */
 export function AccountMenu({
@@ -78,7 +79,7 @@ export function AccountMenu({
       >
         <span
           aria-hidden="true"
-          className="grid size-9 place-items-center rounded-full bg-gold-soft text-xs font-bold"
+          className="grid size-9 place-items-center rounded-full bg-brand-soft text-xs font-bold"
         >
           {initialsOf(name) || "?"}
         </span>
@@ -157,10 +158,9 @@ export function CustomerShell({
           <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:gap-6 sm:px-6">
             <Link
               href={ROUTES.customer}
-              className="shrink-0 font-display text-lg text-ink sm:text-xl"
+              className="inline-flex min-h-11 shrink-0 items-center"
             >
-              <span className="sm:hidden">Undangan Kita</span>
-              <span className="hidden sm:inline">Undangan Digital Kita</span>
+              <BrandLogo className="h-11 w-auto" />
             </Link>
             <nav aria-label="Menu utama" className="hidden gap-1 sm:flex">
               {nav}

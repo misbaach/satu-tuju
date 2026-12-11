@@ -85,7 +85,7 @@ function BriefNotice({ invitationId }: { readonly invitationId: string }) {
   return (
     <Link
       href={adminInvitationPath(invitationId)}
-      className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-gold-soft px-3 text-sm font-medium whitespace-nowrap text-[#8a5a00] hover:underline hover:underline-offset-4"
+      className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-brand-soft px-3 text-sm font-medium whitespace-nowrap text-brand-ink hover:underline hover:underline-offset-4"
     >
       <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
       Data undangan belum diisi →

@@ -77,7 +77,7 @@ function AttendanceCard({
           dot="bg-[#e4572e]"
         />
         <Stat label="Belum konfirmasi" value={pending} dot="bg-ink-soft/60" />
-        <Stat label="Tamu tambahan" value={stats.extraPax} dot="bg-gold" />
+        <Stat label="Tamu tambahan" value={stats.extraPax} dot="bg-brand" />
       </div>
       {events.length === 0 ? (
         <p className="mt-5 text-sm text-ink-soft">
