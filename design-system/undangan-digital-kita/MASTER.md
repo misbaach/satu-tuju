@@ -32,12 +32,12 @@ Token di `src/app/globals.css` (`@theme`), dipakai sebagai `bg-paper`, `text-ink
 | `brand-strong` | `#E26F8A` | cincin fokus, garis aksen, tanda grafik | tinta di atasnya 6:1 |
 | `brand-ink` | `#7D2340` | teks lencana/banner di atas `brand-soft` | 5,9:1 di brand-soft, 9:1 di putih |
 | `accent` / `accent-soft` | `#9E2F4C` / `#FDE8ED` | harga dan teks kecil beraksen di atas blush/putih | 7:1 |
-| `teal` / `teal-soft` | `#1E5B4F` / `#E4F0EB` | kepercayaan, privasi, keamanan data tamu | 7,5:1 |
 | `info` / `info-soft` | `#0B6FA4` / `#E3F2FA` | pesan informasi, status verifikasi | ≥ 4,5:1 |
 | `success` / `danger` | `#0F766E` / `#B42318` | pesan berhasil / error | ≥ 5,5:1 |
 
 Aturan:
 - **Pink = aksi atau perhatian.** Tombol utama, langkah berikutnya, "Perlu dicek", kartu tagihan. Bukan untuk latar besar atau gradasi.
+- **Semua aksen memakai tiga pink client** (`#F9B9C6`, `#F491A9`, `#E26F8A`; permintaan client 11 Des 2026). Pita judul panel informasi (mis. "Jelas sejak awal", "Alur pengiriman") memakai `brand-soft`, kotak centang `brand-strong` dengan centang tinta. Tidak ada aksen hijau/teal; hijau hanya untuk status "berhasil".
 - **Teks di atas pink selalu tinta (`ink`), tidak pernah putih**: putih di atas ketiga pink hanya 2,2–3:1. Teks berwarna pink memakai `brand-ink` atau `accent`, bukan `brand`/`brand-strong` (terlalu pucat untuk teks).
 - Status pesanan memakai pil pastel (amber/sky/emerald/violet `-100`) dengan **garis dan teks tinta**, plus titik warna kecil; label teks selalu ada (warna bukan satu-satunya penanda).
 - Satu mode terang saja.

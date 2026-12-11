@@ -415,7 +415,7 @@ export function ShareWorkspace({
         </form>
         <div className="space-y-1 border-t border-line pt-3">
           <p className="text-sm font-medium text-ink-soft">Pratinjau pesan</p>
-          <div className="rounded-xl border-2 border-ink bg-teal-soft p-3">
+          <div className="rounded-xl border-2 border-ink bg-brand-soft p-3">
             <p className="text-xs text-ink-soft">
               Untuk {previewGuest?.name ?? "Nama Tamu"}
             </p>
