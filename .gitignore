@@ -77,3 +77,6 @@ desktop.ini
 # playwright (extra outputs)
 /blob-report/
 /playwright/.cache/
+
+# Design references (videos, mockups): kept locally, too large for the repo and never deployed
+/design-system/referensi/
