@@ -1,0 +1,219 @@
+/*
+ * Landing page motion (src/app/page.tsx). The hero animates on load with CSS alone;
+ * everything below rises in as it scrolls into view (reveal-on-scroll.tsx). Content is
+ * never hidden without JavaScript, and every movement stops for reduced motion.
+ */
+
+.lp {
+  --lp-ease: cubic-bezier(0.22, 0.75, 0.2, 1);
+}
+
+.lp :is(section[id], [data-anchor]) {
+  scroll-margin-top: 5rem;
+}
+
+/* ---------------------------------------------------------------- hero ---- */
+
+@keyframes lp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes lp-float {
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes lp-bob {
+  50% {
+    transform: translateY(-6px) rotate(-1deg);
+  }
+}
+
+@keyframes lp-drift {
+  50% {
+    transform: translate(4%, -6%) scale(1.08);
+  }
+}
+
+@keyframes lp-pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.9);
+  }
+}
+
+@keyframes lp-shine {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes lp-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.lp-rise {
+  animation: lp-rise 0.9s var(--lp-ease) both;
+  animation-delay: var(--d, 0s);
+}
+
+.lp-float {
+  animation: lp-float 7s ease-in-out infinite;
+}
+
+.lp-chip {
+  animation:
+    lp-pop 0.6s var(--lp-ease) both,
+    lp-bob 5s ease-in-out infinite;
+  animation-delay: var(--d, 0s), calc(var(--d, 0s) + 0.6s);
+}
+
+.lp-blob {
+  animation: lp-drift 16s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+
+/* The word in the headline that matters, with a slow shine across it. */
+.lp-shine {
+  background:
+    linear-gradient(
+      100deg,
+      var(--color-accent) 40%,
+      var(--color-brand-strong) 50%,
+      var(--color-accent) 60%
+    )
+    0 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: lp-shine 6s linear infinite;
+}
+
+/* Guest names drifting past: one link, one name. */
+.lp-marquee {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 12%,
+    #000 88%,
+    transparent
+  );
+}
+
+.lp-marquee > * {
+  width: max-content;
+  animation: lp-marquee 40s linear infinite;
+}
+
+.lp-marquee:hover > * {
+  animation-play-state: paused;
+}
+
+/* -------------------------------------------------------------- reveal ---- */
+
+/* Only once the observer runs (it sets lp-js), so nothing hides without JavaScript. */
+.lp-js [data-reveal] {
+  transition:
+    opacity 0.8s var(--lp-ease),
+    transform 0.8s var(--lp-ease);
+  transition-delay: var(--d, 0s);
+}
+
+.lp-js [data-reveal]:not([data-shown]) {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+.lp-js [data-reveal="zoom"]:not([data-shown]) {
+  transform: translateY(16px) scale(0.94);
+}
+
+/* Steps: the line between them draws itself once they show. */
+.lp-steps-line {
+  transform-origin: left;
+  transition: transform 1.4s var(--lp-ease) 0.2s;
+}
+
+.lp-js [data-reveal]:not([data-shown]) .lp-steps-line {
+  transform: scaleX(0);
+}
+
+/* ------------------------------------------------------------ surfaces ---- */
+
+.lp-card {
+  border: 1px solid var(--color-line);
+  border-radius: 1.25rem;
+  background: var(--color-surface);
+  box-shadow: 0 1px 2px rgb(24 20 17 / 0.04);
+  transition:
+    transform 0.3s var(--lp-ease),
+    box-shadow 0.3s var(--lp-ease),
+    border-color 0.3s;
+}
+
+.lp-card-hover:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-brand-soft);
+  box-shadow: 0 18px 40px -22px rgb(125 35 64 / 0.45);
+}
+
+.lp-icon {
+  transition: transform 0.4s var(--lp-ease);
+}
+
+.lp-card-hover:hover .lp-icon {
+  transform: rotate(-8deg) scale(1.1);
+}
+
+.lp-button {
+  transition:
+    transform 0.2s var(--lp-ease),
+    box-shadow 0.2s var(--lp-ease),
+    background-color 0.2s;
+}
+
+.lp-button:hover {
+  transform: translateY(-2px);
+}
+
+.lp-button:active {
+  transform: translateY(0);
+}
+
+/* On the dark bands the ink focus ring would disappear. */
+.lp-dark :focus-visible {
+  outline-color: var(--color-brand-soft);
+}
+
+/* ------------------------------------------------------- reduced motion ---- */
+
+@media (prefers-reduced-motion: reduce) {
+  .lp :is(.lp-rise, .lp-float, .lp-chip, .lp-blob, .lp-shine),
+  .lp-marquee > * {
+    animation: none;
+  }
+
+  .lp-shine {
+    color: var(--color-accent);
+    background: none;
+  }
+
+  .lp-js [data-reveal]:not([data-shown]) {
+    opacity: 1;
+    transform: none;
+  }
+
+  .lp-js [data-reveal]:not([data-shown]) .lp-steps-line {
+    transform: none;
+  }
+
+  .lp :is(.lp-card-hover:hover, .lp-button:hover) {
+    transform: none;
+  }
+}
