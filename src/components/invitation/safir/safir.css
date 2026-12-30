@@ -88,26 +88,94 @@
   inherits: false;
 }
 
+/*
+ * The editor's "Desain" choices (theme-style.ts) drive the text: palette colours, the
+ * heading / body / accent fonts and their weight, letter case and size. The defaults are
+ * the design's own (the Safir template stores them). What is drawn into the artwork stays
+ * fixed: the navy linen and the text on it, flowers, the wax seal and the envelope button.
+ */
 [data-decor="safir"] {
+  /* Fixed: the navy linen is a picture, so its colour and the text on it cannot change. */
   --sf-navy: #0b1f3b;
-  --sf-slate: #2c4c72;
-  --sf-ink: #061536;
-  --sf-blue: #1f68ba;
-  --sf-gold: #eba902;
-  --sf-cream: #f7eadc;
   --sf-on-navy: #f9e6d3;
-  --sf-serif: var(--font-inv-angelle), "Cormorant Garamond", Georgia, serif;
-  --sf-sans: var(--font-inv-poppins), ui-sans-serif, system-ui, sans-serif;
-  --sf-script: var(--font-inv-brush), cursive;
+  /* "Warna teks", "Warna utama", "Warna aksen", "Latar", "Tombol", "Teks tombol". */
+  --sf-ink: var(--inv-text, #061536);
+  --sf-blue: var(--inv-primary, #1f68ba);
+  --sf-gold: var(--inv-secondary, #eba902);
+  --sf-cream: var(--inv-background, #f7eadc);
+  --sf-button: var(--inv-button, #0b1f3b);
+  --sf-button-text: var(--inv-button-text, #f9e6d3);
+  /* Titles: the design's slate, a muted "Judul & nama" colour (derived below). */
+  --sf-slate: #2c4c72;
+  --sf-serif: var(
+    --inv-font-heading,
+    var(--font-inv-angelle),
+    "Cormorant Garamond",
+    Georgia,
+    serif
+  );
+  --sf-sans: var(
+    --inv-font-body,
+    var(--font-inv-poppins),
+    ui-sans-serif,
+    system-ui,
+    sans-serif
+  );
+  --sf-script: var(--inv-font-accent, var(--font-inv-brush), cursive);
+  --sf-hw: var(--inv-heading-weight, 400);
+  --sf-hc: var(--inv-heading-case, none);
+  --sf-hs: var(--inv-heading-scale, 1);
+  --sf-bw: var(--inv-body-weight, 400);
+  --sf-bc: var(--inv-body-case, none);
+  --sf-bs: var(--inv-body-scale, 1);
+  --sf-aw: var(--inv-accent-weight, 400);
+  --sf-ac: var(--inv-accent-case, none);
+  --sf-as: var(--inv-accent-scale, 1);
+  /* Part of the artwork: the seal's monogram and the gold ampersand. */
   --sf-seal-font: var(--font-inv-script), cursive;
   --sf-amp-font: var(--font-inv-serif), Georgia, serif;
   --sf-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
   /* Body text never goes below this, even where the design is smaller. */
   --sf-min: 10px;
 
-  background: #e8dccb;
+  background: var(--sf-paper-frame, #e8dccb);
   color: var(--sf-ink);
   font-family: var(--sf-sans);
+  font-weight: var(--sf-bw);
+  text-transform: var(--sf-bc);
+}
+/*
+ * The design's shades around the chosen colours keep their relation to them: titles are
+ * the "Judul & nama" colour darker and muted (the design's slate beside its blue), the
+ * section papers sit a touch off "Latar". Browsers without relative colours keep the
+ * design's own shades above.
+ */
+@supports (color: oklch(from red l c h)) {
+  [data-decor="safir"] {
+    --sf-slate: oklch(
+      from var(--sf-blue) calc(l - 0.1076) calc(c * 0.508) calc(h - 0.9)
+    );
+    --sf-slate-deep: oklch(
+      from var(--sf-blue) calc(l - 0.1465) calc(c * 0.546) calc(h + 3.7)
+    );
+    --sf-blue-deep: oklch(
+      from var(--sf-blue) calc(l - 0.0145) calc(c * 0.932) calc(h + 0.5)
+    );
+    --sf-on-blue: rgb(from var(--sf-cream) calc(r - 1) calc(g + 2) calc(b + 4));
+    --sf-paper-cover: rgb(
+      from var(--sf-cream) calc(r + 1) calc(g + 5) calc(b + 10)
+    );
+    --sf-paper-gallery: rgb(
+      from var(--sf-cream) calc(r - 1) calc(g - 3) calc(b - 6)
+    );
+    --sf-paper-responses: rgb(from var(--sf-cream) r calc(g - 3) calc(b - 4));
+    --sf-paper-closing: rgb(
+      from var(--sf-cream) calc(r - 4) calc(g - 6) calc(b - 9)
+    );
+    --sf-paper-frame: rgb(
+      from var(--sf-cream) calc(r - 15) calc(g - 14) calc(b - 17)
+    );
+  }
 }
 
 /* ---------------------------------------------------------------- canvas ---- */
@@ -163,8 +231,8 @@
 }
 [data-decor="safir"] .sf-script {
   font-family: var(--sf-script);
-  font-weight: 400;
-  text-transform: none;
+  font-weight: var(--sf-aw);
+  text-transform: var(--sf-ac);
 }
 [data-decor="safir"] .sf-name-line {
   display: block;
@@ -248,7 +316,7 @@
 /* ----------------------------------------------------------------- cover ---- */
 
 [data-decor="safir"] .sf-cover {
-  background: #f8efe6;
+  background: var(--sf-paper-cover, #f8efe6);
 }
 [data-decor="safir"] .sf-cover-flowers {
   object-fit: cover;
@@ -257,9 +325,9 @@
 [data-decor="safir"] .sf-cover-eyebrow {
   display: grid;
   place-items: center;
-  color: #24406a;
-  font-size: calc(33.8 * var(--u));
-  font-weight: 500;
+  color: var(--sf-slate-deep, #24406a);
+  font-size: calc(33.8 * var(--u) * var(--sf-bs));
+  font-weight: calc(var(--sf-bw) + 100);
   line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
@@ -271,16 +339,17 @@
   align-items: center;
   color: var(--sf-blue);
   font-family: var(--sf-serif);
-  font-size: calc(167 * var(--u));
-  font-weight: 400;
+  font-size: calc(167 * var(--u) * var(--sf-hs));
+  font-weight: var(--sf-hw);
   line-height: 0.9;
   text-align: center;
+  text-transform: var(--sf-hc);
 }
 [data-decor="safir"] .sf-cover-note {
   display: grid;
   place-items: center;
-  color: #24406a;
-  font-size: max(var(--sf-min), calc(34.7 * var(--u)));
+  color: var(--sf-slate-deep, #24406a);
+  font-size: max(var(--sf-min), calc(34.7 * var(--u) * var(--sf-bs)));
   line-height: 1.72;
   text-align: center;
   text-wrap: balance;
@@ -295,7 +364,9 @@
 [data-decor="safir"] .sf-cover-guest-name {
   color: var(--sf-blue);
   font-family: var(--sf-serif);
-  font-size: calc(62 * var(--u));
+  font-size: calc(62 * var(--u) * var(--sf-hs));
+  font-weight: var(--sf-hw);
+  text-transform: var(--sf-hc);
 }
 [data-decor="safir"] :is(.sf-cover-day, .sf-cover-date) {
   display: grid;
@@ -304,25 +375,29 @@
   font-family: var(--sf-serif);
   line-height: 1;
   white-space: nowrap;
+  font-weight: var(--sf-hw);
+  text-transform: var(--sf-hc);
 }
 [data-decor="safir"] .sf-cover-day {
-  color: #2464b0;
-  font-size: calc(75 * var(--u));
+  color: var(--sf-blue-deep, #2464b0);
+  font-size: calc(75 * var(--u) * var(--sf-hs));
 }
 [data-decor="safir"] .sf-cover-date {
-  font-size: calc(80 * var(--u));
+  font-size: calc(80 * var(--u) * var(--sf-hs));
 }
 [data-decor="safir"] .sf-pill {
   display: grid;
   place-items: center;
   border-radius: 999px;
   background: var(--sf-blue);
-  color: #f6ece0;
+  color: var(--sf-on-blue, #f6ece0);
   font-family: var(--sf-serif);
-  font-size: calc(58 * var(--u));
+  font-size: calc(58 * var(--u) * var(--sf-hs));
   line-height: 1;
   text-decoration: none;
   box-shadow: 0 calc(8 * var(--u)) calc(22 * var(--u)) rgb(31 104 186 / 0.25);
+  font-weight: var(--sf-hw);
+  text-transform: var(--sf-hc);
 }
 
 /* Petals: only drawn while Full Motion plays. */
@@ -353,11 +428,12 @@
 [data-decor="safir"] .sf-verse-title {
   margin-bottom: calc(30 * var(--u));
   font-family: var(--sf-serif);
-  font-size: calc(57 * var(--u));
-  font-weight: 400;
+  font-size: calc(57 * var(--u) * var(--sf-hs));
+  font-weight: var(--sf-hw);
+  text-transform: var(--sf-hc);
 }
 [data-decor="safir"] .sf-verse-body {
-  font-size: max(var(--sf-min), calc(20.2 * var(--u)));
+  font-size: max(var(--sf-min), calc(20.2 * var(--u) * var(--sf-bs)));
   line-height: 1.78;
 }
 [data-decor="safir"] .sf-verse-body + .sf-verse-body {
@@ -366,8 +442,10 @@
 [data-decor="safir"] .sf-verse-ref {
   margin-top: calc(22 * var(--u));
   font-family: var(--sf-serif);
-  font-size: calc(55 * var(--u));
+  font-size: calc(55 * var(--u) * var(--sf-hs));
   line-height: 1.2;
+  font-weight: var(--sf-hw);
+  text-transform: var(--sf-hc);
 }
 
 [data-decor="safir"] .sf-greeting-in {
@@ -383,14 +461,15 @@
 [data-decor="safir"] .sf-salam {
   color: var(--sf-slate);
   font-family: var(--sf-serif);
-  font-size: calc(57.4 * var(--u));
-  font-weight: 400;
+  font-size: calc(57.4 * var(--u) * var(--sf-hs));
+  font-weight: var(--sf-hw);
   line-height: 1.2;
+  text-transform: var(--sf-hc);
 }
 [data-decor="safir"] .sf-greeting-body {
   margin-top: calc(20 * var(--u));
-  font-size: max(var(--sf-min), calc(19.3 * var(--u)));
-  font-weight: 500;
+  font-size: max(var(--sf-min), calc(19.3 * var(--u) * var(--sf-bs)));
+  font-weight: calc(var(--sf-bw) + 100);
   line-height: 1.58;
   white-space: pre-line;
   text-wrap: balance;
@@ -398,14 +477,15 @@
 [data-decor="safir"] .sf-section-title {
   color: var(--sf-slate);
   font-family: var(--sf-serif);
-  font-size: calc(92 * var(--u));
-  font-weight: 400;
+  font-size: calc(92 * var(--u) * var(--sf-hs));
+  font-weight: var(--sf-hw);
   line-height: 1.05;
+  text-transform: var(--sf-hc);
 }
 [data-decor="safir"] .sf-section-title .sf-script,
 [data-decor="safir"] .sf-responses-title .sf-script {
   margin-inline: 0.06em;
-  font-size: 0.55em;
+  font-size: calc(0.55em * var(--sf-as));
   vertical-align: 0.45em;
 }
 
@@ -430,7 +510,9 @@
   height: 100%;
   color: var(--sf-on-navy);
   font-family: var(--sf-serif);
-  font-size: calc(220 * var(--u));
+  font-size: calc(220 * var(--u) * var(--sf-hs));
+  font-weight: var(--sf-hw);
+  text-transform: var(--sf-hc);
 }
 [data-decor="safir"] .sf-profile-text {
   display: flex;
@@ -442,22 +524,23 @@
   color: var(--sf-slate);
   font-family: var(--sf-serif);
   max-width: calc(470 * var(--u));
-  font-size: calc(88 * var(--u));
-  font-weight: 400;
+  font-size: calc(88 * var(--u) * var(--sf-hs));
+  font-weight: var(--sf-hw);
   line-height: 1.15;
   text-wrap: balance;
+  text-transform: var(--sf-hc);
 }
 [data-decor="safir"] .sf-profile-parents {
   max-width: calc(440 * var(--u));
   margin-top: calc(20 * var(--u));
-  font-size: max(var(--sf-min), calc(21.6 * var(--u)));
-  font-weight: 500;
+  font-size: max(var(--sf-min), calc(21.6 * var(--u) * var(--sf-bs)));
+  font-weight: calc(var(--sf-bw) + 100);
   line-height: 1.57;
 }
 [data-decor="safir"] .sf-profile-bio {
   max-width: calc(440 * var(--u));
   margin-top: calc(18 * var(--u));
-  font-size: max(var(--sf-min), calc(19 * var(--u)));
+  font-size: max(var(--sf-min), calc(19 * var(--u) * var(--sf-bs)));
   line-height: 1.6;
   white-space: pre-line;
 }
@@ -470,9 +553,9 @@
   border-radius: 999px;
   padding: 0 1em;
   background: var(--sf-slate);
-  color: #f6ece0;
-  font-size: max(var(--sf-min), calc(20 * var(--u)));
-  font-weight: 500;
+  color: var(--sf-on-blue, #f6ece0);
+  font-size: max(var(--sf-min), calc(20 * var(--u) * var(--sf-bs)));
+  font-weight: calc(var(--sf-bw) + 100);
   text-decoration: none;
 }
 
@@ -485,17 +568,18 @@
   justify-content: center;
   color: var(--sf-on-navy);
   font-family: var(--sf-serif);
-  font-size: calc(113 * var(--u));
-  font-weight: 400;
+  font-size: calc(113 * var(--u) * var(--sf-hs));
+  font-weight: var(--sf-hw);
   line-height: 0.81;
   text-align: center;
+  text-transform: var(--sf-hc);
 }
 [data-decor="safir"] .sf-std-line {
   display: block;
 }
 [data-decor="safir"] .sf-std .sf-script {
   margin-left: 0.04em;
-  font-size: 0.7em;
+  font-size: calc(0.7em * var(--sf-as));
   vertical-align: 0.16em;
 }
 [data-decor="safir"] .sf-timer {
@@ -519,19 +603,20 @@
   border-left: max(1px, calc(2 * var(--u))) solid rgb(249 230 211 / 0.55);
 }
 [data-decor="safir"] .sf-timer [data-part="count"] {
-  font-size: calc(82 * var(--u));
-  font-weight: 500;
+  font-size: calc(82 * var(--u) * var(--sf-bs));
+  font-weight: calc(var(--sf-bw) + 100);
   line-height: 1.1;
 }
 [data-decor="safir"] .sf-timer [role="timer"] > * > :last-child {
   display: block;
-  font-size: max(var(--sf-min), calc(27 * var(--u)));
+  font-size: max(var(--sf-min), calc(27 * var(--u) * var(--sf-bs)));
   line-height: 1.3;
 }
 [data-decor="safir"] .sf-timer > p {
   font-family: var(--sf-serif);
-  font-size: calc(56 * var(--u));
-  font-weight: 400;
+  font-size: calc(56 * var(--u) * var(--sf-hs));
+  font-weight: var(--sf-hw);
+  text-transform: var(--sf-hc);
 }
 
 [data-decor="safir"] .sf-event {
@@ -546,13 +631,14 @@
 }
 [data-decor="safir"] .sf-event-head-title {
   font-family: var(--sf-serif);
-  font-size: calc(80 * var(--u));
-  font-weight: 400;
+  font-size: calc(80 * var(--u) * var(--sf-hs));
+  font-weight: var(--sf-hw);
+  text-transform: var(--sf-hc);
 }
 [data-decor="safir"] .sf-event-head-intro {
   max-width: calc(760 * var(--u));
   margin-top: calc(16 * var(--u));
-  font-size: max(var(--sf-min), calc(21 * var(--u)));
+  font-size: max(var(--sf-min), calc(21 * var(--u) * var(--sf-bs)));
   line-height: 1.6;
 }
 [data-decor="safir"] .sf-card {
@@ -567,30 +653,31 @@
 [data-decor="safir"] .sf-card-title {
   color: var(--sf-slate);
   font-family: var(--sf-serif);
-  font-size: calc(60 * var(--u));
-  font-weight: 400;
+  font-size: calc(60 * var(--u) * var(--sf-hs));
+  font-weight: var(--sf-hw);
   line-height: 1.1;
+  text-transform: var(--sf-hc);
 }
 [data-decor="safir"] .sf-card-date {
   margin-top: calc(20 * var(--u));
-  font-size: max(var(--sf-min), calc(26 * var(--u)));
-  font-weight: 600;
+  font-size: max(var(--sf-min), calc(26 * var(--u) * var(--sf-bs)));
+  font-weight: calc(var(--sf-bw) + 200);
   line-height: 1.2;
 }
 [data-decor="safir"] .sf-card-time {
   margin-top: calc(2 * var(--u));
-  font-size: max(var(--sf-min), calc(16 * var(--u)));
+  font-size: max(var(--sf-min), calc(16 * var(--u) * var(--sf-bs)));
   line-height: 1.4;
 }
 [data-decor="safir"] .sf-card-venue {
   margin-top: calc(6 * var(--u));
-  font-size: max(var(--sf-min), calc(17 * var(--u)));
-  font-weight: 600;
+  font-size: max(var(--sf-min), calc(17 * var(--u) * var(--sf-bs)));
+  font-weight: calc(var(--sf-bw) + 200);
   line-height: 1.25;
 }
 [data-decor="safir"] :is(.sf-card-address, .sf-card-note) {
   margin-top: calc(10 * var(--u));
-  font-size: max(var(--sf-min), calc(16 * var(--u)));
+  font-size: max(var(--sf-min), calc(16 * var(--u) * var(--sf-bs)));
   line-height: 1.45;
   white-space: pre-line;
 }
@@ -601,7 +688,7 @@
   justify-content: center;
   gap: calc(8 * var(--u));
   margin-top: calc(14 * var(--u));
-  font-size: max(var(--sf-min), calc(16 * var(--u)));
+  font-size: max(var(--sf-min), calc(16 * var(--u) * var(--sf-bs)));
 }
 [data-decor="safir"] .sf-card-note {
   flex-basis: 100%;
@@ -630,17 +717,17 @@
   min-height: 32px;
   border-radius: 999px;
   padding: 0 0.9em;
-  background: var(--sf-navy);
-  color: var(--sf-on-navy);
-  font-size: max(var(--sf-min), calc(17 * var(--u)));
-  font-weight: 500;
+  background: var(--sf-button);
+  color: var(--sf-button-text);
+  font-size: max(var(--sf-min), calc(17 * var(--u) * var(--sf-bs)));
+  font-weight: calc(var(--sf-bw) + 100);
   text-decoration: none;
 }
 [data-decor="safir"] .sf-card button {
   min-height: 36px;
   margin-top: calc(18 * var(--u));
   font-family: var(--sf-sans);
-  font-size: max(11px, calc(18 * var(--u)));
+  font-size: max(11px, calc(18 * var(--u) * var(--sf-bs)));
 }
 
 /* Consecutive events share one navy band, continuing the "Save the Date" linen. */
@@ -711,16 +798,17 @@
 /* ---------------------------------------------------------- gallery, story ---- */
 
 [data-decor="safir"] .sf-gallery-page {
-  background: #f6e7d6;
+  background: var(--sf-paper-gallery, #f6e7d6);
 }
 [data-decor="safir"] .sf-gallery-title {
   margin: 0;
   color: var(--sf-slate);
   font-family: var(--sf-serif);
-  font-size: calc(92 * var(--u));
-  font-weight: 400;
+  font-size: calc(92 * var(--u) * var(--sf-hs));
+  font-weight: var(--sf-hw);
   line-height: 1.2;
   text-align: center;
+  text-transform: var(--sf-hc);
 }
 [data-decor="safir"] .sf-gallery-photo {
   overflow: hidden;
@@ -772,13 +860,14 @@
 [data-decor="safir"] .sf-chapter-title {
   color: var(--sf-slate);
   font-family: var(--sf-serif);
-  font-size: calc(60 * var(--u));
-  font-weight: 400;
+  font-size: calc(60 * var(--u) * var(--sf-hs));
+  font-weight: var(--sf-hw);
   line-height: 1.1;
+  text-transform: var(--sf-hc);
 }
 [data-decor="safir"] .sf-chapter-body {
   margin-top: calc(18 * var(--u));
-  font-size: max(var(--sf-min), calc(20 * var(--u)));
+  font-size: max(var(--sf-min), calc(20 * var(--u) * var(--sf-bs)));
   line-height: 1.6;
   white-space: pre-line;
 }
@@ -798,7 +887,7 @@
 }
 [data-decor="safir"] .sf-gift-intro {
   max-width: calc(700 * var(--u));
-  font-size: max(var(--sf-min), calc(21 * var(--u)));
+  font-size: max(var(--sf-min), calc(21 * var(--u) * var(--sf-bs)));
   line-height: 1.6;
   white-space: pre-line;
 }
@@ -813,7 +902,7 @@
 /* ---------------------------------------------------- RSVP & wishes card ---- */
 
 [data-decor="safir"] .sf-responses {
-  background: #f7e7d8;
+  background: var(--sf-paper-responses, #f7e7d8);
 }
 [data-decor="safir"] .sf-responses-card {
   position: relative;
@@ -832,14 +921,15 @@
   font-family: var(--sf-serif);
   max-width: calc(560 * var(--u));
   margin-inline: auto;
-  font-size: calc(93 * var(--u));
-  font-weight: 400;
+  font-size: calc(93 * var(--u) * var(--sf-hs));
+  font-weight: var(--sf-hw);
   line-height: 0.95;
   text-wrap: balance;
+  text-transform: var(--sf-hc);
 }
 [data-decor="safir"] .sf-responses-intro {
   margin-top: calc(60 * var(--u));
-  font-size: max(var(--sf-min), calc(30.4 * var(--u)));
+  font-size: max(var(--sf-min), calc(30.4 * var(--u) * var(--sf-bs)));
   line-height: 1.4;
 }
 [data-decor="safir"] .sf-responses-panel {
@@ -920,7 +1010,7 @@
   margin-bottom: 6px;
   padding: 0;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: calc(var(--sf-bw) + 200);
 }
 [data-decor="safir"] .sf-attendance-options {
   display: grid;
@@ -988,8 +1078,8 @@
   min-height: 44px;
   border: 0;
   border-radius: 8px;
-  background: var(--sf-navy);
-  color: #fff;
+  background: var(--sf-button);
+  color: var(--sf-button-text);
   font: 600 13px / 1 var(--sf-sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1054,7 +1144,7 @@
 /* -------------------------------------------------------------- closing ---- */
 
 [data-decor="safir"] .sf-closing {
-  background: #f3e4d3;
+  background: var(--sf-paper-closing, #f3e4d3);
 }
 /* The photo covers the top flower's flat upper edge, as in the design. */
 [data-decor="safir"] .sf-closing-photo {
@@ -1080,8 +1170,8 @@
   padding-top: calc(420 * var(--u));
 }
 [data-decor="safir"] .sf-closing-body {
-  font-size: max(var(--sf-min), calc(26.3 * var(--u)));
-  font-weight: 500;
+  font-size: max(var(--sf-min), calc(26.3 * var(--u) * var(--sf-bs)));
+  font-weight: calc(var(--sf-bw) + 100);
   line-height: 1.79;
   text-wrap: balance;
 }
@@ -1092,15 +1182,19 @@
   margin-top: calc(18 * var(--u));
   color: var(--sf-slate);
   font-family: var(--sf-serif);
-  font-size: calc(57 * var(--u));
+  font-size: calc(57 * var(--u) * var(--sf-hs));
   line-height: 1.2;
+  font-weight: var(--sf-hw);
+  text-transform: var(--sf-hc);
 }
 [data-decor="safir"] .sf-closing-names {
   margin-top: calc(120 * var(--u));
   color: var(--sf-blue);
   font-family: var(--sf-serif);
-  font-size: calc(99 * var(--u));
+  font-size: calc(99 * var(--u) * var(--sf-hs));
   line-height: 0.92;
+  font-weight: var(--sf-hw);
+  text-transform: var(--sf-hc);
 }
 
 /* Videos keep the shared renderer, set on Safir's paper. */
@@ -1112,8 +1206,9 @@
 [data-decor="safir"] [data-block="video"] h2 {
   color: var(--sf-slate);
   font-family: var(--sf-serif);
-  font-size: 2.4rem;
-  font-weight: 400;
+  font-size: calc(2.4rem * var(--sf-hs));
+  font-weight: var(--sf-hw);
+  text-transform: var(--sf-hc);
 }
 
 /* ------------------------------------------------- opening: the envelope ---- */
@@ -1200,16 +1295,19 @@
 }
 [data-decor="safir"] .sf-gate-guest p:first-child {
   font-family: var(--sf-serif);
-  font-size: calc(42 * var(--u));
+  font-size: calc(42 * var(--u) * var(--sf-hs));
   font-style: italic;
   line-height: 1.3;
+  font-weight: var(--sf-hw);
+  text-transform: var(--sf-hc);
 }
 [data-decor="safir"] .sf-gate-guest p + p {
   margin-top: calc(6 * var(--u));
   font-family: var(--sf-serif);
-  font-size: calc(58.7 * var(--u));
-  font-weight: 400;
+  font-size: calc(58.7 * var(--u) * var(--sf-hs));
+  font-weight: var(--sf-hw);
   line-height: 1.15;
+  text-transform: var(--sf-hc);
 }
 /* Sized by its content and centred, so icon and words sit in the middle (design: a warm
    grey pill without a border). */
@@ -1229,10 +1327,12 @@
   background: #c4c3bb;
   color: #0c2340;
   font-family: var(--sf-serif);
-  font-size: max(15px, calc(38 * var(--u)));
+  font-size: max(15px, calc(38 * var(--u) * var(--sf-hs)));
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
+  font-weight: var(--sf-hw);
+  text-transform: var(--sf-hc);
 }
 [data-decor="safir"] .sf-gate-button:focus-visible {
   outline: 3px solid #fff;

@@ -220,6 +220,36 @@ test("Desain: ornament, colours and typography change the preview", async ({
   await expect(heading).toHaveCSS("text-transform", "uppercase");
 });
 
+test("Desain: Safir follows the colours and fonts chosen in the editor", async ({
+  page,
+}) => {
+  await page.goto(editorOf(world.invitations.pro));
+  // The fixtures copy the Safir template: its titles start in the design's own face.
+  const title = preview(page).getByRole("heading", {
+    name: "Assalamualaikum Wr. Wb",
+  });
+  const names = preview(page).getByRole("heading", { level: 1 });
+  await expect(title).toHaveCSS("font-family", /Angelle/i);
+  await expect(names).toHaveCSS("color", "rgb(31, 104, 186)");
+
+  await page.getByRole("tab", { name: "Warna" }).click();
+  await page.getByRole("button", { name: "Atur warna Judul & nama" }).click();
+  await page.getByRole("textbox", { name: /kode hex/ }).fill("#9f1239");
+  await expect(names).toHaveCSS("color", "rgb(159, 18, 57)");
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("tab", { name: "Tipografi" }).click();
+  await page.getByRole("button", { name: /^Huruf judul/ }).click();
+  const picker = page.getByRole("dialog", { name: "Tipografi" });
+  await picker.getByRole("searchbox", { name: "Cari huruf" }).fill("cinzel");
+  await picker.locator("label", { hasText: "Cinzel" }).click();
+  await picker.getByRole("button", { name: "Simpan", exact: true }).click();
+  await page.getByRole("button", { name: "HURUF BESAR SEMUA" }).first().click();
+
+  await expect(title).toHaveCSS("font-family", /Cinzel/);
+  await expect(title).toHaveCSS("text-transform", "uppercase");
+});
+
 test("the device switch resizes the preview", async ({ page }) => {
   await page.goto(editorOf(world.invitations.pro));
   const frame = page.locator("iframe");
