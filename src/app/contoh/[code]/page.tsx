@@ -40,6 +40,7 @@ export default function ThemePreviewPage(props: PageProps<"/contoh/[code]">) {
 interface OrderLinks {
   readonly packageName: string | null;
   readonly orderHref: string;
+  readonly prefetch: false | null;
   readonly chatUrl: string | null;
 }
 
@@ -74,6 +75,8 @@ async function ThemePreview({
     offers[0];
   const order: OrderLinks = {
     packageName: orderPackage?.name ?? null,
+    // Ordering needs an account: for visitors a prefetch only follows redirects to /masuk.
+    prefetch: orderPackage ? false : null,
     orderHref: orderPackage
       ? customerNewOrderPath(orderPackage.code)
       : ROUTES.packages,
@@ -236,6 +239,7 @@ function OrderActions({ order }: { readonly order: OrderLinks }) {
     <div className="space-y-2 border-t-2 border-ink pt-5">
       <Link
         href={order.orderHref}
+        prefetch={order.prefetch}
         className={`${BUTTON_CLASSES.primary} w-full`}
       >
         {order.packageName ? `Pesan paket ${order.packageName}` : "Lihat paket"}
@@ -278,6 +282,7 @@ function BottomBar({
         />
         <Link
           href={order.orderHref}
+          prefetch={order.prefetch}
           aria-label={
             order.packageName
               ? `Pesan paket ${order.packageName}`

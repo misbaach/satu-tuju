@@ -83,6 +83,8 @@ export function PackageTierCard({
             <Link
               key={pkg.code}
               href={orderHref(pkg.code)}
+              // Needs an account: for visitors a prefetch only follows redirects to /masuk.
+              prefetch={false}
               className={`${
                 featured || index === 0
                   ? BUTTON_CLASSES.primary
