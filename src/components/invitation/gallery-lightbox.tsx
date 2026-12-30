@@ -4,15 +4,21 @@ import { useEffect, useRef, useState } from "react";
 import type { ImageAsset } from "@/domain/invitation/block-schemas";
 import { StorageImage } from "./storage-image";
 
-/** Gallery grid with a familiar full-screen viewer (tap a photo to enlarge). */
-export function GalleryLightbox({
+/**
+ * Full-screen photo viewer with previous / next; `active` is the open photo's index.
+ * Shared by the plain gallery grid and Safir's thrown-in photos.
+ */
+export function PhotoViewer({
   photos,
   assetBaseUrl,
+  active,
+  onChange,
 }: {
   readonly photos: readonly ImageAsset[];
   readonly assetBaseUrl: string;
+  readonly active: number | null;
+  readonly onChange: (index: number | null) => void;
 }) {
-  const [active, setActive] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -25,15 +31,76 @@ export function GalleryLightbox({
     }
   }, [active]);
 
-  const close = () => setActive(null);
+  const close = () => onChange(null);
   const step = (delta: number) => {
-    setActive((current) =>
-      current === null
-        ? null
-        : (current + delta + photos.length) % photos.length,
-    );
+    if (active === null) return;
+    onChange((active + delta + photos.length) % photos.length);
   };
   const current = active === null ? null : photos[active];
+
+  return (
+    <dialog
+      ref={dialogRef}
+      onClose={close}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) close();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") close();
+      }}
+      className="m-auto max-h-[92dvh] max-w-[92vw] rounded-2xl border-2 border-(--inv-primary) bg-(--inv-background) p-0 text-(--inv-text) backdrop:bg-black/70"
+    >
+      {current ? (
+        <div className="relative flex max-h-[92dvh] items-center justify-center p-3">
+          <StorageImage
+            image={current}
+            assetBaseUrl={assetBaseUrl}
+            priority
+            className="max-h-[82dvh] max-w-[86vw] rounded-lg object-contain"
+          />
+          <button
+            type="button"
+            onClick={close}
+            aria-label="Tutup foto"
+            className="absolute top-2 right-2 flex size-11 items-center justify-center rounded-full bg-(--inv-button) text-xl text-(--inv-button-text)"
+          >
+            ×
+          </button>
+          {photos.length > 1 ? (
+            <>
+              <button
+                type="button"
+                onClick={() => step(-1)}
+                aria-label="Foto sebelumnya"
+                className="absolute left-2 flex size-11 items-center justify-center rounded-full bg-(--inv-button) text-2xl text-(--inv-button-text)"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                onClick={() => step(1)}
+                aria-label="Foto berikutnya"
+                className="absolute right-2 flex size-11 items-center justify-center rounded-full bg-(--inv-button) text-2xl text-(--inv-button-text)"
+              >
+                ›
+              </button>
+            </>
+          ) : null}
+        </div>
+      ) : null}
+    </dialog>
+  );
+}
+
+/** Gallery grid with a familiar full-screen viewer (tap a photo to enlarge). */
+export function GalleryLightbox({
+  photos,
+  assetBaseUrl,
+}: {
+  readonly photos: readonly ImageAsset[];
+  readonly assetBaseUrl: string;
+}) {
+  const [active, setActive] = useState<number | null>(null);
 
   return (
     <>
@@ -55,56 +122,12 @@ export function GalleryLightbox({
         ))}
       </div>
 
-      <dialog
-        ref={dialogRef}
-        onClose={close}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) close();
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") close();
-        }}
-        className="m-auto max-h-[92dvh] max-w-[92vw] rounded-2xl border-2 border-(--inv-primary) bg-(--inv-background) p-0 text-(--inv-text) backdrop:bg-black/70"
-      >
-        {current ? (
-          <div className="relative flex max-h-[92dvh] items-center justify-center p-3">
-            <StorageImage
-              image={current}
-              assetBaseUrl={assetBaseUrl}
-              priority
-              className="max-h-[82dvh] max-w-[86vw] rounded-lg object-contain"
-            />
-            <button
-              type="button"
-              onClick={close}
-              aria-label="Tutup foto"
-              className="absolute top-2 right-2 flex size-11 items-center justify-center rounded-full bg-(--inv-button) text-xl text-(--inv-button-text)"
-            >
-              ×
-            </button>
-            {photos.length > 1 ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => step(-1)}
-                  aria-label="Foto sebelumnya"
-                  className="absolute left-2 flex size-11 items-center justify-center rounded-full bg-(--inv-button) text-2xl text-(--inv-button-text)"
-                >
-                  ‹
-                </button>
-                <button
-                  type="button"
-                  onClick={() => step(1)}
-                  aria-label="Foto berikutnya"
-                  className="absolute right-2 flex size-11 items-center justify-center rounded-full bg-(--inv-button) text-2xl text-(--inv-button-text)"
-                >
-                  ›
-                </button>
-              </>
-            ) : null}
-          </div>
-        ) : null}
-      </dialog>
+      <PhotoViewer
+        photos={photos}
+        assetBaseUrl={assetBaseUrl}
+        active={active}
+        onChange={setActive}
+      />
     </>
   );
 }

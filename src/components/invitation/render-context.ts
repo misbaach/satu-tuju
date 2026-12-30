@@ -1,4 +1,11 @@
+import type { ReactNode } from "react";
 import type { GuestRsvp, GuestWish } from "@/domain/guest/guest-response";
+import type {
+  BlockProps,
+  BlockType,
+  ImageAsset,
+} from "@/domain/invitation/block-schemas";
+import type { Theme } from "@/domain/invitation/theme";
 
 /** Result of an RSVP or wish form, shown under the form. */
 export type GuestResponseState =
@@ -45,4 +52,25 @@ export interface RenderContext {
    * such a page never preloads an image the current page does not show).
    */
   readonly preview?: boolean;
+  /** The theme's ornament set; "safir" draws every block with its own layout (safir/). */
+  readonly decor?: Theme["decor"];
+  /** Safir: the cover photo (the phone one first), reused faded behind sections. */
+  readonly coverPhoto?: ImageAsset;
+  /**
+   * Safir: the closing's wide photo, the cover's desktop photo first: the closing frame
+   * is landscape, so a cover with both photos shows a different one at the end.
+   */
+  readonly closingPhoto?: ImageAsset;
+  /** Safir: a text block that ends the invitation is drawn as the closing. */
+  readonly closingId?: string;
+  /** Safir: where the cover's "save the date" button jumps to. */
+  readonly saveDateId?: string;
+  /** Safir: the RSVP shown inside the wishes card, when the two blocks sit together. */
+  readonly rsvp?: BlockProps<"rsvp">;
 }
+
+/** Draws one block type; block-registry.tsx keeps one per type (Safir its own set). */
+export type BlockRenderer<Type extends BlockType> = (input: {
+  readonly props: BlockProps<Type>;
+  readonly context: RenderContext;
+}) => ReactNode;

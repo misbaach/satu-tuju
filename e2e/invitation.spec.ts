@@ -51,7 +51,7 @@ test("Basic shared link shows the invitation without personalisation", async ({
   await openInvitation(page);
 
   await expect(
-    page.getByRole("heading", { level: 1, name: "Dani & Rinita" }),
+    page.getByRole("heading", { level: 1, name: "Angga & Anggi" }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: "Akad Nikah" })).toBeVisible();
   await expect(page.getByText(/kepada yth/i)).toHaveCount(0);
@@ -68,7 +68,7 @@ test("a personal link greets the guest and can be opened repeatedly", async ({
   for (let visit = 0; visit < 2; visit += 1) {
     await page.goto(guestLink);
     // The right token: the title (and link preview) names the couple.
-    await expect(page).toHaveTitle(/Dani & Rinita/);
+    await expect(page).toHaveTitle(/Angga & Anggi/);
     await expect(page.getByText(guestName).first()).toBeVisible();
     await openInvitation(page);
     await expect(page.getByRole("timer")).toContainText("Hari");
@@ -105,22 +105,18 @@ test("on the shared link guests RSVP and send a wish under their name", async ({
   await page.goto(`${basicPath()}?to=${encodeURIComponent(name)}`);
   await openInvitation(page);
 
-  // The name comes from the link, and the guest can change it.
-  const rsvp = page.locator("form").filter({ hasText: "Kirim konfirmasi" });
-  await expect(rsvp.getByLabel("Nama")).toHaveValue(name);
-  await rsvp.getByText("Hadir", { exact: true }).click();
-  await rsvp.getByRole("button", { name: "Kirim konfirmasi" }).click();
-  await expect(
-    rsvp.getByText("Terima kasih, konfirmasi tersimpan."),
-  ).toBeVisible();
-
+  // Safir asks for the RSVP and the wish in one card. The name comes from the link,
+  // and the guest can change it.
+  const send = page.getByRole("button", { name: "Kirim", exact: true });
+  const form = page.locator("form").filter({ has: send });
+  await expect(form.getByLabel("Nama")).toHaveValue(name);
+  await form.getByText("Hadir", { exact: true }).click();
   const wish = `Selamat menempuh hidup baru ${uniqueSuffix()}`;
-  const wishForm = page.locator("form").filter({ hasText: "Kirim ucapan" });
-  await expect(wishForm.getByLabel("Nama")).toHaveValue(name);
-  await wishForm
-    .getByRole("textbox", { name: "Tulis ucapan & doa" })
-    .fill(wish);
-  await wishForm.getByRole("button", { name: "Kirim ucapan" }).click();
+  await form.getByRole("textbox", { name: "Tulis ucapan & doa" }).fill(wish);
+  await send.click();
+  await expect(
+    form.getByText("Terima kasih, konfirmasi tersimpan."),
+  ).toBeVisible();
   await expect(
     page.getByRole("listitem").filter({ hasText: wish }),
   ).toContainText(name);
@@ -146,7 +142,7 @@ test("links that do not belong to an invitation do not open it", async ({
     ).toBeVisible();
     // Nothing names the couple, not even the page title (or a WhatsApp preview).
     await expect(page).toHaveTitle(/Undangan tidak ditemukan/);
-    await expect(page.getByText("Dani & Rinita")).toHaveCount(0);
+    await expect(page.getByText("Angga & Anggi")).toHaveCount(0);
     await expect(page.getByText(guestName)).toHaveCount(0);
   }
 });

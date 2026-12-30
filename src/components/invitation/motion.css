@@ -168,16 +168,12 @@
   }
 
   /* Flower clusters sway; the gunungan breathes; corner ornaments float. */
-  [data-motion="full"]:is([data-decor="floral"], [data-decor="safir"])
-    [data-block="cover"]
-    header::before,
+  [data-motion="full"][data-decor="floral"] [data-block="cover"] header::before,
   [data-motion="full"][data-decor="floral"] [data-part="opening"]::before {
     animation: inv-sway 7s var(--motion-soft) infinite alternate;
     transform-origin: 30% 30%;
   }
-  [data-motion="full"]:is([data-decor="floral"], [data-decor="safir"])
-    [data-block="cover"]
-    header::after {
+  [data-motion="full"][data-decor="floral"] [data-block="cover"] header::after {
     animation: inv-sway 8s var(--motion-soft) -3s infinite alternate;
     transform-origin: 70% 70%;
   }
@@ -214,26 +210,24 @@
   [data-motion="full"] [data-part="opening-card"] {
     animation: inv-rise 1.1s var(--motion-ease) 1.4s both;
   }
-  [data-motion="full"] [data-part="opening-button"] {
+  [data-motion="full"] [data-part="opening-button"]:not(.sf-gate-button) {
     animation: inv-ring 2.4s ease-out 2.6s infinite;
   }
 
-  /* "Buka Undangan": the screen lifts away like a curtain. */
-  [data-motion="full"] [data-part="opening"][data-state="closing"] {
+  /* "Buka Undangan": the screen lifts away like a curtain (Safir's envelope opens in
+     safir.css instead). */
+  [data-motion="full"]
+    [data-part="opening"]:not(.sf-gate)[data-state="closing"] {
     animation: inv-curtain 1.05s cubic-bezier(0.7, 0, 0.2, 1) forwards;
     pointer-events: none;
   }
-  [data-motion="full"] [data-part="opening"][data-state="closing"] > * {
+  [data-motion="full"]
+    [data-part="opening"]:not(.sf-gate)[data-state="closing"]
+    > * {
     animation: inv-fade-out 0.35s ease-in forwards;
   }
-
-  /* Safir: the wax seal is pressed on, and the envelope flap folds open on "Buka". */
-  [data-motion="full"][data-decor="safir"] [data-part="opening-title"] {
-    animation: inv-stamp 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.4s both;
-  }
-  [data-motion="full"][data-decor="safir"]
-    [data-part="opening"][data-state="closing"]::before {
-    animation: inv-flap 0.55s ease-in forwards;
+  [data-motion="full"] .sf-gate[data-state="closing"] {
+    pointer-events: none;
   }
 
   /* ------------------------------------------------------------- keyframes ---- */
@@ -317,29 +311,6 @@
     100% {
       translate: 0 -105%;
       border-radius: 0 0 50% 50% / 0 0 18% 18%;
-    }
-  }
-  @keyframes inv-stamp {
-    0% {
-      opacity: 0;
-      scale: 1.7;
-      rotate: -10deg;
-    }
-    60% {
-      opacity: 1;
-      scale: 0.93;
-      rotate: 2deg;
-    }
-    100% {
-      opacity: 1;
-      scale: 1;
-      rotate: 0deg;
-    }
-  }
-  @keyframes inv-flap {
-    to {
-      transform: perspective(60rem) rotateX(-170deg);
-      opacity: 0.4;
     }
   }
   @keyframes inv-fade-out {

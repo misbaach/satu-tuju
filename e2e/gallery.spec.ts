@@ -29,10 +29,12 @@ test("a theme preview renders like the guest page with a placeholder name", asyn
   await expect(page).toHaveURL(/\/contoh\/safir$/);
   const envelope = page.getByRole("dialog", { name: "Sampul undangan" });
   await expect(envelope.getByText("kepada YTH")).toBeVisible();
-  await expect(envelope.getByText("Nama Tamu", { exact: true })).toBeVisible();
+  await expect(
+    envelope.getByText("Tamu Undangan", { exact: true }),
+  ).toBeVisible();
   await openInvitation(page);
   await expect(
-    page.getByRole("heading", { level: 1, name: "Dani & Rinita" }),
+    page.getByRole("heading", { level: 1, name: "Angga & Anggi" }),
   ).toBeVisible();
   await expect(page.getByRole("timer")).toBeVisible();
 });
@@ -120,7 +122,8 @@ test("decorated themes open with their own opening screen", async ({
     const opening = page.getByRole("dialog", { name: "Sampul undangan" });
     await expect(opening).toBeVisible();
     await opening.getByRole("button", { name: "Buka Undangan" }).click();
-    await expect(page.getByText("Hari dan Tanggal").first()).toBeVisible();
+    // Safir's event cards: "Pukul : 10.00 – 13.00 WIB".
+    await expect(page.getByText(/^Pukul :/).first()).toBeVisible();
   }
 });
 

@@ -39,9 +39,15 @@ export function useFocusTrap(
   {
     onEscape,
     initialFocusRef,
+    quietInitialFocus = false,
   }: {
     readonly onEscape?: (() => void) | undefined;
     readonly initialFocusRef?: RefObject<HTMLElement | null> | undefined;
+    /**
+     * Focus the first element without its focus ring, for a screen that opens on its own
+     * (not from a key press); the ring shows again as soon as the keyboard is used.
+     */
+    readonly quietInitialFocus?: boolean;
   } = {},
 ) {
   useEffect(() => {
@@ -55,7 +61,11 @@ export function useFocusTrap(
         : null;
     const initial =
       initialFocusRef?.current ?? focusableIn(container)[0] ?? container;
-    initial.focus();
+    // focusVisible is newer than this TypeScript's DOM types; browsers without it ignore it.
+    const options: FocusOptions & { focusVisible?: boolean } = {
+      focusVisible: !quietInitialFocus,
+    };
+    initial.focus(options);
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -73,5 +83,5 @@ export function useFocusTrap(
       document.removeEventListener("keydown", onKeyDown);
       previouslyFocused?.focus();
     };
-  }, [active, containerRef, initialFocusRef, onEscape]);
+  }, [active, containerRef, initialFocusRef, onEscape, quietInitialFocus]);
 }

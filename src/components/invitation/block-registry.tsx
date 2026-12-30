@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { BlockProps, BlockType } from "@/domain/invitation/block-schemas";
+import type { BlockType } from "@/domain/invitation/block-schemas";
 import type { Block } from "@/domain/invitation/layout";
 import { CountdownBlock } from "./blocks/countdown-block";
 import { CoupleBlock } from "./blocks/couple-block";
@@ -12,12 +12,8 @@ import { StoryBlock } from "./blocks/story-block";
 import { TextBlock } from "./blocks/text-block";
 import { VideoBlock } from "./blocks/video-block";
 import { WishesBlock } from "./blocks/wishes-block";
-import type { RenderContext } from "./render-context";
-
-type BlockRenderer<Type extends BlockType> = (input: {
-  readonly props: BlockProps<Type>;
-  readonly context: RenderContext;
-}) => ReactNode;
+import type { BlockRenderer, RenderContext } from "./render-context";
+import { SAFIR_RENDERERS } from "./safir/safir-blocks";
 
 /**
  * One renderer per `library_items.code`. The mapped type makes a missing renderer a
@@ -41,7 +37,10 @@ export const BLOCK_RENDERERS: {
 
 export function renderBlock(block: Block, context: RenderContext): ReactNode {
   // Safe: `block` is a discriminated union, so props always match the renderer for its type.
-  const render = BLOCK_RENDERERS[block.type] as BlockRenderer<
+  // Safir draws its blocks with its own art-directed layouts; any it lacks fall back.
+  const render = ((context.decor === "safir"
+    ? SAFIR_RENDERERS[block.type]
+    : undefined) ?? BLOCK_RENDERERS[block.type]) as BlockRenderer<
     typeof block.type
   >;
   // data-block lets a theme decorate sections by type (see decor.css), here and in the editor.

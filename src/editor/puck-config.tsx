@@ -9,9 +9,11 @@ import type { LibraryComponent } from "@/domain/editor/library";
 import {
   BLOCK_SCHEMAS,
   type BlockType,
+  type ImageAsset,
 } from "@/domain/invitation/block-schemas";
 import type { Block } from "@/domain/invitation/layout";
 import { DEFAULT_THEME, themeSchema } from "@/domain/invitation/theme";
+import { usePuck } from "./editor-chrome";
 import type { EditorEnvironment } from "./editor-context";
 import { toPuckFields } from "./puck-fields";
 
@@ -63,6 +65,47 @@ function renderValidated(
   return renderBlock({ type, props: parsed.data } as Block, context);
 }
 
+interface CoverImages {
+  readonly backgroundImage?: ImageAsset;
+  readonly backgroundImageMobile?: ImageAsset;
+}
+
+/**
+ * A section in the editor preview. Safir draws its own layouts, so its blocks need the
+ * theme's ornament set (from the layout root) and the cover photo it reuses.
+ */
+function EditorBlock({
+  type,
+  label,
+  props,
+  context,
+}: {
+  readonly type: BlockType;
+  readonly label: string;
+  readonly props: unknown;
+  readonly context: RenderContext;
+}) {
+  const decor = usePuck(
+    (s) =>
+      (s.appState.data.root.props as { decor?: unknown } | undefined)?.decor,
+  );
+  const cover = usePuck(
+    (s) =>
+      s.appState.data.content.find((item) => item.type === "cover")?.props as
+        | CoverImages
+        | undefined,
+  );
+  if (decor !== "safir") return renderValidated(type, label, props, context);
+  const coverPhoto = cover?.backgroundImageMobile ?? cover?.backgroundImage;
+  const closingPhoto = cover?.backgroundImage ?? cover?.backgroundImageMobile;
+  return renderValidated(type, label, props, {
+    ...context,
+    decor: "safir",
+    ...(coverPhoto ? { coverPhoto } : {}),
+    ...(closingPhoto ? { closingPhoto } : {}),
+  });
+}
+
 export function buildPuckConfig(
   components: readonly LibraryComponent[],
   environment: EditorEnvironment,
@@ -79,7 +122,12 @@ export function buildPuckConfig(
       defaultProps: component.defaultProps,
       fields: toPuckFields(component.fields, environment),
       render: (props) => (
-        <>{renderValidated(component.type, component.label, props, context)}</>
+        <EditorBlock
+          type={component.type}
+          label={component.label}
+          props={props}
+          context={context}
+        />
       ),
     },
   ]);

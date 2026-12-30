@@ -1,16 +1,20 @@
 import type { ReactNode } from "react";
+import { preload } from "react-dom";
 import type { Block } from "@/domain/invitation/layout";
 import type { Theme } from "@/domain/invitation/theme";
 import { renderBlock } from "./block-registry";
 import "./decor.css";
-import "./decor-safir.css";
 import "./motion.css";
+import "./safir/safir.css";
 import { GuestGreeting } from "./guest-greeting";
 import { InvitationNav } from "./invitation-nav";
 import { InvitationOpening } from "./invitation-opening";
 import { MotionReveal } from "./motion-reveal";
 import { FallingEffect, LoadingScreen } from "./opening-effects";
 import type { RenderContext } from "./render-context";
+import { SafirEventGroup } from "./safir/safir-blocks";
+import { monogram } from "./safir/safir-layout";
+import { SafirMotion } from "./safir/safir-motion";
 import { ResponsiveImage } from "./storage-image";
 import { THEME_ROOT_CLASSES, themeStyle } from "./theme-style";
 
@@ -56,6 +60,16 @@ function visibleBlocks(
   );
 }
 
+/**
+ * The Safir envelope is the first thing a guest sees (its LCP); its CSS images would
+ * otherwise be found late and queue behind the page's photos.
+ */
+function preloadEnvelope() {
+  for (const file of ["amplop.webp", "segel.webp"]) {
+    preload(`/themes/safir/${file}`, { as: "image", fetchPriority: "high" });
+  }
+}
+
 /** "Buka Undangan" screen and background music, when the theme or the music asks for them. */
 function OpeningScreen({
   theme,
@@ -78,11 +92,18 @@ function OpeningScreen({
         }
       : null;
   if (!cover && !musicUrl) return null;
+  const envelope = theme.decor === "safir" && cover;
+  if (envelope) preloadEnvelope();
   return (
     <InvitationOpening
       cover={cover}
       musicUrl={musicUrl}
       animated={theme.motion === "full"}
+      envelope={
+        envelope
+          ? { monogram: monogram(screen.title, coverBlock?.props.title ?? "") }
+          : null
+      }
       buttonText={screen.buttonText || "Buka Undangan"}
       background={
         screen.image || screen.imageMobile ? (
@@ -119,6 +140,95 @@ function OpeningScreen({
   );
 }
 
+/**
+ * What Safir's layouts need from the rest of the page: the cover photo (reused faded and
+ * as the closing photo), which text block closes the invitation, where "save the date"
+ * jumps to, and the RSVP wording when the RSVP sits next to the wishes (one card).
+ */
+function safirContext(blocks: readonly Block[]): Partial<RenderContext> {
+  const cover = findCover(blocks);
+  const last = blocks.at(-1);
+  const saveDate = blocks.find(
+    (block) => block.type === "countdown" || block.type === "event",
+  );
+  const rsvp = mergedRsvp(blocks);
+  return {
+    decor: "safir",
+    ...(cover
+      ? {
+          coverPhoto:
+            cover.props.backgroundImageMobile ?? cover.props.backgroundImage,
+          closingPhoto:
+            cover.props.backgroundImage ?? cover.props.backgroundImageMobile,
+        }
+      : {}),
+    ...(last?.type === "text" && last.props.variant === "plain"
+      ? { closingId: last.props.id }
+      : {}),
+    ...(saveDate ? { saveDateId: saveDate.props.id } : {}),
+    ...(rsvp ? { rsvp: rsvp.props } : {}),
+  };
+}
+
+type RsvpBlock = Extract<Block, { type: "rsvp" }>;
+
+/** An RSVP right before or after the wishes joins the wishes card (Safir). */
+function mergedRsvp(blocks: readonly Block[]): RsvpBlock | undefined {
+  const index = blocks.findIndex((block) => block.type === "wishes");
+  const neighbours = [blocks[index - 1], blocks[index + 1]];
+  return index < 0
+    ? undefined
+    : neighbours.find((block): block is RsvpBlock => block?.type === "rsvp");
+}
+
+/** Each block in its anchor (the bottom menu jumps to the id). */
+function BlockAnchor({
+  block,
+  context,
+}: {
+  readonly block: Block;
+  readonly context: RenderContext;
+}) {
+  return <div id={block.props.id}>{renderBlock(block, context)}</div>;
+}
+
+/**
+ * Safir: events next to each other share one navy band of cards, and an RSVP merged into
+ * the wishes card keeps only its anchor.
+ */
+function SafirBlocks({
+  blocks,
+  context,
+}: {
+  readonly blocks: readonly Block[];
+  readonly context: RenderContext;
+}) {
+  const merged = mergedRsvp(blocks);
+  const runs: Block[][] = [];
+  for (const block of blocks) {
+    const run = runs.at(-1);
+    if (block.type === "event" && run?.[0]?.type === "event") run.push(block);
+    else runs.push([block]);
+  }
+  return runs.map((run) => {
+    const [first] = run;
+    if (!first) return null;
+    if (first.type === "event" && run.length > 1) {
+      return (
+        <SafirEventGroup key={first.props.id}>
+          {run.map((block) => (
+            <BlockAnchor key={block.props.id} block={block} context={context} />
+          ))}
+        </SafirEventGroup>
+      );
+    }
+    if (first === merged) {
+      return <div key={first.props.id} id={first.props.id} />;
+    }
+    return <BlockAnchor key={first.props.id} block={first} context={context} />;
+  });
+}
+
 /** Server-rendered invitation; ships no editor code to guests. */
 export function InvitationView({
   theme,
@@ -137,8 +247,10 @@ export function InvitationView({
   const visible = visibleBlocks(blocks, theme, context);
   const coverBlock = findCover(visible);
   // "RSVP per acara" offers the events guests can see.
+  const safir = theme.decor === "safir";
   const eventContext: RenderContext = {
     ...context,
+    ...(safir ? safirContext(visible) : {}),
     ...(coverBlock ? { coupleTitle: coverBlock.props.title } : {}),
     eventTitles: [
       ...new Set(
@@ -168,15 +280,26 @@ export function InvitationView({
         assetBaseUrl={context.assetBaseUrl}
       />
       <div id="invitation-content" tabIndex={-1} className="outline-none">
-        {visible.map((block) => (
-          // The id is the anchor the bottom menu jumps to.
-          <div key={block.props.id} id={block.props.id}>
-            {renderBlock(block, eventContext)}
-          </div>
-        ))}
+        {safir ? (
+          <SafirBlocks blocks={visible} context={eventContext} />
+        ) : (
+          visible.map((block) => (
+            <BlockAnchor
+              key={block.props.id}
+              block={block}
+              context={eventContext}
+            />
+          ))
+        )}
       </div>
       {theme.navigation ? <InvitationNav blocks={visible} /> : null}
-      {theme.motion === "full" ? <MotionReveal /> : null}
+      {theme.motion === "full" ? (
+        safir ? (
+          <SafirMotion />
+        ) : (
+          <MotionReveal />
+        )
+      ) : null}
     </ThemeRoot>
   );
 }

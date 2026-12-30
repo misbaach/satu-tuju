@@ -44,7 +44,9 @@ test("Pro: a guest opens their personal link, RSVPs and sends a wish", async ({
 
   await page.getByText("Hadir", { exact: true }).click();
   await page.getByRole("combobox", { name: "Jumlah orang" }).selectOption("2");
-  await page.getByRole("button", { name: "Kirim konfirmasi" }).click();
+  // Safir sends the RSVP and the wish from one card, each on its own.
+  const send = page.getByRole("button", { name: "Kirim", exact: true });
+  await send.click();
   await expect(
     page.getByText("Terima kasih, konfirmasi tersimpan."),
   ).toBeVisible();
@@ -52,7 +54,7 @@ test("Pro: a guest opens their personal link, RSVPs and sends a wish", async ({
 
   const wish = `Selamat menempuh hidup baru ${uniqueSuffix()}`;
   await page.getByRole("textbox", { name: "Tulis ucapan & doa" }).fill(wish);
-  await page.getByRole("button", { name: "Kirim ucapan" }).click();
+  await send.click();
   await expect(
     page.getByRole("listitem").filter({ hasText: wish }),
   ).toContainText(name);

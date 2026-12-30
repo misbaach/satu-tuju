@@ -113,8 +113,9 @@ test("Pro: upload a photo, resized in the browser", async ({ page }) => {
   await page.goto(editorOf(world.invitations.pro));
   await selectCover(page);
 
-  // "Foto latar": a label around a hidden file input, named "Ganti foto".
-  await page.getByRole("button", { name: "Ganti foto" }).setInputFiles({
+  // "Foto latar": a label around a hidden file input, named "Ganti foto" (the first of
+  // the cover's two photos; the second is the phone photo).
+  await page.getByRole("button", { name: "Ganti foto" }).first().setInputFiles({
     name: "foto.png",
     mimeType: "image/png",
     buffer: TINY_PNG,
@@ -177,7 +178,7 @@ test("choosing a theme restarts the draft from that theme", async ({
 
   await expect(page).toHaveURL(/\/editor$/);
   await expect(preview(page).getByRole("heading", { level: 1 })).toHaveText(
-    "Dani & Rinita",
+    "Angga & Anggi",
   );
 });
 

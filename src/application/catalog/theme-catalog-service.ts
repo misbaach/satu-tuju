@@ -12,7 +12,7 @@ import type {
   ThemeRecord,
 } from "./catalog-repository";
 
-export const PREVIEW_GUEST_NAME_PLACEHOLDER = "Nama Tamu";
+export const PREVIEW_GUEST_NAME_PLACEHOLDER = "Tamu Undangan";
 const MAX_PREVIEW_GUEST_NAME_LENGTH = 60;
 
 export interface PackageLabel {

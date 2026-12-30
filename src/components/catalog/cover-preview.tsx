@@ -1,5 +1,5 @@
 import "@/components/invitation/decor.css";
-import "@/components/invitation/decor-safir.css";
+import "@/components/invitation/safir/safir.css";
 import { renderBlock } from "@/components/invitation/block-registry";
 import type { RenderContext } from "@/components/invitation/render-context";
 import {
@@ -34,7 +34,11 @@ export function CoverPreview({
             data-decor={theme.decor}
             className={`${THEME_ROOT_CLASSES} absolute top-0 left-0 h-[760px] w-[375px] origin-top-left scale-[0.56] bg-(--inv-background) inv-body text-(--inv-text) [--inv-cover-height:760px]`}
           >
-            {renderBlock(cover, { ...context, preview: true })}
+            {renderBlock(cover, {
+              ...context,
+              preview: true,
+              decor: theme.decor,
+            })}
           </div>
         </div>
       </div>
@@ -47,7 +51,11 @@ export function CoverPreview({
         data-decor={theme.decor}
         className={`${THEME_ROOT_CLASSES} h-[540px] overflow-hidden rounded-[20px] bg-(--inv-background) inv-body text-(--inv-text) [--inv-cover-height:540px]`}
       >
-        {renderBlock(cover, { ...context, preview: true })}
+        {renderBlock(cover, {
+          ...context,
+          preview: true,
+          decor: theme.decor,
+        })}
       </div>
     </div>
   );
