@@ -104,7 +104,7 @@ const typewriter = Courier_Prime({
 });
 
 /*
- * Safir's own faces, fixed by its design (safir/safir.css), not chosen in the editor.
+ * Safir's own faces (its template's defaults), also offered in the editor.
  * Angelle is a commercial font (rmdndsign): its web licence must cover the invitations.
  */
 const angelle = localFont({
@@ -119,7 +119,7 @@ const angelle = localFont({
 
 const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
   preload: false,
   variable: "--font-inv-poppins",
@@ -159,4 +159,6 @@ export const FONT_STACKS: Readonly<Record<FontKey, string>> = {
   josefin: "var(--font-inv-josefin), ui-sans-serif, sans-serif",
   brush: "var(--font-inv-brush), cursive",
   typewriter: "var(--font-inv-typewriter), ui-monospace, monospace",
+  angelle: 'var(--font-inv-angelle), "Cormorant Garamond", Georgia, serif',
+  poppins: "var(--font-inv-poppins), ui-sans-serif, system-ui, sans-serif",
 };

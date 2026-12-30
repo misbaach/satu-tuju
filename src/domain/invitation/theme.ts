@@ -19,6 +19,8 @@ export const FONT_KEYS = [
   "josefin",
   "brush",
   "typewriter",
+  "angelle",
+  "poppins",
 ] as const;
 export type FontKey = (typeof FONT_KEYS)[number];
 
@@ -85,6 +87,9 @@ export const FONT_CATALOG: Readonly<Record<FontKey, FontInfo>> = {
     category: "monospace",
     weights: ["regular", "bold"],
   },
+  /** Safir's own faces (its template's defaults). */
+  angelle: { name: "Angelle", category: "serif", weights: ["regular", "bold"] },
+  poppins: { name: "Poppins", category: "sans", weights: FONT_WEIGHTS },
 };
 
 /** The weight actually drawn: one the font does not ship falls back to regular. */
