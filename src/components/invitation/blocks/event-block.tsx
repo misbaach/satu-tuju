@@ -77,12 +77,17 @@ function Dresscode({
 }
 
 /** "Simpan ke kalender": Google Calendar opens with the event filled in. */
-function CalendarLink({
+/** "Simpan ke Kalender" (Google Calendar); a theme may pass its own button look. */
+export function CalendarLink({
   props,
   coupleTitle,
+  className = "inline-flex min-h-11 items-center gap-2 rounded-full border border-(--inv-button) px-6 text-sm font-medium text-(--inv-button)",
+  iconClassName = "size-4",
 }: {
   readonly props: BlockProps<"event">;
   readonly coupleTitle: string | undefined;
+  readonly className?: string;
+  readonly iconClassName?: string;
 }) {
   const url = googleCalendarUrl({
     title: coupleTitle ? `${props.title} · ${coupleTitle}` : props.title,
@@ -98,9 +103,9 @@ function CalendarLink({
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-(--inv-button) px-6 text-sm font-medium text-(--inv-button)"
+      className={className}
     >
-      <CalendarIcon className="size-4" />
+      <CalendarIcon className={iconClassName} />
       Simpan ke Kalender
       <span className="sr-only"> (tab baru)</span>
     </a>

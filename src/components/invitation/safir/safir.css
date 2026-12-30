@@ -1,0 +1,1460 @@
+/*
+ * "Safir Motion": the Safir theme as designed in After Effects (reference videos for
+ * Angga & Anggi). Every scene is drawn on the designer's 1080 px canvas: --u is one canvas
+ * pixel at the column's real width (scenes are containers), so the whole design scales
+ * with the phone. Positions, sizes and timings were measured from the reference video;
+ * safir-layout.ts explains the numbers. Small body text keeps a readable minimum size.
+ *
+ * Motion only runs with Full Motion, once safir-motion.tsx marks the page ready and a
+ * scene plays; without it (Standard, reduced motion, the editor, no JavaScript) every
+ * layer simply sits in its final place.
+ */
+
+/* Layer and motion settings belong to one element: they must not leak into children. */
+@property --sf-x {
+  syntax: "*";
+  inherits: false;
+}
+@property --sf-y {
+  syntax: "*";
+  inherits: false;
+}
+@property --sf-w {
+  syntax: "*";
+  inherits: false;
+}
+@property --sf-lh {
+  syntax: "*";
+  inherits: false;
+}
+@property --sf-sh {
+  syntax: "*";
+  inherits: false;
+}
+@property --sf-t {
+  syntax: "*";
+  inherits: false;
+}
+@property --sf-d {
+  syntax: "*";
+  inherits: false;
+}
+@property --sf-dx {
+  syntax: "*";
+  inherits: false;
+}
+@property --sf-dy {
+  syntax: "*";
+  inherits: false;
+}
+@property --sf-r {
+  syntax: "*";
+  inherits: false;
+}
+@property --sf-s {
+  syntax: "*";
+  inherits: false;
+}
+@property --sf-sx {
+  syntax: "*";
+  inherits: false;
+}
+@property --sf-sy {
+  syntax: "*";
+  inherits: false;
+}
+@property --sf-b {
+  syntax: "*";
+  inherits: false;
+}
+@property --sf-o0 {
+  syntax: "*";
+  inherits: false;
+}
+@property --sf-e {
+  syntax: "*";
+  inherits: false;
+}
+@property --sf-asal {
+  syntax: "*";
+  inherits: false;
+}
+@property --sf-ox {
+  syntax: "*";
+  inherits: false;
+}
+@property --sf-or {
+  syntax: "*";
+  inherits: false;
+}
+
+[data-decor="safir"] {
+  --sf-navy: #0b1f3b;
+  --sf-slate: #2c4c72;
+  --sf-ink: #061536;
+  --sf-blue: #1f68ba;
+  --sf-gold: #eba902;
+  --sf-cream: #f7eadc;
+  --sf-on-navy: #f9e6d3;
+  --sf-serif: var(--font-inv-angelle), "Cormorant Garamond", Georgia, serif;
+  --sf-sans: var(--font-inv-poppins), ui-sans-serif, system-ui, sans-serif;
+  --sf-script: var(--font-inv-brush), cursive;
+  --sf-seal-font: var(--font-inv-script), cursive;
+  --sf-amp-font: var(--font-inv-serif), Georgia, serif;
+  --sf-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  /* Body text never goes below this, even where the design is smaller. */
+  --sf-min: 10px;
+
+  background: #e8dccb;
+  color: var(--sf-ink);
+  font-family: var(--sf-sans);
+}
+
+/* ---------------------------------------------------------------- canvas ---- */
+
+[data-decor="safir"] :is(.sf-scene, .sf-event-group) {
+  --u: calc(100cqw / 1080);
+  position: relative;
+  width: min(100%, 480px);
+  margin-inline: auto;
+  overflow: hidden;
+  container-type: inline-size;
+  background: var(--sf-cream);
+  color: var(--sf-ink);
+  font-family: var(--sf-sans);
+}
+/* Scenes overlap by a pixel so fractional heights never leave a hairline between them. */
+[data-decor="safir"]
+  :is(.sf-scene, .sf-event-group):not(.sf-event-group .sf-scene) {
+  margin-bottom: -1px;
+}
+[data-decor="safir"] .sf-fixed {
+  aspect-ratio: 1080 / var(--sf-sh);
+}
+[data-decor="safir"] .sf-navy {
+  background:
+    url("/themes/safir/navy-tile.webp") center top / 100% auto repeat-y,
+    var(--sf-navy);
+  color: var(--sf-on-navy);
+}
+[data-decor="safir"] .sf-l {
+  position: absolute;
+  left: calc(var(--sf-x) * var(--u));
+  top: calc(var(--sf-y) * var(--u));
+  width: calc(var(--sf-w) * var(--u));
+  height: calc(var(--sf-lh) * var(--u));
+  max-width: none;
+  margin: 0;
+}
+[data-decor="safir"] .sf-l.sf-bottom {
+  top: auto;
+  bottom: calc(var(--sf-y) * var(--u));
+}
+[data-decor="safir"] .sf-flip {
+  scale: -1 1;
+}
+[data-decor="safir"] .sf-flow {
+  position: relative;
+  z-index: 1;
+}
+/* :where keeps this reset weaker than the per-element spacing below. */
+[data-decor="safir"] :where(.sf-scene, .sf-event-group) :where(h1, h2, h3, p) {
+  margin: 0;
+}
+[data-decor="safir"] .sf-script {
+  font-family: var(--sf-script);
+  font-weight: 400;
+  text-transform: none;
+}
+[data-decor="safir"] .sf-name-line {
+  display: block;
+}
+[data-decor="safir"] .sf-amp {
+  margin-right: -0.02em;
+  color: var(--sf-gold);
+  font-family: var(--sf-amp-font);
+  font-size: 1.22em;
+  font-weight: 600;
+  line-height: 0;
+  vertical-align: -0.1em;
+}
+[data-decor="safir"] .sf-gap {
+  font-size: 0;
+}
+[data-decor="safir"] .sf-icon {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+}
+
+/* A photo washed into the paper, as strong as the design's faded backgrounds. */
+[data-decor="safir"] .sf-ghost {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+[data-decor="safir"] .sf-ghost img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.42;
+  filter: sepia(0.45) saturate(0.75) brightness(1.06) contrast(0.9);
+}
+[data-decor="safir"] .sf-ghost-cover {
+  top: 40%;
+  mask-image: linear-gradient(to bottom, transparent, #000 45%);
+}
+/* Groom: most of the page, dimmed once the photo is in. Both portraits' photos fade out
+   before the edge they share, so no line shows between them. */
+[data-decor="safir"] .sf-ghost-profile-left {
+  mask-image: radial-gradient(
+    ellipse 80% 62% at 40% 50%,
+    #000 25%,
+    transparent 78%
+  );
+}
+/* Bride: behind the name and the upper part, as in the design. */
+[data-decor="safir"] .sf-ghost-profile-right {
+  mask-image: radial-gradient(
+    ellipse 75% 55% at 40% 45%,
+    #000 25%,
+    transparent 78%
+  );
+}
+[data-decor="safir"] :is(.sf-ghost-gallery, .sf-ghost-responses) {
+  mask-image: radial-gradient(
+    ellipse 70% 55% at 50% 45%,
+    #000 25%,
+    transparent 78%
+  );
+}
+[data-decor="safir"] .sf-ghost-closing {
+  top: calc(800 * var(--u));
+  bottom: calc(560 * var(--u));
+  mask-image: linear-gradient(to bottom, #000 35%, transparent 95%);
+}
+/* The same photo sits sharp just above: show a mirrored, closer, softer detail of it
+   so the couple's faces don't appear twice. */
+[data-decor="safir"] .sf-ghost-closing.sf-ghost-detail img {
+  object-position: center 85%;
+  scale: -1.4 1.4;
+  filter: sepia(0.45) saturate(0.75) brightness(1.06) contrast(0.9) blur(1.5px);
+}
+/* Fades back when the scene's photo arrives (Full Motion), resting faint behind it. */
+[data-decor="safir"] .sf-ghost-dim {
+  opacity: 0.4;
+}
+
+/* ----------------------------------------------------------------- cover ---- */
+
+[data-decor="safir"] .sf-cover {
+  background: #f8efe6;
+}
+[data-decor="safir"] .sf-cover-flowers {
+  object-fit: cover;
+  mask-image: linear-gradient(to bottom, #000 78%, transparent);
+}
+[data-decor="safir"] .sf-cover-eyebrow {
+  display: grid;
+  place-items: center;
+  color: #24406a;
+  font-size: calc(33.8 * var(--u));
+  font-weight: 500;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+[data-decor="safir"] .sf-cover-names {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: var(--sf-blue);
+  font-family: var(--sf-serif);
+  font-size: calc(167 * var(--u));
+  font-weight: 400;
+  line-height: 0.9;
+  text-align: center;
+}
+[data-decor="safir"] .sf-cover-note {
+  display: grid;
+  place-items: center;
+  color: #24406a;
+  font-size: max(var(--sf-min), calc(34.7 * var(--u)));
+  line-height: 1.72;
+  text-align: center;
+  text-wrap: balance;
+}
+[data-decor="safir"] .sf-cover-guest {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.3;
+}
+[data-decor="safir"] .sf-cover-guest-name {
+  color: var(--sf-blue);
+  font-family: var(--sf-serif);
+  font-size: calc(62 * var(--u));
+}
+[data-decor="safir"] :is(.sf-cover-day, .sf-cover-date) {
+  display: grid;
+  place-items: center;
+  color: var(--sf-blue);
+  font-family: var(--sf-serif);
+  line-height: 1;
+  white-space: nowrap;
+}
+[data-decor="safir"] .sf-cover-day {
+  color: #2464b0;
+  font-size: calc(75 * var(--u));
+}
+[data-decor="safir"] .sf-cover-date {
+  font-size: calc(80 * var(--u));
+}
+[data-decor="safir"] .sf-pill {
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--sf-blue);
+  color: #f6ece0;
+  font-family: var(--sf-serif);
+  font-size: calc(58 * var(--u));
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: 0 calc(8 * var(--u)) calc(22 * var(--u)) rgb(31 104 186 / 0.25);
+}
+
+/* Petals: only drawn while Full Motion plays. */
+[data-decor="safir"] .sf-petals {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+[data-decor="safir"] .sf-petals span {
+  position: absolute;
+  top: calc(-60 * var(--u));
+  left: calc(var(--sf-x) * var(--u));
+  width: calc(26 * var(--u));
+  height: calc(14 * var(--u));
+  border-radius: 80% 0;
+  background: radial-gradient(ellipse at 40% 50%, #c4d3ef, #8ea8d6 70%);
+  opacity: 0;
+}
+
+/* --------------------------------------------------------- verse & texts ---- */
+
+[data-decor="safir"] .sf-verse-in {
+  min-height: calc(960 * var(--u));
+  padding: calc(250 * var(--u)) calc(232 * var(--u)) calc(140 * var(--u));
+  text-align: center;
+}
+[data-decor="safir"] .sf-verse-title {
+  margin-bottom: calc(30 * var(--u));
+  font-family: var(--sf-serif);
+  font-size: calc(57 * var(--u));
+  font-weight: 400;
+}
+[data-decor="safir"] .sf-verse-body {
+  font-size: max(var(--sf-min), calc(20.2 * var(--u)));
+  line-height: 1.78;
+}
+[data-decor="safir"] .sf-verse-body + .sf-verse-body {
+  margin-top: calc(18 * var(--u));
+}
+[data-decor="safir"] .sf-verse-ref {
+  margin-top: calc(22 * var(--u));
+  font-family: var(--sf-serif);
+  font-size: calc(55 * var(--u));
+  line-height: 1.2;
+}
+
+[data-decor="safir"] .sf-greeting-in {
+  padding: calc(74 * var(--u)) calc(160 * var(--u)) calc(16 * var(--u));
+  text-align: center;
+}
+[data-decor="safir"] [data-align="left"] .sf-greeting-in {
+  text-align: left;
+}
+[data-decor="safir"] [data-align="right"] .sf-greeting-in {
+  text-align: right;
+}
+[data-decor="safir"] .sf-salam {
+  color: var(--sf-slate);
+  font-family: var(--sf-serif);
+  font-size: calc(57.4 * var(--u));
+  font-weight: 400;
+  line-height: 1.2;
+}
+[data-decor="safir"] .sf-greeting-body {
+  margin-top: calc(20 * var(--u));
+  font-size: max(var(--sf-min), calc(19.3 * var(--u)));
+  font-weight: 500;
+  line-height: 1.58;
+  white-space: pre-line;
+  text-wrap: balance;
+}
+[data-decor="safir"] .sf-section-title {
+  color: var(--sf-slate);
+  font-family: var(--sf-serif);
+  font-size: calc(92 * var(--u));
+  font-weight: 400;
+  line-height: 1.05;
+}
+[data-decor="safir"] .sf-section-title .sf-script,
+[data-decor="safir"] .sf-responses-title .sf-script {
+  margin-inline: 0.06em;
+  font-size: 0.55em;
+  vertical-align: 0.45em;
+}
+
+/* --------------------------------------------------------------- couple ---- */
+
+[data-decor="safir"] .sf-arch {
+  overflow: hidden;
+  border-radius: calc(191.5 * var(--u)) calc(191.5 * var(--u))
+    calc(18 * var(--u)) calc(18 * var(--u));
+  background:
+    url("/themes/safir/navy.webp") center / cover,
+    var(--sf-navy);
+}
+[data-decor="safir"] .sf-arch img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+[data-decor="safir"] .sf-arch-initial {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--sf-on-navy);
+  font-family: var(--sf-serif);
+  font-size: calc(220 * var(--u));
+}
+[data-decor="safir"] .sf-profile-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+[data-decor="safir"] .sf-profile-name {
+  color: var(--sf-slate);
+  font-family: var(--sf-serif);
+  max-width: calc(470 * var(--u));
+  font-size: calc(88 * var(--u));
+  font-weight: 400;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+[data-decor="safir"] .sf-profile-parents {
+  max-width: calc(440 * var(--u));
+  margin-top: calc(20 * var(--u));
+  font-size: max(var(--sf-min), calc(21.6 * var(--u)));
+  font-weight: 500;
+  line-height: 1.57;
+}
+[data-decor="safir"] .sf-profile-bio {
+  max-width: calc(440 * var(--u));
+  margin-top: calc(18 * var(--u));
+  font-size: max(var(--sf-min), calc(19 * var(--u)));
+  line-height: 1.6;
+  white-space: pre-line;
+}
+[data-decor="safir"] .sf-instagram {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 32px;
+  margin-top: calc(22 * var(--u));
+  border-radius: 999px;
+  padding: 0 1em;
+  background: var(--sf-slate);
+  color: #f6ece0;
+  font-size: max(var(--sf-min), calc(20 * var(--u)));
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* ------------------------------------------------- save the date & events ---- */
+
+[data-decor="safir"] .sf-std {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--sf-on-navy);
+  font-family: var(--sf-serif);
+  font-size: calc(113 * var(--u));
+  font-weight: 400;
+  line-height: 0.81;
+  text-align: center;
+}
+[data-decor="safir"] .sf-std-line {
+  display: block;
+}
+[data-decor="safir"] .sf-std .sf-script {
+  margin-left: 0.04em;
+  font-size: 0.7em;
+  vertical-align: 0.16em;
+}
+[data-decor="safir"] .sf-timer {
+  display: grid;
+  place-items: center;
+  color: var(--sf-on-navy);
+}
+[data-decor="safir"] .sf-timer [role="timer"] {
+  display: flex;
+  gap: 0;
+}
+[data-decor="safir"] .sf-timer [role="timer"] > * {
+  min-width: calc(128 * var(--u));
+  border-radius: 0;
+  padding: 0 calc(16 * var(--u));
+  background: transparent;
+  color: var(--sf-on-navy);
+  text-align: center;
+}
+[data-decor="safir"] .sf-timer [role="timer"] > * + * {
+  border-left: max(1px, calc(2 * var(--u))) solid rgb(249 230 211 / 0.55);
+}
+[data-decor="safir"] .sf-timer [data-part="count"] {
+  font-size: calc(82 * var(--u));
+  font-weight: 500;
+  line-height: 1.1;
+}
+[data-decor="safir"] .sf-timer [role="timer"] > * > :last-child {
+  display: block;
+  font-size: max(var(--sf-min), calc(27 * var(--u)));
+  line-height: 1.3;
+}
+[data-decor="safir"] .sf-timer > p {
+  font-family: var(--sf-serif);
+  font-size: calc(56 * var(--u));
+  font-weight: 400;
+}
+
+[data-decor="safir"] .sf-event {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(40 * var(--u));
+  padding: calc(40 * var(--u)) calc(47 * var(--u)) calc(90 * var(--u));
+}
+[data-decor="safir"] .sf-event-head {
+  text-align: center;
+}
+[data-decor="safir"] .sf-event-head-title {
+  font-family: var(--sf-serif);
+  font-size: calc(80 * var(--u));
+  font-weight: 400;
+}
+[data-decor="safir"] .sf-event-head-intro {
+  max-width: calc(760 * var(--u));
+  margin-top: calc(16 * var(--u));
+  font-size: max(var(--sf-min), calc(21 * var(--u)));
+  line-height: 1.6;
+}
+[data-decor="safir"] .sf-card {
+  position: relative;
+  width: calc(476 * var(--u));
+  min-height: calc(318 * var(--u));
+  padding: calc(56 * var(--u)) calc(44 * var(--u)) calc(44 * var(--u));
+  background: url("/themes/safir/kartu.webp") center / 100% 100% no-repeat;
+  color: var(--sf-ink);
+  text-align: center;
+}
+[data-decor="safir"] .sf-card-title {
+  color: var(--sf-slate);
+  font-family: var(--sf-serif);
+  font-size: calc(60 * var(--u));
+  font-weight: 400;
+  line-height: 1.1;
+}
+[data-decor="safir"] .sf-card-date {
+  margin-top: calc(20 * var(--u));
+  font-size: max(var(--sf-min), calc(26 * var(--u)));
+  font-weight: 600;
+  line-height: 1.2;
+}
+[data-decor="safir"] .sf-card-time {
+  margin-top: calc(2 * var(--u));
+  font-size: max(var(--sf-min), calc(16 * var(--u)));
+  line-height: 1.4;
+}
+[data-decor="safir"] .sf-card-venue {
+  margin-top: calc(6 * var(--u));
+  font-size: max(var(--sf-min), calc(17 * var(--u)));
+  font-weight: 600;
+  line-height: 1.25;
+}
+[data-decor="safir"] :is(.sf-card-address, .sf-card-note) {
+  margin-top: calc(10 * var(--u));
+  font-size: max(var(--sf-min), calc(16 * var(--u)));
+  line-height: 1.45;
+  white-space: pre-line;
+}
+[data-decor="safir"] .sf-card-dresscode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: calc(8 * var(--u));
+  margin-top: calc(14 * var(--u));
+  font-size: max(var(--sf-min), calc(16 * var(--u)));
+}
+[data-decor="safir"] .sf-card-note {
+  flex-basis: 100%;
+  margin-top: 0;
+}
+[data-decor="safir"] .sf-swatch {
+  width: max(12px, calc(26 * var(--u)));
+  aspect-ratio: 1;
+  border: 1px solid rgb(6 21 54 / 0.2);
+  border-radius: 50%;
+}
+[data-decor="safir"] .sf-card-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(10 * var(--u));
+  margin-top: calc(16 * var(--u));
+}
+[data-decor="safir"] .sf-card-links:empty {
+  display: none;
+}
+[data-decor="safir"] .sf-mini-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  min-height: 32px;
+  border-radius: 999px;
+  padding: 0 0.9em;
+  background: var(--sf-navy);
+  color: var(--sf-on-navy);
+  font-size: max(var(--sf-min), calc(17 * var(--u)));
+  font-weight: 500;
+  text-decoration: none;
+}
+[data-decor="safir"] .sf-card button {
+  min-height: 36px;
+  margin-top: calc(18 * var(--u));
+  font-family: var(--sf-sans);
+  font-size: max(11px, calc(18 * var(--u)));
+}
+
+/* Consecutive events share one navy band, continuing the "Save the Date" linen. */
+[data-decor="safir"] .sf-event-group {
+  background: var(--sf-navy);
+}
+[data-decor="safir"] .sf-event-group-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    url("/themes/safir/navy-tile.webp") 0 calc(-569 * var(--u)) / 100% auto
+    repeat-y;
+}
+[data-decor="safir"] .sf-event-group-cards {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: calc(40 * var(--u)) calc(14 * var(--u));
+  padding: 0 calc(47 * var(--u)) calc(73 * var(--u));
+}
+[data-decor="safir"] .sf-event-group-cards > * {
+  display: flex;
+}
+[data-decor="safir"] .sf-event-group-cards > * > [data-block] {
+  display: flex;
+}
+[data-decor="safir"] .sf-event-group .sf-event {
+  width: auto;
+  overflow: visible;
+  padding: 0;
+  background: none;
+  container-type: normal;
+}
+/* Side-by-side cards keep their map buttons on one line, clear of the corner flowers. */
+[data-decor="safir"] .sf-event-group .sf-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-bottom: calc(120 * var(--u));
+}
+[data-decor="safir"] .sf-event-group .sf-card-in {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+[data-decor="safir"] .sf-event-group .sf-card-links {
+  margin-top: auto;
+  padding-top: calc(16 * var(--u));
+}
+[data-decor="safir"] :is(.sf-event-flower-left, .sf-event-flower-right) {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+[data-decor="safir"] .sf-event-flower-left {
+  left: calc(-54 * var(--u));
+  bottom: calc(-12 * var(--u));
+  width: calc(289.7 * var(--u));
+}
+[data-decor="safir"] .sf-event-flower-right {
+  right: calc(-18 * var(--u));
+  bottom: calc(-33 * var(--u));
+  width: calc(267 * var(--u));
+}
+
+/* ---------------------------------------------------------- gallery, story ---- */
+
+[data-decor="safir"] .sf-gallery-page {
+  background: #f6e7d6;
+}
+[data-decor="safir"] .sf-gallery-title {
+  margin: 0;
+  color: var(--sf-slate);
+  font-family: var(--sf-serif);
+  font-size: calc(92 * var(--u));
+  font-weight: 400;
+  line-height: 1.2;
+  text-align: center;
+}
+[data-decor="safir"] .sf-gallery-photo {
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  background: #e5d3bf;
+  cursor: zoom-in;
+}
+[data-decor="safir"] .sf-gallery-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+[data-decor="safir"] .sf-gallery-photo:focus-visible {
+  outline: 3px solid var(--sf-blue);
+  outline-offset: 2px;
+}
+
+[data-decor="safir"] .sf-story-head {
+  padding: calc(110 * var(--u)) calc(80 * var(--u)) calc(10 * var(--u));
+  text-align: center;
+}
+[data-decor="safir"] .sf-story-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-decor="safir"] .sf-chapter-in {
+  display: grid;
+  grid-template-columns: calc(383 * var(--u)) 1fr;
+  align-items: center;
+  gap: calc(50 * var(--u));
+  padding: calc(50 * var(--u)) calc(70 * var(--u)) calc(70 * var(--u));
+}
+[data-decor="safir"] .sf-chapter-right .sf-chapter-in {
+  grid-template-columns: 1fr calc(383 * var(--u));
+}
+[data-decor="safir"] .sf-chapter-right .sf-chapter-photo {
+  order: 2;
+}
+[data-decor="safir"] .sf-chapter-in:not(:has(.sf-chapter-photo)) {
+  grid-template-columns: 1fr;
+  text-align: center;
+}
+[data-decor="safir"] .sf-chapter-photo {
+  position: relative;
+  aspect-ratio: 383 / 547;
+}
+[data-decor="safir"] .sf-chapter-title {
+  color: var(--sf-slate);
+  font-family: var(--sf-serif);
+  font-size: calc(60 * var(--u));
+  font-weight: 400;
+  line-height: 1.1;
+}
+[data-decor="safir"] .sf-chapter-body {
+  margin-top: calc(18 * var(--u));
+  font-size: max(var(--sf-min), calc(20 * var(--u)));
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+/* ----------------------------------------------------------------- gift ---- */
+
+[data-decor="safir"] .sf-gift-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(34 * var(--u));
+  padding: calc(120 * var(--u)) calc(70 * var(--u)) calc(130 * var(--u));
+  text-align: center;
+}
+[data-decor="safir"] .sf-gift .sf-section-title {
+  color: var(--sf-on-navy);
+}
+[data-decor="safir"] .sf-gift-intro {
+  max-width: calc(700 * var(--u));
+  font-size: max(var(--sf-min), calc(21 * var(--u)));
+  line-height: 1.6;
+  white-space: pre-line;
+}
+[data-decor="safir"] .sf-gift-card {
+  width: calc(710.3 * var(--u));
+}
+[data-decor="safir"] .sf-number {
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------- RSVP & wishes card ---- */
+
+[data-decor="safir"] .sf-responses {
+  background: #f7e7d8;
+}
+[data-decor="safir"] .sf-responses-card {
+  position: relative;
+  margin: calc(89 * var(--u)) calc(59 * var(--u)) calc(124 * var(--u))
+    calc(60 * var(--u));
+  border-radius: calc(48 * var(--u));
+  padding: calc(76 * var(--u)) calc(26 * var(--u)) calc(26 * var(--u));
+  background:
+    url("/themes/safir/kertas-navy.webp") center top / 100% auto repeat-y,
+    #14294a;
+  box-shadow: 0 calc(18 * var(--u)) calc(40 * var(--u)) rgb(6 21 54 / 0.25);
+  color: var(--sf-on-navy);
+  text-align: center;
+}
+[data-decor="safir"] .sf-responses-title {
+  font-family: var(--sf-serif);
+  max-width: calc(560 * var(--u));
+  margin-inline: auto;
+  font-size: calc(93 * var(--u));
+  font-weight: 400;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+[data-decor="safir"] .sf-responses-intro {
+  margin-top: calc(60 * var(--u));
+  font-size: max(var(--sf-min), calc(30.4 * var(--u)));
+  line-height: 1.4;
+}
+[data-decor="safir"] .sf-responses-panel {
+  margin-top: calc(40 * var(--u));
+  border-radius: calc(10 * var(--u)) calc(10 * var(--u)) calc(30 * var(--u))
+    calc(30 * var(--u));
+  padding: calc(34 * var(--u)) calc(20 * var(--u)) calc(250 * var(--u));
+  background: #fff;
+  color: var(--sf-ink);
+  text-align: left;
+}
+/* Sits on the white panel's lower edge, as in the design (the image ends flat). */
+[data-decor="safir"] .sf-responses-flowers {
+  position: absolute;
+  left: 50%;
+  bottom: calc(26 * var(--u));
+  width: calc(640 * var(--u));
+  translate: -50% 0;
+  pointer-events: none;
+}
+[data-decor="safir"] .sf-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+[data-decor="safir"] .sf-field {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  border: 1px solid #8f8f8f;
+  border-radius: calc(22 * var(--u));
+  padding: 12px 14px;
+  background: #fff;
+  color: var(--sf-ink);
+  font: 400 16px / 1.4 var(--sf-sans);
+}
+[data-decor="safir"] .sf-field::placeholder {
+  color: #7d7d7d;
+}
+[data-decor="safir"] .sf-field:focus-visible {
+  outline: 2px solid var(--sf-blue);
+  outline-offset: 1px;
+}
+[data-decor="safir"] .sf-field:disabled {
+  background: #f4f4f4;
+}
+[data-decor="safir"] .sf-field-static {
+  margin: 0;
+  font-weight: 500;
+}
+[data-decor="safir"] .sf-textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+[data-decor="safir"] .sf-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+[data-decor="safir"] .sf-notice {
+  margin-top: -16px;
+  border-radius: 0 0 calc(22 * var(--u)) calc(22 * var(--u));
+  padding: 14px 14px 10px;
+  background: #ffd2e1;
+  color: #8a6f7d;
+  font-size: 13px;
+  font-style: italic;
+}
+[data-decor="safir"] .sf-attendance {
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+[data-decor="safir"] .sf-attendance legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+[data-decor="safir"] .sf-attendance-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+[data-decor="safir"] .sf-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  border-radius: 8px;
+  background: #4cae4f;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  opacity: 0.55;
+}
+[data-decor="safir"] .sf-choice-not_attending {
+  background: #e3262b;
+}
+[data-decor="safir"] .sf-choice:has(:checked) {
+  opacity: 1;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px currentColor;
+  color: #fff;
+}
+[data-decor="safir"] .sf-choice:has(:checked).sf-choice-attending {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px #4cae4f;
+}
+[data-decor="safir"] .sf-choice:has(:checked).sf-choice-not_attending {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px #e3262b;
+}
+[data-decor="safir"] .sf-choice:has(:focus-visible) {
+  outline: 2px solid var(--sf-blue);
+  outline-offset: 3px;
+}
+[data-decor="safir"] .sf-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+[data-decor="safir"] .sf-pax {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+[data-decor="safir"] .sf-event-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  font-size: 13px;
+}
+[data-decor="safir"] .sf-send {
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--sf-navy);
+  color: #fff;
+  font: 600 13px / 1 var(--sf-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+[data-decor="safir"] .sf-send:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+[data-decor="safir"] .sf-rsvp-summary {
+  font-size: 13px;
+  font-weight: 600;
+}
+[data-decor="safir"] .sf-result {
+  font-size: 13px;
+  text-align: center;
+}
+[data-decor="safir"] .sf-result-error {
+  color: #b3261e;
+}
+[data-decor="safir"] .sf-wishes,
+[data-decor="safir"] .sf-wishes-empty {
+  margin: 18px 0 0;
+  padding: 0;
+  font-size: 13px;
+}
+[data-decor="safir"] .sf-wishes {
+  max-height: 22rem;
+  overflow-y: auto;
+  list-style: none;
+}
+[data-decor="safir"] .sf-wishes li {
+  display: flex;
+  gap: 10px;
+  border-bottom: 1px solid #eee;
+  padding: 10px 2px;
+}
+[data-decor="safir"] .sf-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #e8eef8;
+  color: var(--sf-slate);
+  font-weight: 600;
+}
+[data-decor="safir"] .sf-wish-name {
+  font-weight: 600;
+}
+[data-decor="safir"] .sf-wish-message {
+  line-height: 1.5;
+  white-space: pre-line;
+}
+[data-decor="safir"] .sf-wish-date {
+  margin-top: 2px;
+  color: #777;
+  font-size: 11px;
+}
+
+/* -------------------------------------------------------------- closing ---- */
+
+[data-decor="safir"] .sf-closing {
+  background: #f3e4d3;
+}
+/* The photo covers the top flower's flat upper edge, as in the design. */
+[data-decor="safir"] .sf-closing-photo {
+  z-index: 3;
+  overflow: hidden;
+}
+[data-decor="safir"] .sf-closing-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+[data-decor="safir"] .sf-closing-top {
+  z-index: 2;
+}
+[data-decor="safir"] .sf-closing-in {
+  min-height: calc(1920 * var(--u));
+  padding: calc(1126 * var(--u)) calc(110 * var(--u)) calc(220 * var(--u));
+  text-align: center;
+}
+[data-decor="safir"] .sf-closing-plain .sf-closing-in {
+  min-height: calc(1300 * var(--u));
+  padding-top: calc(420 * var(--u));
+}
+[data-decor="safir"] .sf-closing-body {
+  font-size: max(var(--sf-min), calc(26.3 * var(--u)));
+  font-weight: 500;
+  line-height: 1.79;
+  text-wrap: balance;
+}
+[data-decor="safir"] .sf-closing-body + .sf-closing-body {
+  margin-top: calc(20 * var(--u));
+}
+[data-decor="safir"] .sf-closing-salam {
+  margin-top: calc(18 * var(--u));
+  color: var(--sf-slate);
+  font-family: var(--sf-serif);
+  font-size: calc(57 * var(--u));
+  line-height: 1.2;
+}
+[data-decor="safir"] .sf-closing-names {
+  margin-top: calc(120 * var(--u));
+  color: var(--sf-blue);
+  font-family: var(--sf-serif);
+  font-size: calc(99 * var(--u));
+  line-height: 0.92;
+}
+
+/* Videos keep the shared renderer, set on Safir's paper. */
+[data-decor="safir"] [data-block="video"] {
+  width: min(100%, 480px);
+  margin-inline: auto;
+  background: var(--sf-cream);
+}
+[data-decor="safir"] [data-block="video"] h2 {
+  color: var(--sf-slate);
+  font-family: var(--sf-serif);
+  font-size: 2.4rem;
+  font-weight: 400;
+}
+
+/* ------------------------------------------------- opening: the envelope ---- */
+
+[data-decor="safir"] .sf-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+}
+[data-decor="safir"] .sf-gate-frame {
+  /* Wide or short screens: the envelope shrinks so its button always shows. */
+  --u: min(calc(100cqw / 1080), calc(100cqh / 1560));
+  position: relative;
+  width: min(100%, 480px);
+  height: 100%;
+  container-type: size;
+}
+[data-decor="safir"] .sf-gate-frame > * {
+  position: absolute;
+}
+[data-decor="safir"] .sf-gate-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--sf-navy);
+}
+[data-decor="safir"] .sf-gate-pocket,
+[data-decor="safir"] .sf-gate-flap {
+  left: 50%;
+  width: calc(1080 * var(--u));
+  translate: -50% 0;
+  background: url("/themes/safir/amplop.webp") center top / 100% auto no-repeat;
+}
+[data-decor="safir"] .sf-gate-pocket {
+  top: 0;
+  bottom: 0;
+  background-color: #061a32;
+  clip-path: polygon(
+    0 calc(615 * var(--u)),
+    50% calc(1022 * var(--u)),
+    100% calc(615 * var(--u)),
+    100% 100%,
+    0 100%
+  );
+}
+[data-decor="safir"] .sf-gate-flap {
+  top: 0;
+  height: calc(1022 * var(--u));
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(615 * var(--u)),
+    50% 100%,
+    0 calc(615 * var(--u))
+  );
+  transform-origin: 50% 0;
+}
+[data-decor="safir"] .sf-gate-seal {
+  top: calc(765 * var(--u));
+  left: calc(50% - 160 * var(--u));
+  display: grid;
+  place-items: center;
+  width: calc(320 * var(--u));
+  height: calc(320 * var(--u));
+  margin: 0;
+  padding-bottom: calc(6 * var(--u));
+  background: url("/themes/safir/segel.webp") center / contain no-repeat;
+  color: #7a4c0a;
+  font-family: var(--sf-seal-font);
+  font-size: calc(96 * var(--u));
+  line-height: 1;
+  text-shadow:
+    0 calc(2 * var(--u)) 0 rgb(255 222 150 / 0.55),
+    0 calc(-1.5 * var(--u)) 0 rgb(60 32 0 / 0.55);
+}
+[data-decor="safir"] .sf-gate-guest {
+  top: calc(1196 * var(--u));
+  left: calc(50% - 420 * var(--u));
+  width: calc(840 * var(--u));
+  color: var(--sf-on-navy);
+  text-align: center;
+}
+[data-decor="safir"] .sf-gate-guest p:first-child {
+  font-family: var(--sf-serif);
+  font-size: calc(42 * var(--u));
+  font-style: italic;
+  line-height: 1.3;
+}
+[data-decor="safir"] .sf-gate-guest p + p {
+  margin-top: calc(6 * var(--u));
+  font-family: var(--sf-serif);
+  font-size: calc(58.7 * var(--u));
+  font-weight: 400;
+  line-height: 1.15;
+}
+/* Sized by its content and centred, so icon and words sit in the middle (design: a warm
+   grey pill without a border). */
+[data-decor="safir"] .sf-gate-button {
+  top: calc(1376 * var(--u));
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  min-height: 44px;
+  height: calc(56 * var(--u));
+  translate: -50% 0;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 max(18px, calc(48 * var(--u)));
+  background: #c4c3bb;
+  color: #0c2340;
+  font-family: var(--sf-serif);
+  font-size: max(15px, calc(38 * var(--u)));
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+[data-decor="safir"] .sf-gate-button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+[data-decor="safir"] .sf-gate-button svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+/* ------------------------------------------------------------------ motion ---- */
+
+@keyframes sf-in {
+  from {
+    opacity: var(--sf-o0, 0);
+    transform: translate(
+        calc(var(--sf-dx, 0) * var(--u)),
+        calc(var(--sf-dy, 0) * var(--u))
+      )
+      rotate(var(--sf-r, 0deg))
+      scale(var(--sf-sx, var(--sf-s, 1)), var(--sf-sy, var(--sf-s, 1)));
+    filter: blur(calc(var(--sf-b, 0) * var(--u)));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+/* Past the resting place and back, like the profile photos in the video. */
+@keyframes sf-pantul {
+  0% {
+    opacity: var(--sf-o0, 0);
+    transform: translate(calc(var(--sf-dx, 0) * var(--u)), 0)
+      rotate(var(--sf-r, 0deg));
+    filter: blur(calc(var(--sf-b, 0) * var(--u)));
+    animation-timing-function: cubic-bezier(0.3, 0.45, 0.45, 1);
+  }
+  36% {
+    opacity: 1;
+    transform: translate(calc(var(--sf-ox, 0) * var(--u)), 0)
+      rotate(var(--sf-or, 0deg));
+    filter: blur(0);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.5, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@keyframes sf-petal {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  10% {
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate(
+        calc(var(--sf-goyang) * var(--u)),
+        calc(1000 * var(--u))
+      )
+      rotate(200deg);
+  }
+  90% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(
+        calc(var(--sf-goyang) * -0.4 * var(--u)),
+        calc(2050 * var(--u))
+      )
+      rotate(400deg);
+  }
+}
+
+@keyframes sf-pocket-down {
+  0% {
+    transform: translateY(0);
+  }
+  29.5% {
+    transform: translateY(calc(128 * var(--u)));
+  }
+  40.9% {
+    transform: translateY(calc(248 * var(--u)));
+  }
+  52.3% {
+    transform: translateY(calc(418 * var(--u)));
+  }
+  63.6% {
+    transform: translateY(calc(608 * var(--u)));
+  }
+  75% {
+    transform: translateY(calc(900 * var(--u)));
+  }
+  86.4% {
+    transform: translateY(calc(1180 * var(--u)));
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+@keyframes sf-flap-open {
+  80% {
+    opacity: 1;
+  }
+  to {
+    transform: perspective(calc(1600 * var(--u))) rotateX(90deg);
+    opacity: 0;
+  }
+}
+@keyframes sf-seal-off {
+  55% {
+    filter: brightness(0.35);
+    opacity: 0.7;
+  }
+  to {
+    filter: brightness(0.25);
+    opacity: 0;
+  }
+}
+@keyframes sf-dim {
+  to {
+    opacity: 0.4;
+  }
+}
+@keyframes sf-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-decor="safir"][data-motion="full"][data-sf-ready] .sf-a {
+    opacity: 0;
+    transform-origin: var(--sf-asal, 50% 50%);
+    animation: sf-in var(--sf-d, 0.4s) var(--sf-e, var(--sf-ease))
+      var(--sf-t, 0s) forwards;
+    animation-play-state: paused;
+  }
+  [data-decor="safir"][data-motion="full"][data-sf-ready] .sf-a.sf-pantul {
+    animation-name: sf-pantul;
+    animation-timing-function: linear;
+  }
+  [data-decor="safir"][data-motion="full"][data-sf-ready] [data-sf-play] .sf-a {
+    animation-play-state: running;
+  }
+  [data-decor="safir"][data-motion="full"][data-sf-ready]
+    [data-sf-still]
+    .sf-a {
+    opacity: 1;
+    animation: none;
+  }
+  [data-decor="safir"][data-motion="full"][data-sf-ready] .sf-ghost-dim {
+    opacity: 1;
+    animation: sf-dim 0.5s var(--sf-ease) var(--sf-dim, 0s) forwards;
+    animation-play-state: paused;
+  }
+  [data-decor="safir"][data-motion="full"][data-sf-ready]
+    [data-sf-play]
+    .sf-ghost-dim {
+    animation-play-state: running;
+  }
+  [data-decor="safir"][data-motion="full"][data-sf-ready]
+    [data-sf-still]
+    .sf-ghost-dim {
+    opacity: 0.4;
+    animation: none;
+  }
+  /* Side-by-side event cards drop in one after another, text too (as in the video). */
+  [data-decor="safir"][data-motion="full"][data-sf-ready]
+    .sf-event-group-cards
+    > :nth-child(2)
+    :is(.sf-card, .sf-card-in) {
+    animation-delay: calc(var(--sf-t) + 0.5s);
+  }
+  [data-decor="safir"][data-motion="full"][data-sf-ready]
+    .sf-event-group-cards
+    > :nth-child(2)
+    .sf-card-in {
+    animation-delay: calc(var(--sf-t) + 0.75s);
+  }
+  [data-decor="safir"][data-motion="full"][data-sf-ready]
+    .sf-event-group-cards
+    > :nth-child(n + 3)
+    :is(.sf-card, .sf-card-in) {
+    animation-delay: calc(var(--sf-t) + 1s);
+  }
+  [data-decor="safir"][data-motion="full"] [data-sf-play] .sf-petals span {
+    animation: sf-petal var(--sf-lama) linear var(--sf-mulai) infinite;
+  }
+
+  /* The envelope opens: seal, words and button go, the flap folds back, the pocket
+     slides off the cover (timed like the reference video). */
+  [data-decor="safir"][data-motion="full"]
+    .sf-gate[data-state="closing"]
+    .sf-gate-seal {
+    animation: sf-seal-off 0.37s linear 0.05s both;
+  }
+  [data-decor="safir"][data-motion="full"]
+    .sf-gate[data-state="closing"]
+    :is(.sf-gate-guest, .sf-gate-button) {
+    animation: sf-fade-out 0.45s linear 0.55s both;
+  }
+  [data-decor="safir"][data-motion="full"]
+    .sf-gate[data-state="closing"]
+    .sf-gate-flap {
+    animation: sf-flap-open 0.45s cubic-bezier(0.45, 0, 0.8, 0.4) 0.65s both;
+  }
+  [data-decor="safir"][data-motion="full"]
+    .sf-gate[data-state="closing"]
+    .sf-gate-pocket {
+    animation: sf-pocket-down 1.1s linear 0.6s both;
+  }
+  [data-decor="safir"][data-motion="full"]
+    .sf-gate[data-state="closing"]
+    .sf-gate-frame::before {
+    animation: sf-fade-out 0.2s linear 0.62s both;
+  }
+}

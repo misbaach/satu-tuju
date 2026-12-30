@@ -38,13 +38,14 @@ test("Full Motion reveals sections as the guest scrolls", async ({ page }) => {
   await expect(
     page.getByRole("dialog", { name: "Sampul undangan" }),
   ).toHaveCount(0);
-  await expect(page.locator('[data-block="cover"][data-inview]')).toHaveCount(
-    1,
-  );
-  const before = await page.locator("[data-inview]").count();
+  // Safir plays its scenes (safir-motion.tsx): the cover first, the rest on scroll.
+  await expect(
+    page.locator('[data-sf-scene="cover"][data-sf-play]'),
+  ).toHaveCount(1);
+  const before = await page.locator("[data-sf-play]").count();
   await page.mouse.wheel(0, 1300);
   await expect
-    .poll(() => page.locator("[data-inview]").count())
+    .poll(() => page.locator("[data-sf-play]").count())
     .toBeGreaterThan(before);
 });
 
@@ -61,5 +62,6 @@ test("Standard Motion and reduced motion never hide content", async ({
   await reduced.goto(`/contoh/${THEME}?motion=full`);
   await reduced.getByRole("button", { name: "Buka Undangan" }).click();
   await expect(reduced.locator("[data-motion-ready]")).toHaveCount(0);
+  await expect(reduced.locator("[data-sf-ready]")).toHaveCount(0);
   await context.close();
 });

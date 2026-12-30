@@ -132,6 +132,29 @@ function briefFor(groom: string, bride: string) {
  * set_order_status "paid" (which creates the invitation). Then the Safir theme is placed
  * and published, like "Publikasikan" in the editor, with the couple's data filled in.
  */
+/**
+ * The Safir example has no love story (the design has none); the specs add one, so Basic
+ * has a section its package leaves out and Pro one it shows.
+ */
+function withStory(layout: { content: unknown[] }) {
+  return {
+    ...layout,
+    content: [
+      ...layout.content,
+      {
+        type: "story",
+        props: {
+          id: "story-e2e",
+          title: "Cerita Kami",
+          chapters: [
+            { title: "Pertama Bertemu", body: "Di sebuah kedai kopi." },
+          ],
+        },
+      },
+    ],
+  };
+}
+
 async function publishedInvitation(
   admin: SupabaseClient,
   customerId: string,
@@ -333,19 +356,10 @@ export async function createWorld(): Promise<World> {
         .single(),
       "tema Safir",
     );
+    const layout = withStory(theme.layout_template);
     const invitations = {
-      basic: await publishedInvitation(
-        asAdmin,
-        customer.id,
-        "basic",
-        theme.layout_template,
-      ),
-      pro: await publishedInvitation(
-        asAdmin,
-        customer.id,
-        "pro",
-        theme.layout_template,
-      ),
+      basic: await publishedInvitation(asAdmin, customer.id, "basic", layout),
+      pro: await publishedInvitation(asAdmin, customer.id, "pro", layout),
     };
     return { admin, customer, invitations, track, musicFiles, cleanup };
   } catch (error) {

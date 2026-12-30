@@ -9,8 +9,10 @@ import {
   Mrs_Saint_Delafield,
   Old_Standard_TT,
   Playfair_Display,
+  Poppins,
   Tenor_Sans,
 } from "next/font/google";
+import localFont from "next/font/local";
 import type { FontKey } from "@/domain/invitation/theme";
 
 // Not preloaded and swapped in: text renders immediately with a fallback, so fonts
@@ -101,6 +103,28 @@ const typewriter = Courier_Prime({
   variable: "--font-inv-typewriter",
 });
 
+/*
+ * Safir's own faces, fixed by its design (safir/safir.css), not chosen in the editor.
+ * Angelle is a commercial font (rmdndsign): its web licence must cover the invitations.
+ */
+const angelle = localFont({
+  src: [
+    { path: "./fonts/angelle-regular.woff2", weight: "400" },
+    { path: "./fonts/angelle-bold.woff2", weight: "700" },
+  ],
+  display: "swap",
+  preload: false,
+  variable: "--font-inv-angelle",
+});
+
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+  preload: false,
+  variable: "--font-inv-poppins",
+});
+
 /** Playfair doubles as the vendor UI display face (see globals.css `--font-display`). */
 export const DISPLAY_FONT_VARIABLE = serif.variable;
 
@@ -116,6 +140,8 @@ export const FONT_VARIABLE_CLASSES = [
   josefin,
   brush,
   typewriter,
+  angelle,
+  poppins,
 ]
   .map((font) => font.variable)
   .join(" ");

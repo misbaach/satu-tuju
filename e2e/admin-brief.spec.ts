@@ -118,7 +118,7 @@ test("an admin can delete a wish from the invitation page", async ({
   await page.goto(link);
   await openInvitation(page);
   await page.getByRole("textbox", { name: "Tulis ucapan & doa" }).fill(wish);
-  await page.getByRole("button", { name: "Kirim ucapan" }).click();
+  await page.getByRole("button", { name: "Kirim", exact: true }).click();
   await expect(
     page.getByRole("listitem").filter({ hasText: wish }),
   ).toBeVisible();

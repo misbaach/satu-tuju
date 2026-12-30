@@ -1,6 +1,6 @@
 import dynamic from "next/dynamic";
-import type { GuestRsvp } from "@/domain/guest/guest-response";
 import type { BlockProps } from "@/domain/invitation/block-schemas";
+import { rsvpSummary } from "../format";
 import type { RenderContext } from "../render-context";
 import { Section, SectionTitle } from "../section";
 
@@ -12,12 +12,6 @@ const RsvpForm = dynamic(
     ),
   },
 );
-
-function rsvpSummary(rsvp: GuestRsvp): string {
-  if (rsvp.status !== "attending") return "Kamu berhalangan hadir.";
-  const events = rsvp.events.length > 0 ? ` di ${rsvp.events.join(", ")}` : "";
-  return `Kamu akan hadir (${rsvp.pax ?? 1} orang)${events}.`;
-}
 
 export function RsvpBlock({
   props,
